@@ -67,4 +67,28 @@
     <string name="privacy_open_full_policy">Vollständige Richtlinie auf GitHub</string>
     <string name="privacy_contact_issues">Datenschutzfrage stellen</string>
     <string name="privacy_contact_private">Sensibles Problem privat melden</string>
+    <string name="courier_moonlit_forest">Mondwald</string>
+    <string name="courier_silver_lake">Silbersee</string>
+    <string name="courier_windmill_fields">Mühlenfelder</string>
+    <string name="courier_frost_pass">Frostpass</string>
+    <string name="courier_red_canyon">Roter Canyon</string>
+    <string name="courier_whale_coast">Walküste</string>
+    <string name="courier_new_ground">Neuland!</string>
+    <string name="courier_delivered">Zugestellt</string>
+    <string name="courier_goal">Geist stoppt bei %1$.2f km</string>
+    <string name="courier_game_description">Nachtkurier, ein Spiel, das du mit deiner Fahrt steuerst</string>
+    <string name="courier_show_controls">Bedienelemente ein- oder ausblenden</string>
+    <string name="courier_show_metrics">Live-Daten anzeigen</string>
+    <string name="courier_show_game">Spiel anzeigen</string>
+    <string name="courier_summary_beaten">Du hast deinen Geist überholt!</string>
+    <string name="courier_summary_done">Fahrt beendet</string>
+    <string name="courier_summary_distance">%1$.2f km</string>
+    <string name="courier_summary_past_ghost">%1$.0f m weiter als dein Geist</string>
+    <string name="courier_summary_to_ghost">Noch %1$.0f m bis zu deinem Geist</string>
+    <plurals name="courier_summary_letters">
+        <item quantity="one">%1$d Brief zugestellt</item>
+        <item quantity="other">%1$d Briefe zugestellt</item>
+    </plurals>
+    <string name="courier_summary_next">%1$s beginnt in %2$.0f m</string>
+    <string name="courier_continue">Weiter</string>
 </resources>
