@@ -31,7 +31,7 @@ jobs:
           cmdline-tools-version: "15859902"
           packages: platform-tools
       - name: Install Android SDK
-        run: sdkmanager --channel=3 "platforms;android-37.0" "build-tools;37.0.0"
+        run: sdkmanager --channel=3 "platforms;android-37.1" "build-tools;37.0.0"
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6
       - name: Check formatting, tests, and Android lint
         run: ./gradlew spotlessCheck testDebugUnitTest lintDebug --no-daemon
@@ -65,7 +65,7 @@ jobs:
       - name: Install Android 37 emulator SDK
         run: |
           sdkmanager --channel=3 \
-            "platforms;android-37.0" "build-tools;37.0.0" \
+            "platforms;android-37.1" "build-tools;37.0.0" \
             "system-images;android-37.0;google_apis_ps16k;x86_64"
           avdmanager list device | grep -q 'id:.*"pixel_9"' || {
             echo "Pixel 9 hardware profile is unavailable" >&2
