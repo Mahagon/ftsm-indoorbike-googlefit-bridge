@@ -46,7 +46,7 @@ A diagnostic report can contain timestamps, connection status and errors, the bi
 
 ## Retention and deletion
 
-The configured training-history retention removes the oldest completed workouts after they have been saved to Health Connect. Active workouts, workouts not yet saved to Health Connect, and the newest completed workout remain protected even when they exceed the configured limit.
+The configured training-history retention removes the oldest completed workouts after they have been saved to Health Connect. Active workouts, workouts not yet saved to Health Connect, and the newest completed workout remain protected even when they exceed the configured limit. The Night Courier game keeps the total distance and number of completed rides after the workouts themselves are removed.
 
 You can remove the app's local data immediately by clearing its storage in Android settings or uninstalling it. Android may later restore an eligible cloud backup unless you also manage or remove that backup through your device or Google backup settings. Clearing or uninstalling the app does not delete records already stored in Health Connect; manage those records separately in Health Connect.
 

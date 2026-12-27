@@ -1,0 +1,75 @@
+package dev.frakw.ftmsbridge.game
+
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Also writes every picture to build/reports/night-courier, which is the quickest way to look at a new landscape. */
+class CourierRendererTest {
+    private val text = CourierText(LANDSCAPES.indices.map { "LANDSCAPE $it" }, "NEW GROUND!", "DELIVERED", "GHOST STOPS AT 0.50 KM")
+
+    @Test
+    fun `every landscape draws a full and distinct picture`() {
+        val pictures = LANDSCAPES.indices.map { index ->
+            val start = index * 1_000.0
+            listOf(40.0 to 5_000.0, 122.0 to 5_000.0, 128.0 to 5_000.0, 700.0 to 600.0).map { (meters, ghost) ->
+                picture("landscape-$index-${meters.toInt()}", start, meters, ghost)
+            }
+        }
+        pictures.flatten().forEach { assertTrue("picture is almost empty", it.toSet().size > 60) }
+        assertEquals(LANDSCAPES.size, pictures.map { it.first().contentHashCode() }.toSet().size)
+    }
+
+    @Test
+    fun `borders between landscapes draw`() {
+        for (index in LANDSCAPES.indices) picture("border-$index", index * 1_000.0 + 900, 97.0, 5_000.0)
+    }
+
+    @Test
+    fun `ghost finish and upright size draw`() {
+        picture("ghost", 0.0, 499.0, 500.0)
+        picture("upright", 2_000.0, 300.0, 5_000.0, width = 216, margin = 6, sideways = false)
+        picture("crop", 3_000.0, 300.0, 5_000.0, cropTop = 6)
+    }
+
+    @Test
+    fun `the same moment always looks the same`() {
+        assertArrayEquals(picture("again", 4_000.0, 300.0, 200.0), picture("again", 4_000.0, 300.0, 200.0))
+    }
+
+    @Test
+    fun `a very long journey still draws`() {
+        picture("far", 1_000_000.0, 40.0, 500.0)
+    }
+
+    private fun picture(
+        name: String,
+        start: Double,
+        meters: Double,
+        ghostMeters: Double,
+        width: Int = 303,
+        margin: Int = 12,
+        cropTop: Int = 1,
+        sideways: Boolean = true,
+    ): IntArray {
+        val screen = PixelScreen(width, CourierRenderer.HEIGHT)
+        val before = (meters - 12).coerceAtLeast(0.0)
+        fun input(seconds: Double) = BikeInput(before + seconds * 5, 98 + seconds, speedKph = 18.0, cadenceRpm = 62.0, powerWatts = 110)
+        val game = CourierGame(CourierRide("ride", start, Ghost(ghostMeters, 5.0)), input(0.0))
+        var frame = 0
+        while (game.rideMeters < meters) game.step(1 / 30.0, input(frame++ / 30.0))
+        val hud = if (sideways) CourierHud("1:42", "%.2f KM".format(java.util.Locale.US, meters / 1_000), "18.0 KM/H  62 RPM  110 W", "-12 M") else CourierHud("1:42", "", "", "")
+        CourierRenderer(screen, text, margin, cropTop).render(game, hud)
+        save(name, screen)
+        return screen.colors
+    }
+
+    private fun save(name: String, screen: PixelScreen) {
+        val folder = File("build/reports/night-courier").apply { mkdirs() }
+        val header = "P6 ${screen.width} ${screen.height} 255\n".toByteArray()
+        val pixels = ByteArray(screen.colors.size * 3) { (screen.colors[it / 3] shr (16 - it % 3 * 8)).toByte() }
+        File(folder, "$name.ppm").writeBytes(header + pixels)
+    }
+}

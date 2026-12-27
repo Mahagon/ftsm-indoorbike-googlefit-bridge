@@ -10,6 +10,7 @@ See [PRIVACY.md](PRIVACY.md) for how the app handles data, [CONTRIBUTING.md](CON
 - Keeps a local, paginated workout history with summary statistics and Health Connect sync status.
 - Protects local workout history with encrypted Android cloud backup and configurable retention.
 - Supports one-session duration or distance targets with live progress.
+- Turns each ride into Night Courier, a pixel-art game that races you against your usual ride.
 - Supports manual recording or automatic background monitoring and recording.
 - Restores background monitoring after a phone restart.
 - Continues recording with the screen off, reconnects to the remembered bike, and finishes inactive rides automatically.
@@ -54,6 +55,16 @@ Before a workout starts, use **Session target** to select either **Duration** or
 The target applies to the next workout only, including a workout started automatically by background monitoring. Once that workout starts, the pending target is cleared. Use **Clear** before starting if you no longer want it.
 
 During the workout, the targeted duration or distance card fills from left to right while continuing to show the current value. At 100% it displays **Target reached** and remains full; recording continues until you finish the workout.
+
+### Night Courier
+
+A ride opens the game when recording starts. You deliver letters by bike: your speed moves the world, and your power brightens the lantern. Hold the phone sideways to fill the display, or upright to keep the live data below the game. Sideways, tap the picture to show the buttons.
+
+- The pale ghost rides at the pace of your usual ride and stops where you usually stop. Glowing scenery starts behind that point.
+- The ghost uses the median of your last ten rides of at least 30 seconds. It then goes 8% further or 5% faster, alternating with each ride. After four or more days without a ride it gets easier.
+- A letter is delivered every 250 metres, and the landscape changes every kilometre. The journey continues from ride to ride and does not shrink when old workouts are deleted.
+
+Use the speedometer button to switch to the live data, and the gamepad button to return. The app remembers your choice.
 
 ### Manual recording
 

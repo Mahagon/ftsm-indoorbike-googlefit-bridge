@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -59,6 +60,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.frakw.ftmsbridge.game.CourierSummaryScreen
+import dev.frakw.ftmsbridge.game.CourierViewModel
+import dev.frakw.ftmsbridge.game.NightCourierScreen
 import dev.frakw.ftmsbridge.history.HistoryRoute
 import dev.frakw.ftmsbridge.history.HistoryViewModel
 import dev.frakw.ftmsbridge.history.WorkoutDetailRoute
@@ -82,6 +86,7 @@ import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as BridgeApplication
+    private val displayPreferences by lazy { getSharedPreferences("display", MODE_PRIVATE) }
     private var enableMonitoringAfterPermission = false
     private var updateViewModel: UpdateViewModel? = null
     private val bluetoothPermissions = arrayOf(
@@ -128,12 +133,19 @@ class MainActivity : ComponentActivity() {
                 val historyViewModel = viewModel { HistoryViewModel(app.database.workouts(), app.healthWriter) }
                 val retentionViewModel = viewModel { RetentionViewModel(app.retention) }
                 val retentionStatus by retentionViewModel.status.collectAsStateWithLifecycle()
+                val courierViewModel = viewModel { CourierViewModel(app.database.workouts(), app.controller.state) }
+                val courier by courierViewModel.state.collectAsStateWithLifecycle()
                 val updater = viewModel { UpdateViewModel(application) }
                 updateViewModel = updater
                 val updateState by updater.state.collectAsStateWithLifecycle()
                 var destination by rememberSaveable { mutableStateOf(DESTINATION_MAIN) }
                 var selectedWorkout by rememberSaveable { mutableStateOf<String?>(null) }
                 var fullscreen by rememberSaveable { mutableStateOf(false) }
+                var showGame by rememberSaveable { mutableStateOf(displayPreferences.getBoolean(KEY_SHOW_GAME, true)) }
+                val chooseGame = { enabled: Boolean ->
+                    showGame = enabled
+                    displayPreferences.edit { putBoolean(KEY_SHOW_GAME, enabled) }
+                }
                 var fullscreenHandledRecordingId by rememberSaveable { mutableStateOf<String?>(null) }
                 val keepScreenAwake = shouldKeepScreenAwake(state.connection)
                 LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { updater.automaticCheck() }
@@ -183,12 +195,26 @@ class MainActivity : ComponentActivity() {
                         destination = DESTINATION_MAIN
                     }
                 }
-                if (fullscreen) {
+                val ride = courier.ride
+                val summary = courier.summary
+                if (fullscreen && showGame && ride != null) {
+                    NightCourierScreen(
+                        state = state,
+                        ride = ride,
+                        onExit = { fullscreen = false },
+                        onShowMetrics = { chooseGame(false) },
+                        onStop = app.controller::stopWorkout,
+                    )
+                } else if (fullscreen) {
                     ExpressiveFullscreenMetricsScreen(
                         state = state,
                         onExit = { fullscreen = false },
                         onStop = app.controller::stopWorkout,
+                        onShowGame = { chooseGame(true) },
                     )
+                } else if (showGame && summary != null) {
+                    BackHandler(onBack = courierViewModel::dismissSummary)
+                    CourierSummaryScreen(summary, courierViewModel::dismissSummary)
                 } else {
                     when (destination) {
                         DESTINATION_HISTORY -> HistoryRoute(
@@ -329,6 +355,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
+        private const val KEY_SHOW_GAME = "show_game"
         private const val DESTINATION_MAIN = "main"
         private const val DESTINATION_HISTORY = "history"
         private const val DESTINATION_DETAIL = "detail"

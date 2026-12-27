@@ -10,6 +10,27 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface WorkoutDao {
+    /** Stores the finished workout and moves the journey on in one step, so a ride is never counted twice or lost. */
+    @Transaction
+    suspend fun completeWorkout(workout: WorkoutEntity) {
+        upsertWorkout(workout)
+        advanceJourney(workout.distanceMeters)
+    }
+
+    @Query(
+        """
+        INSERT INTO journey (id, distanceMeters, rides) VALUES (1, :meters, 1)
+        ON CONFLICT(id) DO UPDATE SET distanceMeters = distanceMeters + :meters, rides = rides + 1
+        """,
+    )
+    suspend fun advanceJourney(meters: Double)
+
+    @Query("SELECT * FROM journey WHERE id = 1")
+    suspend fun journey(): JourneyEntity?
+
+    @Query("SELECT * FROM workouts WHERE state = 'COMPLETE' ORDER BY startedAtMillis DESC LIMIT :limit")
+    suspend fun latestCompletedWorkouts(limit: Int): List<WorkoutEntity>
+
     @Upsert
     suspend fun upsertWorkout(workout: WorkoutEntity)
 

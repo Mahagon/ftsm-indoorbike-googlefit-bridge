@@ -8,7 +8,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.frakw.ftmsbridge.retention.TrainingRetentionManager
 
-@Database(entities = [WorkoutEntity::class, SampleEntity::class], version = 5, exportSchema = false)
+@Database(entities = [WorkoutEntity::class, SampleEntity::class, JourneyEntity::class], version = 6, exportSchema = false)
 abstract class BridgeDatabase : RoomDatabase() {
     abstract fun workouts(): WorkoutDao
 
@@ -18,7 +18,7 @@ abstract class BridgeDatabase : RoomDatabase() {
                 context.applicationContext,
                 BridgeDatabase::class.java,
                 TrainingRetentionManager.DATABASE_NAME,
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
 
         internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -39,6 +39,12 @@ abstract class BridgeDatabase : RoomDatabase() {
         internal val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("UPDATE workouts SET synced = 0, syncError = NULL WHERE state = 'COMPLETE'")
+            }
+        }
+
+        internal val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE journey (id INTEGER NOT NULL PRIMARY KEY, distanceMeters REAL NOT NULL, rides INTEGER NOT NULL)")
             }
         }
 

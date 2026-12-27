@@ -118,7 +118,7 @@ class WorkoutRecorder(
                 caloriesKcal = lastBikeEnergy?.let { calculatedEnergy },
                 state = WorkoutEntity.STATE_COMPLETE,
             )
-        dao.upsertWorkout(completed)
+        dao.completeWorkout(completed)
         active = null
         return WorkoutStopResult.Completed(completed)
     }

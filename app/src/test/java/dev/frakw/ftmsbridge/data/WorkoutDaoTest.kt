@@ -76,6 +76,17 @@ class WorkoutDaoTest {
     }
 
     @Test
+    fun `journey keeps its distance when old workouts are deleted`() = runTest {
+        val ride = WorkoutEntity("first", 1_000, 200_000, distanceMeters = 700.0, state = WorkoutEntity.STATE_COMPLETE)
+        dao.completeWorkout(ride)
+        dao.completeWorkout(ride.copy(id = "second", startedAtMillis = 300_000, distanceMeters = 450.0))
+        dao.deleteCompletedWorkout("first")
+
+        assertEquals(JourneyEntity(distanceMeters = 1_150.0, rides = 2), dao.journey())
+        assertEquals(listOf("second"), dao.latestCompletedWorkouts(5).map { it.id })
+    }
+
+    @Test
     fun `deleting an active workout cascades to its samples`() = runTest {
         dao.upsertWorkout(WorkoutEntity(id = "short-ride", startedAtMillis = 1_000))
         dao.upsertSample(SampleEntity("short-ride", 1_500, 20.0, 80.0, 150, 10))
@@ -86,7 +97,7 @@ class WorkoutDaoTest {
 
     @Test
     fun `migrations requeue completed workouts and preserve active workouts`() = runTest {
-        (1..4).forEach { version -> verifyMigrationFrom(version) }
+        (1..5).forEach { version -> verifyMigrationFrom(version) }
     }
 
     private suspend fun verifyMigrationFrom(version: Int) {
@@ -151,6 +162,7 @@ class WorkoutDaoTest {
                 BridgeDatabase.MIGRATION_2_3,
                 BridgeDatabase.MIGRATION_3_4,
                 BridgeDatabase.MIGRATION_4_5,
+                BridgeDatabase.MIGRATION_5_6,
             )
             .allowMainThreadQueries()
             .build()
@@ -159,11 +171,15 @@ class WorkoutDaoTest {
             assertEquals(1, stored.samples.size)
             assertEquals(null, stored.workout.targetDurationSeconds)
             assertEquals(null, stored.workout.targetDistanceMeters)
-            assertEquals(false, stored.workout.synced)
+            // Version 5 is the last one that queues finished rides for another export.
+            assertEquals(version >= 5, stored.workout.synced)
             assertEquals(null, stored.workout.syncError)
             val active = requireNotNull(migrated.workouts().workout("active-ride")).workout
             assertEquals(true, active.synced)
             assertEquals("keep", active.syncError)
+            assertEquals(null, migrated.workouts().journey())
+            migrated.workouts().advanceJourney(250.0)
+            assertEquals(JourneyEntity(distanceMeters = 250.0, rides = 1), migrated.workouts().journey())
         } finally {
             migrated.close()
             context.deleteDatabase(name)
