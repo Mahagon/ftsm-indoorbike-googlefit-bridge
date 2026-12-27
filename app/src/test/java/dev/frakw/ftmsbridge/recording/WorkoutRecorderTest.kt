@@ -1,5 +1,6 @@
 package dev.frakw.ftmsbridge.recording
 
+import dev.frakw.ftmsbridge.data.JourneyEntity
 import dev.frakw.ftmsbridge.data.SampleEntity
 import dev.frakw.ftmsbridge.data.WorkoutDao
 import dev.frakw.ftmsbridge.data.WorkoutEntity
@@ -27,6 +28,24 @@ class WorkoutRecorderTest {
         val distance = recorder.start(Instant.EPOCH.plusSeconds(2), WorkoutTarget.Distance(5_500.0))
         assertEquals(5_500.0, distance.targetDistanceMeters ?: 0.0, 0.0)
         assertEquals(null, distance.targetDurationSeconds)
+    }
+
+    @Test
+    fun `finished rides add up to one journey and discarded rides do not count`() = runTest {
+        val dao = FakeDao()
+        val recorder = WorkoutRecorder(dao)
+        val start = Instant.parse("2026-08-18T12:00:00Z")
+        repeat(2) { ride ->
+            val at = start.plusSeconds(ride * 100L)
+            recorder.start(at)
+            recorder.accept(IndoorBikeSample(at, 36.0, 90.0, 200, null, null))
+            recorder.accept(IndoorBikeSample(at.plusSeconds(10), 36.0, 90.0, 200, null, null))
+            recorder.stop(at.plusSeconds(10))
+        }
+        recorder.start(start.plusSeconds(300))
+        recorder.stop(start.plusSeconds(301))
+
+        assertEquals(JourneyEntity(distanceMeters = 200.0, rides = 2), dao.journey)
     }
 
     @Test
@@ -163,6 +182,17 @@ class WorkoutRecorderTest {
         override suspend fun upsertSample(sample: SampleEntity) {
             samples[sample.workoutId to sample.timestampMillis] = sample
         }
+
+        var journey: JourneyEntity? = null
+
+        override suspend fun advanceJourney(meters: Double) {
+            val before = journey ?: JourneyEntity()
+            journey = before.copy(distanceMeters = before.distanceMeters + meters, rides = before.rides + 1)
+        }
+
+        override suspend fun journey() = journey
+
+        override suspend fun latestCompletedWorkouts(limit: Int) = completedWorkoutsForRetention().asReversed().take(limit)
 
         override suspend fun activeWorkout() = workouts.values.lastOrNull { it.state == WorkoutEntity.STATE_ACTIVE }
 

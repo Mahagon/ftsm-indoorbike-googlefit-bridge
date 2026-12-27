@@ -1,5 +1,6 @@
 package dev.frakw.ftmsbridge
 
+import dev.frakw.ftmsbridge.data.JourneyEntity
 import dev.frakw.ftmsbridge.data.SampleEntity
 import dev.frakw.ftmsbridge.data.WorkoutDao
 import dev.frakw.ftmsbridge.data.WorkoutEntity
@@ -526,6 +527,17 @@ class BridgeControllerTest {
         override suspend fun upsertSample(sample: SampleEntity) {
             samples[sample.workoutId to sample.timestampMillis] = sample
         }
+
+        var journey: JourneyEntity? = null
+
+        override suspend fun advanceJourney(meters: Double) {
+            val before = journey ?: JourneyEntity()
+            journey = before.copy(distanceMeters = before.distanceMeters + meters, rides = before.rides + 1)
+        }
+
+        override suspend fun journey() = journey
+
+        override suspend fun latestCompletedWorkouts(limit: Int) = completedWorkoutsForRetention().asReversed().take(limit)
 
         override suspend fun activeWorkout() = workouts.values.lastOrNull { it.state == WorkoutEntity.STATE_ACTIVE }
 

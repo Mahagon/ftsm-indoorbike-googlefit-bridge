@@ -56,6 +56,18 @@ data class SampleEntity(
     val sessionEnergyKcal: Double? = null,
 )
 
+/** Progress of the game. It outlives the workouts, which retention may delete. */
+@Entity(tableName = "journey")
+data class JourneyEntity(
+    @PrimaryKey val id: Int = ONLY_ID,
+    val distanceMeters: Double = 0.0,
+    val rides: Int = 0,
+) {
+    companion object {
+        const val ONLY_ID = 1
+    }
+}
+
 data class WorkoutWithSamples(
     @androidx.room.Embedded val workout: WorkoutEntity,
     @androidx.room.Relation(parentColumn = "id", entityColumn = "workoutId")
