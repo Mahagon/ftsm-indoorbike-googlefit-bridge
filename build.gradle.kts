@@ -5,6 +5,7 @@ buildscript {
     }
     dependencies {
         constraints {
+            classpath("com.google.guava:guava:33.7.2-jre")
             classpath("org.bouncycastle:bcpkix-jdk18on:1.87")
             classpath("org.bouncycastle:bcprov-jdk18on:1.87")
             classpath("org.bouncycastle:bcutil-jdk18on:1.87")
@@ -26,6 +27,7 @@ plugins {
 allprojects {
     configurations.configureEach {
         resolutionStrategy.force(
+            "com.google.guava:guava:33.7.2-jre",
             "io.netty:netty-buffer:4.2.22.Final",
             "io.netty:netty-codec:4.2.22.Final",
             "io.netty:netty-codec-http:4.2.22.Final",
