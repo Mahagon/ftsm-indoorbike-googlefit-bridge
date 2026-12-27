@@ -29,6 +29,7 @@ import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.SystemUpdate
@@ -602,7 +603,7 @@ private fun DiagnosticsSheet(state: BridgeState, onShare: () -> Unit, onDismiss:
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () -> Unit, onStop: () -> Unit) {
+internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () -> Unit, onStop: () -> Unit, onShowGame: (() -> Unit)? = null) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.startedAt) {
         while (state.startedAt != null) {
@@ -621,8 +622,15 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
                     Text(stringResource(R.string.workout_in_progress), style = MaterialTheme.typography.headlineSmall)
                     Text(expressiveStateLabel(state), color = MaterialTheme.colorScheme.primary)
                 }
-                FilledTonalIconButton(onClick = onExit) {
-                    Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.exit_fullscreen))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (onShowGame != null) {
+                        FilledTonalIconButton(onClick = onShowGame) {
+                            Icon(Icons.Rounded.SportsEsports, contentDescription = stringResource(R.string.courier_show_game))
+                        }
+                    }
+                    FilledTonalIconButton(onClick = onExit) {
+                        Icon(Icons.Rounded.Close, contentDescription = stringResource(R.string.exit_fullscreen))
+                    }
                 }
             }
             if (landscape) {
@@ -677,7 +685,7 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
 }
 
 @Composable
-private fun FullscreenMetricGrid(state: BridgeState, duration: Long, modifier: Modifier = Modifier) {
+internal fun FullscreenMetricGrid(state: BridgeState, duration: Long, modifier: Modifier = Modifier) {
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
