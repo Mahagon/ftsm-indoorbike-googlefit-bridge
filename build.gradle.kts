@@ -5,44 +5,44 @@ buildscript {
     }
     dependencies {
         constraints {
-            classpath("org.bouncycastle:bcpkix-jdk18on:1.85")
-            classpath("org.bouncycastle:bcprov-jdk18on:1.85")
-            classpath("org.bouncycastle:bcutil-jdk18on:1.85")
-            classpath("org.apache.commons:commons-lang3:3.20.0")
+            classpath("org.bouncycastle:bcpkix-jdk18on:1.87")
+            classpath("org.bouncycastle:bcprov-jdk18on:1.87")
+            classpath("org.bouncycastle:bcutil-jdk18on:1.87")
+            classpath("org.apache.commons:commons-lang3:3.22.0")
             classpath("org.apache.httpcomponents:httpclient:4.5.14")
-            classpath("org.bitbucket.b_c:jose4j:0.9.6")
+            classpath("org.bitbucket.b_c:jose4j:0.9.7")
             classpath("org.jdom:jdom2:2.0.6.1")
         }
     }
 }
 
 plugins {
-    id("com.android.application") version "9.4.0" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.4.20-RC" apply false
-    id("com.google.devtools.ksp") version "2.3.11" apply false
-    id("com.diffplug.spotless") version "8.10.0"
+    id("com.android.application") version "9.5.3" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.4.21" apply false
+    id("com.google.devtools.ksp") version "2.3.16" apply false
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 allprojects {
     configurations.configureEach {
         resolutionStrategy.force(
-            "io.netty:netty-buffer:4.2.18.Final",
-            "io.netty:netty-codec:4.2.18.Final",
-            "io.netty:netty-codec-http:4.2.18.Final",
-            "io.netty:netty-codec-http2:4.2.18.Final",
-            "io.netty:netty-codec-socks:4.2.18.Final",
-            "io.netty:netty-common:4.2.18.Final",
-            "io.netty:netty-handler:4.2.18.Final",
-            "io.netty:netty-handler-proxy:4.2.18.Final",
-            "io.netty:netty-resolver:4.2.18.Final",
-            "io.netty:netty-transport:4.2.18.Final",
-            "io.netty:netty-transport-native-unix-common:4.2.18.Final",
-            "org.bouncycastle:bcpkix-jdk18on:1.85",
-            "org.bouncycastle:bcprov-jdk18on:1.85",
-            "org.bouncycastle:bcutil-jdk18on:1.85",
-            "org.apache.commons:commons-lang3:3.20.0",
+            "io.netty:netty-buffer:4.2.22.Final",
+            "io.netty:netty-codec:4.2.22.Final",
+            "io.netty:netty-codec-http:4.2.22.Final",
+            "io.netty:netty-codec-http2:4.2.22.Final",
+            "io.netty:netty-codec-socks:4.2.22.Final",
+            "io.netty:netty-common:4.2.22.Final",
+            "io.netty:netty-handler:4.2.22.Final",
+            "io.netty:netty-handler-proxy:4.2.22.Final",
+            "io.netty:netty-resolver:4.2.22.Final",
+            "io.netty:netty-transport:4.2.22.Final",
+            "io.netty:netty-transport-native-unix-common:4.2.22.Final",
+            "org.bouncycastle:bcpkix-jdk18on:1.87",
+            "org.bouncycastle:bcprov-jdk18on:1.87",
+            "org.bouncycastle:bcutil-jdk18on:1.87",
+            "org.apache.commons:commons-lang3:3.22.0",
             "org.apache.httpcomponents:httpclient:4.5.14",
-            "org.bitbucket.b_c:jose4j:0.9.6",
+            "org.bitbucket.b_c:jose4j:0.9.7",
             "org.jdom:jdom2:2.0.6.1",
         )
     }

@@ -4,7 +4,38 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Group artifacts that are released together and must share a version.
+    groups:
+      netty:
+        patterns:
+          - "io.netty:*"
+      bouncycastle:
+        patterns:
+          - "org.bouncycastle:*"
+      kotlin:
+        patterns:
+          - "org.jetbrains.kotlin*"
+          - "com.google.devtools.ksp*"
+        exclude-patterns:
+          - "org.jetbrains.kotlinx:*"
+      coroutines:
+        patterns:
+          - "org.jetbrains.kotlinx:kotlinx-coroutines-*"
+      room:
+        patterns:
+          - "androidx.room:*"
+      lifecycle:
+        patterns:
+          - "androidx.lifecycle:*"
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # CodeQL fails when its init and analyze steps use different versions.
+      codeql:
+        patterns:
+          - "github/codeql-action*"
+      gradle-actions:
+        patterns:
+          - "gradle/actions*"

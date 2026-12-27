@@ -138,7 +138,7 @@ Open **Diagnostics** to inspect the latest raw FTMS packet and discovered GATT c
 Development requires:
 
 - Android Studio and JDK 25 (JDK 17 is the minimum supported runtime).
-- Android SDK Platform 37 and Android SDK Build-Tools 37.0.0.
+- Android SDK Platform 37.1 and Android SDK Build-Tools 37.0.0.
 
 Clone the repository, open it in Android Studio, and allow Gradle sync to finish. Run the `app` configuration on an Android 14+ phone, or install a debug build from the command line:
 
@@ -159,7 +159,7 @@ brew install openjdk@25
 
 In Android Studio, open **Tools → SDK Manager** and install:
 
-- Android SDK Platform 37 (shown as Android 17 / Cinnamon Bun Preview).
+- Android SDK Platform 37.1 (shown as Android 17 / Cinnamon Bun Preview).
 - Android SDK Build-Tools 37.0.0.
 - Android SDK Platform-Tools.
 - Android SDK Command-line Tools (latest).
