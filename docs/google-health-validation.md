@@ -37,7 +37,7 @@ The script follows pagination and returns only records whose source is `HEALTH_C
 
 - In-app verification fails: the bridge-to-Health-Connect write needs correction.
 - Verification passes but the API returns no ride: Google Health did not import the Health Connect session.
-- The API ride has no or incorrect `distanceMillimeters`: Google Health imported the session but lost its associated distance.
+- The API ride has no or incorrect `distanceMillimeters`: Google Health imported the session but lost its associated distance. Check that the Health Connect session has one lap with the full ride length; Google Health 5.14 ignored distance records for cycling workouts and only used laps.
 - The API ride contains the correct distance but the Today dashboard omits it: report a Google Health presentation/indexing issue with the two diagnostic results.
 
 If import fails, disconnect and reconnect Health Connect in Google Health, confirm Exercise and Distance read access, and test with a newly recorded ride. Historical records may not be re-imported merely by reconnecting.

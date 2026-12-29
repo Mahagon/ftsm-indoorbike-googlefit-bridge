@@ -118,6 +118,8 @@ To display the shared workouts in Google Health:
 
 Google maintains the current instructions in [Health Connect with Google Health](https://support.google.com/googlehealth/answer/14506680). Google Health currently reads exercise sessions and distance from Health Connect, but its published read list does not include speed, cycling cadence, or power. Those detailed samples remain available in Health Connect and compatible reader apps even when Google Health does not display them.
 
+Google Health shows the distance of a cycling workout only when the exercise session contains a lap with a length, so the bridge exports each ride with one lap covering the whole ride. The daily distance total is separate: if a watch or tracker also reports distance, Google Health can prefer that source and leave rides out. To see the distance from the bridge alone, open the **Distance** chart, choose **Show sources** from its menu, and select **FTMS Bike Bridge**.
+
 ## App updates
 
 Signed release builds check for a newer stable GitHub release at most once every 24 hours when the app opens or resumes. Tap **Check updates** to check immediately.
