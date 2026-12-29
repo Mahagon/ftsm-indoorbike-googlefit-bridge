@@ -279,7 +279,7 @@ private fun PixelScreen.roof(left: Int, top: Int, colors: HousePalette, snow: In
         for (column in 0 until HOUSE_WIDTH + 14 - inset * 2) {
             val covered = snow != null && (row < 13 + 3 * sin(column * 0.4) || row > ROOF_HEIGHT - 4)
             val color = when {
-                covered -> snow!!
+                covered -> snow
                 row % 5 == 4 || (column + inset + row / 5 % 2 * 4) % 8 == 0 -> dark
                 row % 5 == 0 -> light
                 else -> colors.roof

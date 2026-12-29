@@ -24,11 +24,11 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.BluetoothSearching
+import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.BluetoothSearching
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.History
@@ -256,7 +256,7 @@ internal fun ExpressiveBridgeScreen(
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(Icons.Rounded.DirectionsBike, contentDescription = null)
+                            Icon(Icons.AutoMirrored.Rounded.DirectionsBike, contentDescription = null)
                             Column(Modifier.weight(1f)) {
                                 Text(bike.name, style = MaterialTheme.typography.titleMedium)
                                 Text("${bike.address} · ${bike.signalDbm} dBm", style = MaterialTheme.typography.bodySmall)
@@ -371,7 +371,7 @@ private fun ConnectionHero(state: BridgeState, onConnectSetup: () -> Unit, onSca
                         Text(stringResource(R.string.connect_last_bike))
                     }
                     FilledTonalButton(onClick = onScan) {
-                        Icon(Icons.Rounded.BluetoothSearching, contentDescription = null)
+                        Icon(Icons.AutoMirrored.Rounded.BluetoothSearching, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.scan))
                     }
@@ -395,7 +395,7 @@ private fun MonitoringCard(enabled: Boolean, onChanged: (Boolean) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Rounded.DirectionsBike, contentDescription = null)
+            Icon(Icons.AutoMirrored.Rounded.DirectionsBike, contentDescription = null)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.background_monitoring), style = MaterialTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto))
                 Text(stringResource(R.string.reconnect_automatically), style = MaterialTheme.typography.bodySmall)

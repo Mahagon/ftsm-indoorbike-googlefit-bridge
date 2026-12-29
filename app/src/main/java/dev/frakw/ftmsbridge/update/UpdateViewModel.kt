@@ -7,8 +7,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Intent
-import android.net.Uri
 import android.os.Environment
+import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.frakw.ftmsbridge.BuildConfig
@@ -75,7 +75,7 @@ class UpdateViewModel(
                 val target = targetFile(release.apkName)
                 if (target.exists() && !target.delete()) throw UpdateException(getApplication<Application>().getString(R.string.update_replace_failed))
                 target.parentFile?.mkdirs()
-                val request = DownloadManager.Request(Uri.parse(release.apkUrl))
+                val request = DownloadManager.Request(release.apkUrl.toUri())
                     .setTitle(getApplication<Application>().getString(R.string.update_download_title, release.tag))
                     .setDescription(getApplication<Application>().getString(R.string.downloading_update))
                     .setMimeType(APK_MIME)
