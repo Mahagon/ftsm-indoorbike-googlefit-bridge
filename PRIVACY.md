@@ -24,6 +24,10 @@ Recorded workouts are stored in an Android Room database in the app's private st
 
 Android's application sandbox protects this local data from ordinary access by other apps. The local database is not separately encrypted by FTMS Bike Bridge.
 
+## Spoken updates
+
+This feature is optional and off by default. If you turn it on, the app passes the text of each announcement (distance, time and average speed) to the text-to-speech engine selected on your phone. The app prefers a voice that works offline when one is installed. How the engine handles the text is up to its provider.
+
 ## Health Connect
 
 With your permission, completed workouts are written to the on-device Health Connect store as stationary cycling exercise sessions. Available data can include exercise time, distance, speed, cycling cadence, power, and total calories. The app also reads its own exercise-session and distance records from Health Connect when you ask it to verify a saved workout.
