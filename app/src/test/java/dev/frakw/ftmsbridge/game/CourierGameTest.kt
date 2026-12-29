@@ -3,6 +3,7 @@ package dev.frakw.ftmsbridge.game
 import dev.frakw.ftmsbridge.heartrate.HeartRateState
 import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.model.IndoorBikeSample
+import dev.frakw.ftmsbridge.units.UnitSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -98,12 +99,26 @@ class CourierGameTest {
         val measured = state.copy(heartRate = HeartRateState(bpm = 128, measuredAtMillis = 1_000))
         val game = CourierGame(ride, at(0.0))
 
-        val without = state.hud(game, state.bikeInput(1_000), Locale.US, sideways = true)
+        val without = state.hud(game, state.bikeInput(1_000), Locale.US, sideways = true, UnitSystem.METRIC)
         assertEquals("18.0 KM/H  62 RPM  110 W", without.stats)
         assertEquals("", without.heartRate)
-        val with = measured.hud(game, measured.bikeInput(1_000), Locale.US, sideways = true)
+        val with = measured.hud(game, measured.bikeInput(1_000), Locale.US, sideways = true, UnitSystem.METRIC)
         assertEquals("18.0 KM/H  110 W", with.stats)
         assertEquals("128", with.heartRate)
+    }
+
+    @Test
+    fun `miles change the numbers but not the route`() {
+        val state = BridgeState(latest = IndoorBikeSample(Instant.ofEpochMilli(1_000), 32.18688, null, 110, null, null), distanceMeters = 1_609.344)
+        val game = CourierGame(ride, at(0.0))
+        val hud = state.hud(game, state.bikeInput(1_000), Locale.US, sideways = true, UnitSystem.IMPERIAL)
+        assertEquals("20.0 MPH  110 W", hud.stats)
+        assertEquals("1.00 MI", hud.distance)
+        assertTrue(hud.gap.endsWith(" FT"))
+
+        val miles = CourierText(emptyList(), "", "", "", UnitSystem.IMPERIAL)
+        assertEquals(listOf("NO 2", "NO 12", "NO 1"), listOf(1, 11, 12).map(miles::gate))
+        assertEquals("3 KM", CourierText(emptyList(), "", "", "").gate(3))
     }
 
     @Test

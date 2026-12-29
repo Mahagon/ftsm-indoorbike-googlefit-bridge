@@ -1,5 +1,6 @@
 package dev.frakw.ftmsbridge
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -7,6 +8,7 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -32,7 +34,12 @@ import dev.frakw.ftmsbridge.model.ConnectionState
 import dev.frakw.ftmsbridge.model.DiscoveredBike
 import dev.frakw.ftmsbridge.model.IndoorBikeSample
 import dev.frakw.ftmsbridge.retention.RetentionStatus
+import dev.frakw.ftmsbridge.units.LocalUnits
+import dev.frakw.ftmsbridge.units.UnitPreference
+import dev.frakw.ftmsbridge.units.UnitSystem
+import dev.frakw.ftmsbridge.units.UnitsDialog
 import dev.frakw.ftmsbridge.update.UpdateUiState
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -165,6 +172,41 @@ class ExpressiveUiInstrumentedTest {
         open = false
         compose.waitForIdle()
         assertTrue(closed)
+    }
+
+    @Test
+    fun milesReplaceKilometersEverywhere() {
+        val now = Instant.now()
+        val speed = MetricSeries(16.09344, 32.18688, listOf(MetricPoint(now.toEpochMilli(), 32.18688)))
+        val state = BridgeState(
+            connection = ConnectionState.RECORDING,
+            latest = IndoorBikeSample(now, 24.14016, 88.0, 210, null, null),
+            recordingId = "ride",
+            startedAt = now.minusSeconds(60),
+            distanceMeters = 3_218.688,
+            workoutMetrics = WorkoutMetricSnapshot(speedKph = speed),
+        )
+        val locale = context.resources.configuration.locales[0]
+        compose.setContent {
+            CompositionLocalProvider(LocalUnits provides UnitSystem.IMPERIAL) {
+                FtmsBridgeTheme(dynamicColor = false) { ExpressiveFullscreenMetricsScreen(state, {}, {}) }
+            }
+        }
+        compose.onNodeWithText(String.format(locale, "%.1f", 15.0)).assertIsDisplayed()
+        compose.onNodeWithText(String.format(locale, "%.1f mph", 20.0)).assertIsDisplayed()
+        compose.onNodeWithText(String.format(locale, "%.2f", 2.0)).assertIsDisplayed()
+        compose.onNodeWithText("mi").assertIsDisplayed()
+        compose.onAllNodesWithText("km", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun unitsCanBeChosen() {
+        var choice by mutableStateOf(UnitPreference.AUTOMATIC)
+        compose.setContent { FtmsBridgeTheme(dynamicColor = false) { UnitsDialog(choice, { choice = it }, {}) } }
+        compose.onNodeWithText(context.getString(R.string.miles)).performClick()
+        compose.waitForIdle()
+        assertEquals(UnitPreference.MILES, choice)
+        compose.onNodeWithText(context.getString(R.string.miles)).assertIsSelected()
     }
 
     private fun assertFullscreenDashboardFits(size: DpSize, heartRate: HeartRateState = HeartRateState()) {

@@ -12,10 +12,13 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
@@ -41,6 +44,10 @@ import dev.frakw.ftmsbridge.model.ConnectionState
 import dev.frakw.ftmsbridge.retention.RetentionScreen
 import dev.frakw.ftmsbridge.retention.RetentionViewModel
 import dev.frakw.ftmsbridge.retention.TrainingRetentionManager
+import dev.frakw.ftmsbridge.units.LocalUnits
+import dev.frakw.ftmsbridge.units.UnitPreference
+import dev.frakw.ftmsbridge.units.UnitSystem
+import dev.frakw.ftmsbridge.units.phoneLocale
 import dev.frakw.ftmsbridge.update.UpdateViewModel
 
 class MainActivity : ComponentActivity() {
@@ -87,7 +94,8 @@ class MainActivity : ComponentActivity() {
         TrainingRetentionManager.schedule(this)
         app.controller.retryHealthSync()
         setContent {
-            FtmsBridgeTheme {
+            var unitPreference by remember { mutableStateOf(UnitPreference.load(displayPreferences)) }
+            ThemeWithUnits(unitPreference.resolve(phoneLocale())) {
                 val state by app.controller.state.collectAsStateWithLifecycle()
                 val historyViewModel = viewModel { HistoryViewModel(app.database.workouts(), app.healthWriter) }
                 val retentionViewModel = viewModel { RetentionViewModel(app.retention) }
@@ -239,6 +247,11 @@ class MainActivity : ComponentActivity() {
                             onInstallUpdate = ::requestUpdateInstall,
                             onShareDiagnostics = { shareDiagnostics(state) },
                             heartRateActions = heartRateActions,
+                            unitPreference = unitPreference,
+                            onUnitPreferenceChanged = {
+                                unitPreference = it
+                                UnitPreference.save(displayPreferences, it)
+                            },
                         )
                     }
                 }
@@ -346,3 +359,8 @@ internal fun shouldKeepScreenAwake(connection: ConnectionState): Boolean = conne
 internal fun canShowFullscreen(connection: ConnectionState): Boolean = connection == ConnectionState.RECORDING
 
 internal fun shouldShowStartWorkout(state: BridgeState): Boolean = state.connection == ConnectionState.READY && state.recordingId == null
+
+@Composable
+private fun ThemeWithUnits(units: UnitSystem, content: @Composable () -> Unit) = CompositionLocalProvider(LocalUnits provides units) {
+    FtmsBridgeTheme(content = content)
+}

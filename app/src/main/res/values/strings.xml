@@ -27,7 +27,11 @@
     <string name="minutes">Minutes</string>
     <string name="kilometers">Kilometers</string>
     <string name="minutes_short">min</string>
-    <string name="kilometers_short">km</string>
+    <string name="miles">Miles</string>
+    <string name="units">Units</string>
+    <string name="units_automatic">Automatic</string>
+    <string name="units_automatic_hint">Follows the region of your phone</string>
+    <string name="close">Close</string>
     <string name="invalid_minutes">Enter positive whole minutes</string>
     <string name="invalid_distance">Enter a positive distance</string>
     <string name="set_target">Set target</string>
@@ -197,20 +201,19 @@
     <string name="courier_cloud_islands">Cloud islands</string>
     <string name="courier_new_ground">New ground!</string>
     <string name="courier_delivered">Delivered</string>
-    <string name="courier_goal">Ghost stops at %1$.2f km</string>
+    <string name="courier_goal">Ghost stops at %1$s</string>
     <string name="courier_game_description">Night Courier, a game controlled by your ride</string>
     <string name="courier_show_controls">Show or hide controls</string>
     <string name="courier_show_metrics">Show live data</string>
     <string name="courier_show_game">Show game</string>
     <string name="courier_summary_beaten">You passed your ghost!</string>
     <string name="courier_summary_done">Ride complete</string>
-    <string name="courier_summary_distance">%1$.2f km</string>
-    <string name="courier_summary_past_ghost">%1$.0f m past your ghost</string>
-    <string name="courier_summary_to_ghost">%1$.0f m short of your ghost</string>
+    <string name="courier_summary_past_ghost">%1$s past your ghost</string>
+    <string name="courier_summary_to_ghost">%1$s short of your ghost</string>
     <plurals name="courier_summary_letters">
         <item quantity="one">%1$d letter delivered</item>
         <item quantity="other">%1$d letters delivered</item>
     </plurals>
-    <string name="courier_summary_next">%1$s starts in %2$.0f m</string>
+    <string name="courier_summary_next">%1$s starts in %2$s</string>
     <string name="courier_continue">Continue</string>
 </resources>

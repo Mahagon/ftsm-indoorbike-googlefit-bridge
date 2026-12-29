@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import dev.frakw.ftmsbridge.R
+import dev.frakw.ftmsbridge.units.UnitSystem
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,7 +24,11 @@ class CourierTextTest {
             val words = LANDSCAPES.map { resources.getString(it.nameRes) } +
                 resources.getString(R.string.courier_new_ground) +
                 resources.getString(R.string.courier_delivered) +
-                resources.getString(R.string.courier_goal, 12.34)
+                UnitSystem.entries.flatMap { units ->
+                    val text = CourierText(emptyList(), "", "", "", units)
+                    val goal = resources.getString(R.string.courier_goal, units.formatDistance(12_340.0, locale))
+                    listOf(goal, text.gate(12), units.formatSpeed(38.5, locale), units.formatShortDistance(-1_234.0, locale, signed = true))
+                }
             for (word in words.map { it.uppercase(locale) }) {
                 assertTrue("missing letters in $word", PixelFont.supports(word))
                 assertTrue("$word is too wide", PixelFont.width(word, 2) <= 216)

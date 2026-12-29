@@ -2,24 +2,33 @@ package dev.frakw.ftmsbridge
 
 import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.model.WorkoutTarget
+import dev.frakw.ftmsbridge.units.UnitSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class SessionTargetTest {
     @Test
     fun `parses whole minutes and decimal kilometers`() {
-        assertEquals(WorkoutTarget.Duration(1_800), parseTarget(TargetKind.DURATION, "30"))
-        assertEquals(WorkoutTarget.Distance(12_500.0), parseTarget(TargetKind.DISTANCE, "12.5"))
-        assertEquals(WorkoutTarget.Distance(12_500.0), parseTarget(TargetKind.DISTANCE, "12,5"))
+        assertEquals(WorkoutTarget.Duration(1_800), parseTarget(TargetKind.DURATION, "30", UnitSystem.METRIC))
+        assertEquals(WorkoutTarget.Distance(12_500.0), parseTarget(TargetKind.DISTANCE, "12.5", UnitSystem.METRIC))
+        assertEquals(WorkoutTarget.Distance(12_500.0), parseTarget(TargetKind.DISTANCE, "12,5", UnitSystem.METRIC))
+    }
+
+    @Test
+    fun `miles are stored in meters and shown unchanged`() {
+        val target = parseTarget(TargetKind.DISTANCE, "10", UnitSystem.IMPERIAL) as WorkoutTarget.Distance
+        assertEquals(16_093.44, target.meters, 0.001)
+        assertEquals(UnitSystem.IMPERIAL.formatDistance(10 * 1_609.344, Locale.getDefault()), formatTarget(target, UnitSystem.IMPERIAL))
     }
 
     @Test
     fun `rejects invalid target input`() {
-        listOf("", "0", "-1", "1.5", "text").forEach { assertNull(parseTarget(TargetKind.DURATION, it)) }
-        listOf("", "0", "-1", "NaN", "Infinity", "text").forEach { assertNull(parseTarget(TargetKind.DISTANCE, it)) }
+        listOf("", "0", "-1", "1.5", "text").forEach { assertNull(parseTarget(TargetKind.DURATION, it, UnitSystem.METRIC)) }
+        listOf("", "0", "-1", "NaN", "Infinity", "text").forEach { assertNull(parseTarget(TargetKind.DISTANCE, it, UnitSystem.METRIC)) }
     }
 
     @Test
