@@ -1,9 +1,15 @@
 package dev.frakw.ftmsbridge.game
 
 import androidx.annotation.StringRes
+import dev.frakw.ftmsbridge.game.landscape.CherryGarden
+import dev.frakw.ftmsbridge.game.landscape.CloudIslands
+import dev.frakw.ftmsbridge.game.landscape.CrystalCave
+import dev.frakw.ftmsbridge.game.landscape.EmberMountain
 import dev.frakw.ftmsbridge.game.landscape.FrostPass
+import dev.frakw.ftmsbridge.game.landscape.LanternCity
 import dev.frakw.ftmsbridge.game.landscape.MoonlitForest
 import dev.frakw.ftmsbridge.game.landscape.RedCanyon
+import dev.frakw.ftmsbridge.game.landscape.RuneMoor
 import dev.frakw.ftmsbridge.game.landscape.SilverLake
 import dev.frakw.ftmsbridge.game.landscape.WhaleCoast
 import dev.frakw.ftmsbridge.game.landscape.WindmillFields
@@ -59,6 +65,12 @@ internal val LANDSCAPES: List<Landscape> = listOf(
     FrostPass,
     RedCanyon,
     WhaleCoast,
+    CherryGarden,
+    LanternCity,
+    EmberMountain,
+    RuneMoor,
+    CrystalCave,
+    CloudIslands,
 )
 
 internal fun landscapeAt(kilometre: Int): Landscape = LANDSCAPES[Math.floorMod(kilometre, LANDSCAPES.size)]

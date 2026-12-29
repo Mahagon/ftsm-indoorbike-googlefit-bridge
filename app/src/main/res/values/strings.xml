@@ -180,6 +180,12 @@
     <string name="courier_frost_pass">Frost pass</string>
     <string name="courier_red_canyon">Red canyon</string>
     <string name="courier_whale_coast">Whale coast</string>
+    <string name="courier_cherry_garden">Cherry garden</string>
+    <string name="courier_lantern_city">Lantern city</string>
+    <string name="courier_ember_mountain">Ember mountain</string>
+    <string name="courier_rune_moor">Rune moor</string>
+    <string name="courier_crystal_cave">Crystal cave</string>
+    <string name="courier_cloud_islands">Cloud islands</string>
     <string name="courier_new_ground">New ground!</string>
     <string name="courier_delivered">Delivered</string>
     <string name="courier_goal">Ghost stops at %1$.2f km</string>
