@@ -1,0 +1,24 @@
+name: Idea or improvement
+description: Suggest a change to the app, the game or the docs.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The app only reads data from the bike. It cannot control the resistance.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing or awkward today
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like instead
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered

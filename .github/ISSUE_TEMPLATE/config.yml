@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Troubleshooting guide
+    url: https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge/blob/main/docs/troubleshooting.md
+    about: Solutions for common problems with bikes, Health Connect and updates.
+  - name: Report a security problem
+    url: https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge/security/advisories/new
+    about: Report vulnerabilities privately instead of opening a public issue.
