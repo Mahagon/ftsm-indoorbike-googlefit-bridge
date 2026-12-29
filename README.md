@@ -22,6 +22,7 @@ them.
   with the screen off.
 - Turns every ride into [Night Courier](docs/night-courier.md), a race against
   your own usual ride through twelve landscapes.
+- Can speak your distance, time and average speed at every kilometre or mile.
 - Shows kilometres or miles, depending on your phone's region or your choice.
 - Keeps your history on the phone. It has no account, no ads and no tracking;
   see the [privacy policy](PRIVACY.md).

@@ -10,6 +10,8 @@ This page says what is in place and what has not been checked.
   have a label, and changes of the bike's connection are announced.
 - **Charts:** screen readers say how the value developed: at first, in the
   middle and at the end. The average and maximum are written next to the chart.
+- **Spoken updates:** a voice can tell the distance, time and average speed at
+  every kilometre or mile, also with the screen off. It is off by default.
 - **Large text:** the screens follow the system font size up to 200%. With large
   text, the tiles move below each other and the screen scrolls.
 - **Less motion:** if animations are turned off in Android's accessibility

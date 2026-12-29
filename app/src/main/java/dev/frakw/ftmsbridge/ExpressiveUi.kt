@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PrivacyTip
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Stop
@@ -104,6 +105,8 @@ import dev.frakw.ftmsbridge.model.ConnectionState
 import dev.frakw.ftmsbridge.model.WorkoutTarget
 import dev.frakw.ftmsbridge.retention.RetentionStatus
 import dev.frakw.ftmsbridge.retention.RetentionWarning
+import dev.frakw.ftmsbridge.speech.SpokenUpdateSetting
+import dev.frakw.ftmsbridge.speech.SpokenUpdatesDialog
 import dev.frakw.ftmsbridge.units.LocalUnits
 import dev.frakw.ftmsbridge.units.UnitPreference
 import dev.frakw.ftmsbridge.units.UnitsDialog
@@ -141,11 +144,13 @@ internal fun ExpressiveBridgeScreen(
     heartRateActions: HeartRateActions = HeartRateActions(),
     unitPreference: UnitPreference = UnitPreference.AUTOMATIC,
     onUnitPreferenceChanged: (UnitPreference) -> Unit = {},
+    spokenUpdates: SpokenUpdateSetting = SpokenUpdateSetting(),
 ) {
     var targetSheet by remember { mutableStateOf(false) }
     var diagnosticsSheet by remember { mutableStateOf(false) }
     var heartRateSheet by remember { mutableStateOf(false) }
     var unitsDialog by remember { mutableStateOf(false) }
+    var spokenUpdatesDialog by remember { mutableStateOf(false) }
     var utilitiesExpanded by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.startedAt) {
@@ -187,6 +192,10 @@ internal fun ExpressiveBridgeScreen(
                             UtilityItem(Icons.Rounded.MonitorHeart, R.string.heart_rate_monitor) {
                                 utilitiesExpanded = false
                                 heartRateSheet = heartRateActions.onOpen()
+                            }
+                            UtilityItem(Icons.Rounded.RecordVoiceOver, R.string.spoken_updates) {
+                                utilitiesExpanded = false
+                                spokenUpdatesDialog = true
                             }
                             UtilityItem(Icons.Rounded.Straighten, R.string.units) {
                                 utilitiesExpanded = false
@@ -296,6 +305,9 @@ internal fun ExpressiveBridgeScreen(
     }
     if (heartRateSheet) {
         HeartRateSheet(state.heartRate, heartRateActions) { heartRateSheet = false }
+    }
+    if (spokenUpdatesDialog) {
+        SpokenUpdatesDialog(spokenUpdates) { spokenUpdatesDialog = false }
     }
     if (unitsDialog) {
         UnitsDialog(unitPreference, onSelect = onUnitPreferenceChanged) { unitsDialog = false }

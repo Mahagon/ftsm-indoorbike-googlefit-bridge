@@ -43,9 +43,13 @@ import dev.frakw.ftmsbridge.history.HistoryViewModel
 import dev.frakw.ftmsbridge.history.WorkoutDetailRoute
 import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.model.ConnectionState
+import dev.frakw.ftmsbridge.recording.RecordingService
 import dev.frakw.ftmsbridge.retention.RetentionScreen
 import dev.frakw.ftmsbridge.retention.RetentionViewModel
 import dev.frakw.ftmsbridge.retention.TrainingRetentionManager
+import dev.frakw.ftmsbridge.speech.SpokenUpdateSetting
+import dev.frakw.ftmsbridge.speech.SpokenUpdates
+import dev.frakw.ftmsbridge.speech.displayPreferences
 import dev.frakw.ftmsbridge.units.LocalUnits
 import dev.frakw.ftmsbridge.units.UnitPreference
 import dev.frakw.ftmsbridge.units.UnitSystem
@@ -54,7 +58,7 @@ import dev.frakw.ftmsbridge.update.UpdateViewModel
 
 class MainActivity : ComponentActivity() {
     private val app get() = application as BridgeApplication
-    private val displayPreferences by lazy { getSharedPreferences("display", MODE_PRIVATE) }
+    private val displayPreferences by lazy { displayPreferences() }
     private var enableMonitoringAfterPermission = false
     private var updateViewModel: UpdateViewModel? = null
     private val bluetoothPermissions = arrayOf(
@@ -97,6 +101,7 @@ class MainActivity : ComponentActivity() {
         app.controller.retryHealthSync()
         setContent {
             var unitPreference by remember { mutableStateOf(UnitPreference.load(displayPreferences)) }
+            var spokenUpdates by remember { mutableStateOf(SpokenUpdates.isEnabled(this)) }
             ThemeWithUnits(unitPreference.resolve(phoneLocale())) {
                 val state by app.controller.state.collectAsStateWithLifecycle()
                 val historyViewModel = viewModel { HistoryViewModel(app.database.workouts(), app.healthWriter) }
@@ -254,11 +259,22 @@ class MainActivity : ComponentActivity() {
                                 unitPreference = it
                                 UnitPreference.save(displayPreferences, it)
                             },
+                            spokenUpdates = SpokenUpdateSetting(spokenUpdates) {
+                                spokenUpdates = it
+                                SpokenUpdates.setEnabled(this, it)
+                            },
                         )
                     }
                 }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // After a reboot the service starts by itself, and Android 17 then does not let it turn down the music for
+        // spoken updates. Starting it again from the visible app lifts that.
+        if (app.controller.state.value.monitoringEnabled && hasBluetoothPermissions()) RecordingService.start(this)
     }
 
     private val heartRateActions by lazy {

@@ -49,6 +49,21 @@ Reaching the target does not stop the recording.
 
 A target counts for the next ride only, including one that starts automatically.
 
+## Spoken updates
+
+A voice can tell you the distance, the time and your average speed at every full
+kilometre or mile. Open the menu, tap **Spoken updates** and turn on **Speak
+during the ride**. **Play example** lets you hear it first.
+
+It also works with the screen off. Music gets quieter while the voice speaks,
+and the voice stays silent during phone calls. The volume is the one for media.
+
+After the phone restarts, open the app once. Until then, Android 17 does not let
+the app turn the music down.
+
+If the app says that there is no voice for your language, add one in Android's
+text-to-speech settings.
+
 ## Kilometres or miles
 
 The app follows the region set on your phone. To choose yourself, open the menu,
