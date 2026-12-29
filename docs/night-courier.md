@@ -47,3 +47,9 @@ between landscapes carry these numbers instead of kilometres:
 
 Your journey continues from ride to ride. Removing old rides from the history
 does not shorten it.
+
+## Less motion
+
+If animations are turned off in Android's accessibility settings, the game shows
+a still picture that changes every ten seconds. The numbers, the progress bar and
+the messages stay current.
