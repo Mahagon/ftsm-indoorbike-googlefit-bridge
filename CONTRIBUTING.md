@@ -1,51 +1,52 @@
 # Contributing
 
-Thanks for helping improve FTMS Bike Bridge. Bug reports, bike compatibility details, documentation updates, and focused code changes are welcome.
+Thanks for helping. Bug reports, ideas, documentation fixes and code are all
+welcome. One of the most useful things you can share is whether your bike works.
 
-## Before you start
+By taking part you agree to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
-For significant changes, open an issue first so the approach and next release version can be coordinated. Search existing issues before reporting a duplicate.
+## Report a problem or an idea
 
-Do not report vulnerabilities publicly. Follow the confidential process in [SECURITY.md](SECURITY.md).
+[Open an issue](https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge/issues/new/choose) and pick a template. Please search the
+existing issues first.
 
-## Development setup
+Issues are public, so remove Bluetooth addresses and personal data from logs and
+screenshots. Report security problems privately, as described in
+[SECURITY.md](SECURITY.md).
 
-Development requires Android Studio, JDK 25 (17 minimum), Android SDK Platform 37.1, and Android SDK Build-Tools 37.0.0. Clone the repository, open it in Android Studio, and allow Gradle sync to finish.
+## Change the code
 
-Build or install a debug version with:
+For anything larger than a small fix, open an issue first so we can agree on the
+approach.
 
-```shell
-./gradlew assembleDebug
-./gradlew installDebug
-```
+1. Fork the repository and set it up as described in
+   [Development](docs/development.md).
+2. Create a branch from `main`. If you change the app or its build, name it after
+   the next version, such as `0.7.0`, because merging it publishes that version.
+   Ask in the issue which version to use. Other changes can use any name.
+3. Keep the pull request to one topic, with small commits that can be reverted
+   on their own. Sign your commits; `main` only accepts
+   [verified signatures](https://docs.github.com/en/authentication/managing-commit-signature-verification).
+4. Write commit messages as
+   [conventional commits](https://www.conventionalcommits.org/), such as `feat:`,
+   `fix:` or `docs:`. Use the body to explain why.
+5. Add or update tests, and run the checks:
 
-## Branches and pull requests
+   ```shell
+   ./gradlew spotlessApply
+   ./gradlew spotlessCheck testDebugUnitTest lintDebug
+   ```
 
-Human-authored pull-request branches must use the next release version in exact `MAJOR.MINOR.PATCH` form, such as `0.2.0`. The version must be greater than the latest release tag. Coordinate before claiming a version so concurrent contributions do not use the same release number. Dependabot branches are exempt.
+6. Open the pull request and fill in the template.
 
-Keep changes focused and use clear commit messages. In the pull request:
+Text in the app exists in English and German. If you can't write one of them,
+say so in the pull request.
 
-- Explain the problem and the chosen solution.
-- Link related issues.
-- Describe automated and manual testing.
-- Include screenshots or recordings for visible UI changes.
-- Call out Bluetooth, background-service, Health Connect, permission, or upgrade behavior that may be affected.
+Bluetooth, recording, Health Connect and updates behave differently on real
+hardware. Test such changes on a phone if you can, and say what you could not
+test.
 
-After the pull request is merged into `main`, automation creates the matching `vMAJOR.MINOR.PATCH` tag and starts the signed release workflow.
+## License of contributions
 
-## Quality checks
-
-Apply formatting when needed and run the same quality checks used by CI:
-
-```shell
-./gradlew spotlessApply
-./gradlew spotlessCheck testDebugUnitTest lintDebug
-```
-
-Changes affecting Android behavior should also pass API 36 instrumentation tests. Bluetooth, workout recording, background monitoring, Health Connect, and updater changes should be tested on a physical Android 14+ device when possible.
-
-For FTMS compatibility reports, include the bike make and model, Android version, app version, expected and observed behavior, and a redacted log from **Diagnostics → Share diagnostic log**.
-
-## Licensing
-
-By contributing, you agree that your contribution is licensed under the repository's [GNU General Public License v3.0](LICENSE).
+By contributing, you agree that your contribution is licensed under the
+repository's [GNU General Public License v3.0](LICENSE).
