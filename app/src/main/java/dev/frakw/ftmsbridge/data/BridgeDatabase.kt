@@ -8,7 +8,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.frakw.ftmsbridge.retention.TrainingRetentionManager
 
-@Database(entities = [WorkoutEntity::class, SampleEntity::class, JourneyEntity::class], version = 6, exportSchema = false)
+@Database(entities = [WorkoutEntity::class, SampleEntity::class, JourneyEntity::class], version = 7, exportSchema = false)
 abstract class BridgeDatabase : RoomDatabase() {
     abstract fun workouts(): WorkoutDao
 
@@ -18,7 +18,7 @@ abstract class BridgeDatabase : RoomDatabase() {
                 context.applicationContext,
                 BridgeDatabase::class.java,
                 TrainingRetentionManager.DATABASE_NAME,
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6).build()
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).build()
 
         internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -45,6 +45,13 @@ abstract class BridgeDatabase : RoomDatabase() {
         internal val MIGRATION_5_6 = object : Migration(5, 6) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("CREATE TABLE journey (id INTEGER NOT NULL PRIMARY KEY, distanceMeters REAL NOT NULL, rides INTEGER NOT NULL)")
+            }
+        }
+
+        /** Exports finished rides again so that they gain the lap Google Health reads the distance from. */
+        internal val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("UPDATE workouts SET synced = 0, syncError = NULL WHERE state = 'COMPLETE'")
             }
         }
 

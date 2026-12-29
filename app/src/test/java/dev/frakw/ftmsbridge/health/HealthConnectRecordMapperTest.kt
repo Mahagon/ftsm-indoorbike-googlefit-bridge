@@ -59,7 +59,7 @@ class HealthConnectRecordMapperTest {
             ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY,
             records.filterIsInstance<ExerciseSessionRecord>().single().exerciseType,
         )
-        assertTrue(records.all { it.metadata.clientRecordVersion == 3L })
+        assertTrue(records.all { it.metadata.clientRecordVersion == 4L })
         assertEquals(records.size, records.map { it.metadata.clientRecordId }.distinct().size)
     }
 
@@ -92,6 +92,16 @@ class HealthConnectRecordMapperTest {
         assertEquals(1, records.size)
         assertTrue(records.single() is ExerciseSessionRecord)
         assertFalse(records.any { it is DistanceRecord })
+        assertTrue((records.single() as ExerciseSessionRecord).laps.isEmpty())
+    }
+
+    @Test
+    fun exportsTotalDistanceAsOneLapSpanningTheRide() {
+        val session = mapper.map(workout(distance = 321.5)).filterIsInstance<ExerciseSessionRecord>().single()
+        val lap = session.laps.single()
+        assertEquals(session.startTime, lap.startTime)
+        assertEquals(session.endTime, lap.endTime)
+        assertEquals(321.5, requireNotNull(lap.length).inMeters, 0.001)
     }
 
     @Test

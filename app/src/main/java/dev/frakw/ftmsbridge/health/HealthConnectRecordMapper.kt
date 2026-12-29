@@ -2,6 +2,7 @@ package dev.frakw.ftmsbridge.health
 
 import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseLap
 import androidx.health.connect.client.records.ExerciseSessionRecord
 import androidx.health.connect.client.records.PowerRecord
 import androidx.health.connect.client.records.Record
@@ -50,6 +51,7 @@ class HealthConnectRecordMapper(
                 exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_BIKING_STATIONARY,
                 title = title,
                 metadata = metadata("session"),
+                laps = wholeRideLap(workout.distanceMeters, start, end),
             )
         records += distanceRecords(workout.distanceMeters, samples, start, end, ::metadata)
         workout.caloriesKcal?.takeIf { it > 0.0 }?.let { calories ->
@@ -100,6 +102,12 @@ class HealthConnectRecordMapper(
         return records
     }
 
+    /**
+     * Google Health ignores distance records when it shows a cycling workout and only reads the lap lengths.
+     * One lap spanning the ride makes the distance appear there.
+     */
+    private fun wholeRideLap(totalMeters: Double, start: Instant, end: Instant): List<ExerciseLap> = if (totalMeters > 0.0) listOf(ExerciseLap(start, end, Length.meters(totalMeters))) else emptyList()
+
     private fun distanceRecords(
         totalMeters: Double,
         samples: List<dev.frakw.ftmsbridge.data.SampleEntity>,
@@ -143,6 +151,6 @@ class HealthConnectRecordMapper(
     }
 
     companion object {
-        const val CLIENT_RECORD_VERSION = 3L
+        const val CLIENT_RECORD_VERSION = 4L
     }
 }

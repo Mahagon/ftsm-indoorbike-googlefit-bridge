@@ -97,7 +97,7 @@ class WorkoutDaoTest {
 
     @Test
     fun `migrations requeue completed workouts and preserve active workouts`() = runTest {
-        (1..5).forEach { version -> verifyMigrationFrom(version) }
+        (1..6).forEach { version -> verifyMigrationFrom(version) }
     }
 
     private suspend fun verifyMigrationFrom(version: Int) {
@@ -153,6 +153,9 @@ class WorkoutDaoTest {
             sqlite.execSQL("INSERT INTO workouts VALUES ('active-ride', 5000, NULL, 5.0, 'ACTIVE', 1, 'keep'$extraColumns)")
             val sampleExtraColumns = if (version >= 3) ", NULL, NULL, NULL" else ""
             sqlite.execSQL("INSERT INTO samples VALUES ('old-ride', 2000, 20.0, 80.0, 150, 10$sampleExtraColumns)")
+            if (version >= 6) {
+                sqlite.execSQL("CREATE TABLE journey (id INTEGER NOT NULL PRIMARY KEY, distanceMeters REAL NOT NULL, rides INTEGER NOT NULL)")
+            }
             sqlite.version = version
         }
 
@@ -163,6 +166,7 @@ class WorkoutDaoTest {
                 BridgeDatabase.MIGRATION_3_4,
                 BridgeDatabase.MIGRATION_4_5,
                 BridgeDatabase.MIGRATION_5_6,
+                BridgeDatabase.MIGRATION_6_7,
             )
             .allowMainThreadQueries()
             .build()
@@ -171,8 +175,7 @@ class WorkoutDaoTest {
             assertEquals(1, stored.samples.size)
             assertEquals(null, stored.workout.targetDurationSeconds)
             assertEquals(null, stored.workout.targetDistanceMeters)
-            // Version 5 is the last one that queues finished rides for another export.
-            assertEquals(version >= 5, stored.workout.synced)
+            assertEquals(false, stored.workout.synced)
             assertEquals(null, stored.workout.syncError)
             val active = requireNotNull(migrated.workouts().workout("active-ride")).workout
             assertEquals(true, active.synced)
