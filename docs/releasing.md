@@ -8,8 +8,11 @@ Nothing has to be tagged by hand.
 2. Merge the pull request into `main`.
 3. The Auto Release workflow creates the tag, here `v0.7.0`, and starts the
    Release APK workflow.
-4. That workflow runs the checks, builds and signs the APK, and publishes it with
-   its SHA-256 checksum on GitHub Releases.
+4. That workflow runs the checks and builds the APK without the signing key.
+5. GitHub asks the maintainer to approve the release. Open the run, choose
+   **Review deployments**, select `release` and approve it.
+6. A separate job signs the APK and publishes it with its SHA-256 checksum on
+   GitHub Releases.
 
 Pull requests that change only documentation, tests or workflows can use any
 branch name and do not publish anything. Dependabot pull requests don't either.
@@ -20,15 +23,21 @@ jobs**.
 
 ## Signing key
 
-The workflow reads the key from a protected GitHub environment named `release`
-with these secrets:
+Gradle plugins and other dependencies run during the build, and one of them could
+be infected. The build job therefore cannot read the key. Only the signing job
+can, and it runs no code from this repository or its dependencies.
+
+The key is stored in a GitHub environment named `release`. It accepts only `v*`
+tags and needs the maintainer's approval. It has these secrets:
 
 - `ANDROID_RELEASE_KEYSTORE_BASE64`
 - `ANDROID_RELEASE_STORE_PASSWORD`
 - `ANDROID_RELEASE_KEY_ALIAS`
 - `ANDROID_RELEASE_KEY_PASSWORD`
 
-A fork needs its own key. Create it outside the repository:
+A fork needs its own key, and its own fingerprint in `CERTIFICATE_SHA256` in
+`release.yml`. The signing job stops if the two do not match. Create the key
+outside the repository:
 
 ```shell
 keytool -genkeypair -v -keystore ftms-bridge-release.jks -alias ftms-bridge -keyalg RSA -keysize 4096 -validity 10000
@@ -40,3 +49,9 @@ paste into the first secret.
 
 Back up the keystore and its passwords. Without them, no future version can be
 installed over an existing one.
+
+## Updating Gradle
+
+The wrapper checks the Gradle download against `distributionSha256Sum` in
+`gradle-wrapper.properties`. Change it together with the version, using the
+checksum from [gradle.org](https://gradle.org/release-checksums/).

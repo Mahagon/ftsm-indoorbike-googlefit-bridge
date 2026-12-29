@@ -1,16 +1,8 @@
 name: Dependency Review
 
 on:
+  # A required check, so it has to run for every pull request.
   pull_request:
-    # Keep in sync with .github/scripts/change_scope.py dependencies scope.
-    paths:
-      - "app/build.gradle.kts"
-      - "build.gradle.kts"
-      - "settings.gradle.kts"
-      - "gradle.properties"
-      - "gradle/**"
-      - "gradlew"
-      - ".github/workflows/dependency-review.yml"
 
 permissions:
   contents: read
@@ -20,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Check dependency changes
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:

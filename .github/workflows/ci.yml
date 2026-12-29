@@ -1,27 +1,51 @@
 name: CI
 
 on:
+  # Required checks must be created for every pull request. The jobs skip
+  # successfully when nothing that affects the app has changed.
   pull_request:
-    # Keep in sync with .github/scripts/change_scope.py android_ci scope.
-    paths:
-      - "app/**"
-      - "build.gradle.kts"
-      - "settings.gradle.kts"
-      - "gradle.properties"
-      - "gradle/**"
-      - "gradlew"
-      - ".github/workflows/ci.yml"
-      - ".github/scripts/android_smoke_test.sh"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  quality:
+  changes:
+    name: Classify CI changes
     runs-on: ubuntu-latest
+    outputs:
+      android_ci: ${{ steps.scope.outputs.android_ci }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Classify changed paths
+        id: scope
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            python .github/scripts/change_scope.py --all --github-output "$GITHUB_OUTPUT"
+          else
+            git diff --name-only "$BASE_SHA" "$HEAD_SHA" |
+              python .github/scripts/change_scope.py --github-output "$GITHUB_OUTPUT"
+          fi
+
+  quality:
+    needs: changes
+    if: ${{ always() && (needs.changes.result != 'success' || needs.changes.outputs.android_ci == 'true') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful change classification
+        if: needs.changes.result != 'success'
+        run: exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -46,9 +70,16 @@ jobs:
           if-no-files-found: ignore
 
   api-37-smoke-test:
+    needs: changes
+    if: ${{ always() && (needs.changes.result != 'success' || needs.changes.outputs.android_ci == 'true') }}
     runs-on: ubuntu-latest
     steps:
+      - name: Require successful change classification
+        if: needs.changes.result != 'success'
+        run: exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
