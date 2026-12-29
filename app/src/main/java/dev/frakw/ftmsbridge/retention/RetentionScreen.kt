@@ -37,6 +37,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import dev.frakw.ftmsbridge.R
+import dev.frakw.ftmsbridge.accessibility.topBarHeight
 import java.util.Locale
 
 class RetentionViewModel internal constructor(
@@ -69,6 +70,7 @@ fun RetentionScreen(
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
+                expandedHeight = topBarHeight(),
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },

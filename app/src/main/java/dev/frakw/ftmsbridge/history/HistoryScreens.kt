@@ -2,6 +2,7 @@ package dev.frakw.ftmsbridge.history
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -39,10 +40,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.frakw.ftmsbridge.R
+import dev.frakw.ftmsbridge.accessibility.rememberSpokenUnits
+import dev.frakw.ftmsbridge.accessibility.topBarHeight
 import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.data.target
 import dev.frakw.ftmsbridge.formatTarget
@@ -84,12 +91,13 @@ fun WorkoutDetailRoute(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun HistoryScreen(
+internal fun HistoryScreen(
     page: WorkoutPage,
     onLoadMore: () -> Unit,
     onBack: () -> Unit,
     onWorkout: (String) -> Unit,
 ) {
+    val spoken = rememberSpokenUnits()
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     val units = LocalUnits.current
     Scaffold(topBar = { HistoryTopBar(stringResource(R.string.exercise_history), onBack) }) { padding ->
@@ -122,8 +130,8 @@ private fun HistoryScreen(
                         Icon(Icons.Rounded.DirectionsBike, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(formatDateTime(workout.startedAtMillis), style = MaterialTheme.typography.titleMedium)
-                            SummaryRow(stringResource(R.string.duration), formatDuration(workout))
-                            SummaryRow(stringResource(R.string.distance), units.formatDistance(workout.distanceMeters, locale))
+                            DetailRow(stringResource(R.string.duration), formatDuration(workout), workout.durationSeconds()?.let(spoken::duration))
+                            DetailRow(stringResource(R.string.distance), units.formatDistance(workout.distanceMeters, locale), spoken.distance(workout.distanceMeters))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(syncIcon(workout), contentDescription = null, tint = syncColor(workout))
                                 Text(syncLabel(workout), color = syncColor(workout), style = MaterialTheme.typography.labelLarge)
@@ -143,13 +151,15 @@ private fun HistoryScreen(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun WorkoutDetailScreen(
+internal fun WorkoutDetailScreen(
     details: WorkoutDetails?,
     verification: HealthVerificationState,
     onBack: () -> Unit,
     onRetrySync: () -> Unit,
     onVerifyHealthConnect: () -> Unit,
 ) {
+    val spoken = rememberSpokenUnits()
+    val resources = LocalResources.current
     val units = LocalUnits.current
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     Scaffold(topBar = { HistoryTopBar(stringResource(R.string.workout_details), onBack) }) { padding ->
@@ -175,8 +185,8 @@ private fun WorkoutDetailScreen(
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             DetailRow(stringResource(R.string.started), formatDateTime(workout.startedAtMillis))
                             DetailRow(stringResource(R.string.ended), workout.endedAtMillis?.let(::formatDateTime) ?: "—")
-                            DetailRow(stringResource(R.string.duration), formatDuration(workout))
-                            DetailRow(stringResource(R.string.distance), units.formatDistance(workout.distanceMeters, locale))
+                            DetailRow(stringResource(R.string.duration), formatDuration(workout), workout.durationSeconds()?.let(spoken::duration))
+                            DetailRow(stringResource(R.string.distance), units.formatDistance(workout.distanceMeters, locale), spoken.distance(workout.distanceMeters))
                             workout.caloriesKcal?.let {
                                 DetailRow(stringResource(R.string.calories), String.format(locale, "%.0f kcal", it))
                             }
@@ -192,17 +202,19 @@ private fun WorkoutDetailScreen(
                 }
                 if (details.hasSamples) {
                     item {
-                        MetricCard(stringResource(R.string.speed), details.speedKph?.let(units::speed), units.speedUnit, workout.startedAtMillis, workout.endedAtMillis)
+                        MetricCard(stringResource(R.string.speed), details.speedKph?.let(units::speed), units.speedUnit, workout.startedAtMillis, workout.endedAtMillis) { spoken.speed(units.toKph(it)) }
                     }
                     item {
-                        MetricCard(stringResource(R.string.cadence), details.cadenceRpm, "rpm", workout.startedAtMillis, workout.endedAtMillis)
+                        MetricCard(stringResource(R.string.cadence), details.cadenceRpm, "rpm", workout.startedAtMillis, workout.endedAtMillis, spoken::cadence)
                     }
                     item {
-                        MetricCard(stringResource(R.string.power), details.powerWatts, "W", workout.startedAtMillis, workout.endedAtMillis)
+                        MetricCard(stringResource(R.string.power), details.powerWatts, "W", workout.startedAtMillis, workout.endedAtMillis, spoken::power)
                     }
                     if (details.heartRateBpm != null) {
                         item {
-                            MetricCard(stringResource(R.string.heart_rate), details.heartRateBpm, "bpm", workout.startedAtMillis, workout.endedAtMillis)
+                            MetricCard(stringResource(R.string.heart_rate), details.heartRateBpm, "bpm", workout.startedAtMillis, workout.endedAtMillis) {
+                                resources.getString(R.string.spoken_heart_rate, "%.0f".format(locale, it))
+                            }
                         }
                     }
                 } else {
@@ -317,6 +329,7 @@ private fun HistoryTopBar(title: String, onBack: () -> Unit) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
             }
         },
+        expandedHeight = topBarHeight(),
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
     )
 }
@@ -328,21 +341,23 @@ private fun MetricCard(
     unit: String,
     startedAtMillis: Long,
     endedAtMillis: Long?,
+    speak: (Double) -> String,
 ) {
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(label, style = MaterialTheme.typography.titleMedium)
+            Text(label, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             if (series == null) {
                 Text(stringResource(R.string.no_data))
             } else {
-                DetailRow(stringResource(R.string.average), String.format(locale, "%.1f %s", series.average, unit))
-                DetailRow(stringResource(R.string.maximum), String.format(locale, "%.1f %s", series.maximum, unit))
+                DetailRow(stringResource(R.string.average), String.format(locale, "%.1f %s", series.average, unit), speak(series.average))
+                DetailRow(stringResource(R.string.maximum), String.format(locale, "%.1f %s", series.maximum, unit), speak(series.maximum))
                 MetricChart(
                     series = series,
                     unit = unit,
                     startedAtMillis = startedAtMillis,
                     endedAtMillis = endedAtMillis ?: series.points.last().timestampMillis,
+                    speak = speak,
                 )
             }
         }
@@ -350,11 +365,9 @@ private fun MetricCard(
 }
 
 @Composable
-private fun SummaryRow(label: String, value: String) = DetailRow(label, value)
-
-@Composable
-private fun DetailRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+private fun DetailRow(label: String, value: String, spoken: String? = null) {
+    val modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { if (spoken != null) contentDescription = "$label: $spoken" }
+    FlowRow(modifier, horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label)
         Text(value, style = MaterialTheme.typography.bodyLarge)
     }
@@ -384,9 +397,10 @@ private fun syncIcon(workout: WorkoutEntity) = when {
     else -> Icons.Rounded.Schedule
 }
 
+private fun WorkoutEntity.durationSeconds(): Long? = endedAtMillis?.let { Duration.ofMillis((it - startedAtMillis).coerceAtLeast(0)).seconds }
+
 internal fun formatDuration(workout: WorkoutEntity): String {
-    val end = workout.endedAtMillis ?: return "—"
-    val seconds = Duration.ofMillis((end - workout.startedAtMillis).coerceAtLeast(0)).seconds
+    val seconds = workout.durationSeconds() ?: return "—"
     return "%02d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
 }
 

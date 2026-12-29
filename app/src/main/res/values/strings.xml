@@ -216,4 +216,9 @@
     </plurals>
     <string name="courier_summary_next">%1$s starts in %2$s</string>
     <string name="courier_continue">Continue</string>
+    <string name="spoken_heart_rate">%1$s beats per minute</string>
+    <string name="spoken_ahead_of_ghost">%1$s ahead of the ghost</string>
+    <string name="spoken_behind_ghost">%1$s behind the ghost</string>
+    <string name="chart_description">Chart over %1$s: %2$s at first, %3$s in the middle, %4$s at the end</string>
+    <string name="chart_description_short">Chart over %1$s</string>
 </resources>

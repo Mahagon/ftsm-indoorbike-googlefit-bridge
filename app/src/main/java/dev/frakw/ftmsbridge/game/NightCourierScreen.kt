@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -46,6 +47,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalLocale
@@ -61,6 +63,8 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import dev.frakw.ftmsbridge.FullscreenMetricGrid
 import dev.frakw.ftmsbridge.R
+import dev.frakw.ftmsbridge.accessibility.LocalReducedMotion
+import dev.frakw.ftmsbridge.accessibility.rememberSpokenUnits
 import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.units.LocalUnits
 import dev.frakw.ftmsbridge.units.UnitSystem
@@ -69,6 +73,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -100,9 +105,13 @@ private fun SidewaysGame(
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
     var taps by remember { mutableIntStateOf(0) }
+    val accessibility = LocalAccessibilityManager.current
     LaunchedEffect(taps, controlsVisible) {
+        // Android lets people ask for more time to act.
+        val controlsMillis = accessibility?.calculateRecommendedTimeoutMillis(CONTROLS_MILLIS, containsIcons = true, containsText = true, containsControls = true)
+            ?: CONTROLS_MILLIS
         if (controlsVisible) {
-            delay(CONTROLS_MILLIS)
+            delay(controlsMillis)
             controlsVisible = false
         }
     }
@@ -122,7 +131,7 @@ private fun SidewaysGame(
         AnimatedVisibility(controlsVisible, Modifier.align(Alignment.Center), enter = fadeIn(), exit = fadeOut()) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 GameControls(onExit, onShowMetrics)
-                StopButton(state, onStop, Modifier.height(56.dp))
+                StopButton(state, onStop, Modifier.heightIn(min = 56.dp))
             }
         }
     }
@@ -157,7 +166,7 @@ private fun UprightGame(
             GameCanvas(state, ride, sideways = false, Modifier.fillMaxWidth().height(height))
         }
         FullscreenMetricGrid(state, seconds, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp))
-        StopButton(state, onStop, Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(64.dp))
+        StopButton(state, onStop, Modifier.fillMaxWidth().padding(horizontal = 12.dp).heightIn(min = 64.dp))
     }
 }
 
@@ -193,7 +202,8 @@ private fun GameCanvas(state: BridgeState, ride: CourierRide, sideways: Boolean,
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     val units = LocalUnits.current
     val text = courierText(ride, locale, units)
-    val description = stringResource(R.string.courier_game_description)
+    val description = gameDescription(state, ride)
+    val still = LocalReducedMotion.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -205,18 +215,22 @@ private fun GameCanvas(state: BridgeState, ride: CourierRide, sideways: Boolean,
         val surface = remember(width, height, inset, text) { GameSurface(width, height, inset, sideways, text) }
         val game = remember(ride) { CourierGame(ride, latest.bikeInput(System.currentTimeMillis())) }
         var frame by remember(surface) { mutableStateOf(surface.blank) }
-        LaunchedEffect(surface, game, lifecycle, units) {
+        LaunchedEffect(surface, game, lifecycle, units, still) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 withContext(Dispatchers.Default) {
                     var previous = System.nanoTime()
                     while (isActive) {
                         val started = System.nanoTime()
                         val input = latest.bikeInput(System.currentTimeMillis())
-                        game.step(((started - previous) / 1e9).coerceAtMost(LONGEST_STEP), input)
+                        var seconds = ((started - previous) / 1e9).coerceAtMost(if (still) LONGEST_STILL else LONGEST_STEP)
+                        while (seconds > 0) {
+                            game.step(seconds.coerceAtMost(LONGEST_STEP), input)
+                            seconds -= LONGEST_STEP
+                        }
                         previous = started
-                        frame = surface.draw(game, latest.hud(game, input, locale, sideways, units))
+                        frame = surface.draw(game, latest.hud(game, input, locale, sideways, units), still)
                         val spent = (System.nanoTime() - started) / 1_000_000
-                        delay((FRAME_MILLIS - spent).coerceAtLeast(1))
+                        delay(((if (still) STILL_FRAME_MILLIS else FRAME_MILLIS) - spent).coerceAtLeast(1))
                     }
                 }
             }
@@ -253,8 +267,8 @@ private class GameSurface(width: Int, height: Int, inset: Int, sideways: Boolean
     val scaledHeight = screen.height * scale
     val blank get() = images[0]
 
-    fun draw(game: CourierGame, hud: CourierHud) = run {
-        renderer.render(game, hud)
+    fun draw(game: CourierGame, hud: CourierHud, still: Boolean) = run {
+        if (still) renderer.renderStill(game, hud) else renderer.render(game, hud)
         for (i in opaque.indices) opaque[i] = screen.colors[i] or OPAQUE
         turn = (turn + 1) % bitmaps.size
         bitmaps[turn].setPixels(opaque, 0, screen.width, 0, 0, screen.width, screen.height)
@@ -297,6 +311,15 @@ internal fun BridgeState.hud(game: CourierGame, input: BikeInput, locale: Locale
 }
 
 @Composable
+private fun gameDescription(state: BridgeState, ride: CourierRide): String {
+    val spoken = rememberSpokenUnits()
+    val seconds = state.startedAt?.let { (System.currentTimeMillis() - it.toEpochMilli()).coerceAtLeast(0) / 1_000.0 } ?: 0.0
+    val gap = state.distanceMeters - ride.ghost.distanceAfter(seconds)
+    val place = stringResource(if (gap >= 0) R.string.spoken_ahead_of_ghost else R.string.spoken_behind_ghost, spoken.shortDistance(abs(gap)))
+    return listOf(stringResource(R.string.courier_game_description), spoken.distance(state.distanceMeters), place).joinToString(". ")
+}
+
+@Composable
 private fun courierText(ride: CourierRide, locale: Locale, units: UnitSystem): CourierText {
     val names = LANDSCAPES.map { stringResource(it.nameRes).uppercase(locale) }
     val newGround = stringResource(R.string.courier_new_ground).uppercase(locale)
@@ -310,6 +333,8 @@ private const val OPAQUE = 0xff000000.toInt()
 private const val UPRIGHT_WIDTH = 216
 private const val ROUNDED_CORNER = 12
 private const val FRAME_MILLIS = 33L
+private const val STILL_FRAME_MILLIS = 1_000L
 private const val LONGEST_STEP = 0.1
+private const val LONGEST_STILL = 2.0
 private const val STALE_MILLIS = 5_000L
 private const val CONTROLS_MILLIS = 4_000L

@@ -33,8 +33,32 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
     private val savedColors = IntArray(screen.colors.size)
     private val savedMaterials = FloatArray(screen.materials.size)
 
+    private var still: IntArray? = null
+    private var stillTakenAt = 0.0
+    private var stillLandscape = 0
+
     fun render(game: CourierGame, hud: CourierHud) {
         val scene = Scene(game)
+        world(scene, moving = true)
+        hud(scene, hud, moving = true)
+    }
+
+    /** Shows a still picture that is replaced now and then, while the numbers stay current. */
+    fun renderStill(game: CourierGame, hud: CourierHud) {
+        val scene = Scene(game)
+        val picture = still
+        if (picture == null || game.time - stillTakenAt >= STILL_SECONDS || game.landscape != stillLandscape) {
+            world(scene, moving = false)
+            still = screen.colors.copyOf()
+            stillTakenAt = game.time
+            stillLandscape = game.landscape
+        } else {
+            picture.copyInto(screen.colors)
+        }
+        hud(scene, hud, moving = false)
+    }
+
+    private fun world(scene: Scene, moving: Boolean) {
         screen.clear()
         backdrop(scene)
         plants(scene)
@@ -42,12 +66,11 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         path(scene)
         roadside(scene)
         ghost(scene)
-        courier(scene)
-        delivery(scene)
+        courier(scene, moving)
+        if (moving) delivery(scene)
         weather(scene)
         grass(scene)
         screen.applyLights(scene.ambient)
-        hud(scene, hud)
     }
 
     private inner class Scene(val game: CourierGame) {
@@ -207,7 +230,7 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         screen.light(x, y - 16, 20.0, Paint.GHOST, 0.3)
     }
 
-    private fun courier(scene: Scene) {
+    private fun courier(scene: Scene, moving: Boolean) {
         val game = scene.game
         val speed = game.speedMps * PIXELS_PER_METER
         val ground = groundY(scene.riderWorld) - 1
@@ -218,7 +241,7 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         outline(snap(ground))
         val flicker = 1 + 0.03 * sin(scene.time * 17)
         screen.light(lantern.first + 5, lantern.second, (26 + 74 * game.lamp) * flicker, Paint.LAMP, 1.15)
-        if (speed > SPRINT_SPEED) sprint(scene.time, ground)
+        if (moving && speed > SPRINT_SPEED) sprint(scene.time, ground)
     }
 
     /** A dark edge keeps the courier readable in front of busy scenery. */
@@ -304,7 +327,7 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         }
     }
 
-    private fun hud(scene: Scene, hud: CourierHud) {
+    private fun hud(scene: Scene, hud: CourierHud, moving: Boolean) {
         val game = scene.game
         val top = cropTop + 6
         val won = game.passedGhostAt != null
@@ -329,12 +352,12 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
             label(hud.stats, margin, y, HUD_TEXT)
             if (hud.heartRate.isNotEmpty()) {
                 val x = margin + PixelFont.width(hud.stats, 2) + 14
-                screen.heart(x, y, large = game.heartbeats % 1 < 0.35)
+                screen.heart(x, y, large = moving && game.heartbeats % 1 < 0.35)
                 label(hud.heartRate, x + 15, y, HUD_TEXT)
             }
             label(hud.gap, width - margin - PixelFont.width(hud.gap, 2), y, if (hud.gap.startsWith('-')) Paint.GHOST else HUD_ACCENT)
         }
-        message(scene)
+        message(scene, moving)
     }
 
     /** One landscape from left to right, with the ghost and its finish marked on it. */
@@ -355,7 +378,12 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         screen.rect(x + filled - 1, y - 2, 3, 6, HUD_TEXT, GLOW)
     }
 
-    private fun message(scene: Scene) {
+    private fun message(scene: Scene, moving: Boolean) {
+        fun announce(words: String, color: Int, age: Double) {
+            val typed = if (moving) words.take((age * 22).toInt()) else words
+            label(typed, (width - PixelFont.width(words, 2)) / 2, cropTop + 26, color)
+        }
+
         val game = scene.game
         val sinceEntry = scene.time - game.enteredLandscapeAt - 0.3
         val sincePassing = scene.time - (game.passedGhostAt ?: CourierGame.LONG_AGO)
@@ -365,11 +393,6 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
             sincePassing in 0.0..3.0 -> announce(text.newGround, HUD_ACCENT, sincePassing)
             else -> (scene.time - game.deliveredAt - FLIGHT).let { if (it in 0.0..2.2) announce(text.delivered, HUD_TEXT, it) }
         }
-    }
-
-    private fun announce(words: String, color: Int, age: Double) {
-        val typed = words.take((age * 22).toInt())
-        label(typed, (width - PixelFont.width(words, 2)) / 2, cropTop + 26, color)
     }
 
     private fun label(words: String, x: Int, y: Int, color: Int) = PixelFont.draw(screen, words, x, y, color, 2, HUD_SHADOW)
@@ -388,6 +411,7 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         private const val PLANT_GAP = 74
         private const val SIGN_OFFSET = 14.0
         private const val FLIGHT = 0.6
+        internal const val STILL_SECONDS = 10.0
         private const val LIGHTS_ON = 0.7
         private const val UNTOUCHED = -1f
         private const val EDGE = -2f

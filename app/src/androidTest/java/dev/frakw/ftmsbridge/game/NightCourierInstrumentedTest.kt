@@ -44,7 +44,7 @@ class NightCourierInstrumentedTest {
     @Test
     fun uprightGameKeepsLiveMetrics() {
         showGame(DpSize(412.dp, 892.dp)) {}
-        compose.onNodeWithContentDescription(context.getString(R.string.courier_game_description)).assertIsDisplayed()
+        compose.onNodeWithContentDescription(context.getString(R.string.courier_game_description), substring = true).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.cadence)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.power)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.stop_save)).assertIsDisplayed()

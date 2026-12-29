@@ -82,7 +82,7 @@ class ExpressiveUiInstrumentedTest {
             }
         }
 
-        compose.onNodeWithText("24.5").assertIsDisplayed()
+        compose.onNodeWithText(String.format(context.resources.configuration.locales[0], "%.1f", 24.5)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.start_workout)).performClick()
         assertTrue(started)
     }
@@ -242,7 +242,7 @@ class ExpressiveUiInstrumentedTest {
             }
         }
 
-        compose.onNodeWithText("24.5").assertIsDisplayed()
+        compose.onNodeWithText(String.format(context.resources.configuration.locales[0], "%.1f", 24.5)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.cadence)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.power)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.duration)).assertIsDisplayed()
@@ -255,7 +255,7 @@ class ExpressiveUiInstrumentedTest {
         compose.onAllNodesWithText(String.format(locale, "%.1f km/h", speed.maximum)).assertCountEquals(1)
         compose.onNodeWithText(String.format(locale, "%.1f", 0.0)).assertDoesNotExist()
         compose.onNodeWithText("00:00").assertDoesNotExist()
-        compose.onNodeWithTag(METRIC_CHART_END_TIME_TAG).assertIsDisplayed()
+        compose.onNodeWithTag(METRIC_CHART_END_TIME_TAG, useUnmergedTree = true).assertIsDisplayed()
         compose.onAllNodes(hasScrollAction()).assertCountEquals(0)
     }
 
