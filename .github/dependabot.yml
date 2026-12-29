@@ -4,6 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Infected releases are often withdrawn quickly. Security updates ignore this delay.
+    cooldown:
+      default-days: 1
     # Group artifacts that are released together and must share a version.
     groups:
       netty:
@@ -31,6 +34,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Infected releases are often withdrawn quickly. Security updates ignore this delay.
+    cooldown:
+      default-days: 1
     groups:
       # CodeQL fails when its init and analyze steps use different versions.
       codeql:
