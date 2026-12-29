@@ -51,6 +51,7 @@ import dev.frakw.ftmsbridge.metrics.MetricChart
 import dev.frakw.ftmsbridge.metrics.MetricSeries
 import dev.frakw.ftmsbridge.metrics.formatElapsed
 import dev.frakw.ftmsbridge.targetReached
+import dev.frakw.ftmsbridge.units.LocalUnits
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -89,6 +90,8 @@ private fun HistoryScreen(
     onBack: () -> Unit,
     onWorkout: (String) -> Unit,
 ) {
+    val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
+    val units = LocalUnits.current
     Scaffold(topBar = { HistoryTopBar(stringResource(R.string.exercise_history), onBack) }) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp),
@@ -120,7 +123,7 @@ private fun HistoryScreen(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(formatDateTime(workout.startedAtMillis), style = MaterialTheme.typography.titleMedium)
                             SummaryRow(stringResource(R.string.duration), formatDuration(workout))
-                            SummaryRow(stringResource(R.string.distance), formatDistance(workout.distanceMeters))
+                            SummaryRow(stringResource(R.string.distance), units.formatDistance(workout.distanceMeters, locale))
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Icon(syncIcon(workout), contentDescription = null, tint = syncColor(workout))
                                 Text(syncLabel(workout), color = syncColor(workout), style = MaterialTheme.typography.labelLarge)
@@ -147,6 +150,7 @@ private fun WorkoutDetailScreen(
     onRetrySync: () -> Unit,
     onVerifyHealthConnect: () -> Unit,
 ) {
+    val units = LocalUnits.current
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     Scaffold(topBar = { HistoryTopBar(stringResource(R.string.workout_details), onBack) }) { padding ->
         LazyColumn(
@@ -172,12 +176,12 @@ private fun WorkoutDetailScreen(
                             DetailRow(stringResource(R.string.started), formatDateTime(workout.startedAtMillis))
                             DetailRow(stringResource(R.string.ended), workout.endedAtMillis?.let(::formatDateTime) ?: "—")
                             DetailRow(stringResource(R.string.duration), formatDuration(workout))
-                            DetailRow(stringResource(R.string.distance), formatDistance(workout.distanceMeters))
+                            DetailRow(stringResource(R.string.distance), units.formatDistance(workout.distanceMeters, locale))
                             workout.caloriesKcal?.let {
                                 DetailRow(stringResource(R.string.calories), String.format(locale, "%.0f kcal", it))
                             }
                             workout.target()?.let { target ->
-                                DetailRow(stringResource(R.string.target), formatTarget(target))
+                                DetailRow(stringResource(R.string.target), formatTarget(target, units))
                                 DetailRow(
                                     stringResource(R.string.target_result),
                                     stringResource(if (targetReached(workout) == true) R.string.reached else R.string.not_reached),
@@ -188,7 +192,7 @@ private fun WorkoutDetailScreen(
                 }
                 if (details.hasSamples) {
                     item {
-                        MetricCard(stringResource(R.string.speed), details.speedKph, "km/h", workout.startedAtMillis, workout.endedAtMillis)
+                        MetricCard(stringResource(R.string.speed), details.speedKph?.let(units::speed), units.speedUnit, workout.startedAtMillis, workout.endedAtMillis)
                     }
                     item {
                         MetricCard(stringResource(R.string.cadence), details.cadenceRpm, "rpm", workout.startedAtMillis, workout.endedAtMillis)
@@ -249,6 +253,7 @@ private fun HealthVerificationResult(
     workoutId: String,
     state: HealthVerificationState,
 ) {
+    val units = LocalUnits.current
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     when (state) {
         is HealthVerificationState.Result -> if (state.workoutId == workoutId) {
@@ -267,9 +272,10 @@ private fun HealthVerificationResult(
                 stringResource(R.string.health_distance_comparison),
                 String.format(
                     locale,
-                    "%.2f / %.2f km",
-                    result.storedDistanceMeters / 1_000.0,
-                    result.expectedDistanceMeters / 1_000.0,
+                    "%.2f / %.2f %s",
+                    units.distance(result.storedDistanceMeters),
+                    units.distance(result.expectedDistanceMeters),
+                    units.distanceUnit,
                 ),
             )
             if (result.issues.isNotEmpty()) {
@@ -383,8 +389,6 @@ internal fun formatDuration(workout: WorkoutEntity): String {
     val seconds = Duration.ofMillis((end - workout.startedAtMillis).coerceAtLeast(0)).seconds
     return "%02d:%02d:%02d".format(seconds / 3600, seconds / 60 % 60, seconds % 60)
 }
-
-private fun formatDistance(meters: Double) = String.format(Locale.getDefault(), "%.2f km", meters / 1000.0)
 
 private fun formatDateTime(millis: Long): String = DateTimeFormatter
     .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)

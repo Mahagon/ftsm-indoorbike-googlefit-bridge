@@ -10,7 +10,7 @@ An Android app that records rides from a Bluetooth indoor bike, turns them into
 a pixel-art game, and saves them to Health Connect, where Google Health can read
 them.
 
-![Night Courier: a cyclist with a lantern rides through a moonlit forest of glowing mushrooms, with speed, power and heart rate along the bottom](docs/images/night-courier.png)
+![Night Courier in motion: a cyclist passes a pale ghost rider in a moonlit forest, delivers a letter in a cherry garden, then rides past a volcano and floating islands](docs/images/night-courier.gif)
 
 ## What it does
 
@@ -22,6 +22,7 @@ them.
   with the screen off.
 - Turns every ride into [Night Courier](docs/night-courier.md), a race against
   your own usual ride through twelve landscapes.
+- Shows kilometres or miles, depending on your phone's region or your choice.
 - Keeps your history on the phone. It has no account, no ads and no tracking;
   see the [privacy policy](PRIVACY.md).
 

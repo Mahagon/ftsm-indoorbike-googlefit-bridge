@@ -43,11 +43,17 @@ distance have not changed for 30 seconds. Tap **Finish now** to end it sooner.
 
 ### Targets
 
-Tap **Session target** to set a duration in whole minutes or a distance in
-kilometres, for example `12.5`. The matching tile then shows your progress.
+Tap **Session target** to set a duration in whole minutes or a distance, for
+example `12.5`. The matching tile then shows your progress.
 Reaching the target does not stop the recording.
 
 A target counts for the next ride only, including one that starts automatically.
+
+## Kilometres or miles
+
+The app follows the region set on your phone. To choose yourself, open the menu,
+tap **Units** and select **Kilometers** or **Miles**. This changes only what you
+see: rides are stored and exported the same way, so older rides switch too.
 
 ## Workout history
 

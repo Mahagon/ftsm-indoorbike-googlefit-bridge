@@ -1,5 +1,6 @@
 package dev.frakw.ftmsbridge.game
 
+import dev.frakw.ftmsbridge.units.UnitSystem
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -14,7 +15,14 @@ internal class CourierText(
     val newGround: String,
     val delivered: String,
     val goal: String,
-)
+    val units: UnitSystem = UnitSystem.METRIC,
+) {
+    /** Landscapes are a kilometre long, so in miles the gate shows the number of the landscape behind it. */
+    fun gate(kilometre: Int): String = when (units) {
+        UnitSystem.METRIC -> "$kilometre KM"
+        UnitSystem.IMPERIAL -> "NO ${Math.floorMod(kilometre, LANDSCAPES.size) + 1}"
+    }
+}
 
 internal class CourierHud(val clock: String, val distance: String, val stats: String, val gap: String, val heartRate: String = "")
 
@@ -126,7 +134,7 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         val border = floor(scene.riderWorld / LANDSCAPE_PIXELS + 0.5).toInt()
         val world = border * LANDSCAPE_PIXELS
         if (border > 0 && scene.visible(world, 50)) {
-            screen.gate(scene.screenX(world), groundY(world), "$border KM", landscapeAt(border).snow, scene.time)
+            screen.gate(scene.screenX(world), groundY(world), text.gate(border), landscapeAt(border).snow, scene.time)
         }
     }
 

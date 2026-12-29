@@ -1,6 +1,5 @@
 package dev.frakw.ftmsbridge
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,8 +10,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -26,31 +23,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.data.target
 import dev.frakw.ftmsbridge.model.WorkoutTarget
+import dev.frakw.ftmsbridge.units.LocalUnits
+import dev.frakw.ftmsbridge.units.UnitSystem
 import java.util.Locale
 
 internal enum class TargetKind { DURATION, DISTANCE }
 
-internal fun parseTarget(kind: TargetKind, input: String): WorkoutTarget? = when (kind) {
+internal fun parseTarget(kind: TargetKind, input: String, units: UnitSystem): WorkoutTarget? = when (kind) {
     TargetKind.DURATION -> input.trim().toLongOrNull()
         ?.takeIf { it in 1..Long.MAX_VALUE / 60 }
         ?.let { WorkoutTarget.Duration(it * 60) }
 
     TargetKind.DISTANCE -> input.trim().replace(',', '.').toDoubleOrNull()
-        ?.takeIf { it.isFinite() && it > 0 && it <= Double.MAX_VALUE / 1_000 }
-        ?.let { WorkoutTarget.Distance(it * 1_000) }
+        ?.takeIf { it.isFinite() && it > 0 && it <= Double.MAX_VALUE / 10_000 }
+        ?.let { WorkoutTarget.Distance(units.toMeters(it)) }
 }
 
 internal fun targetProgress(target: WorkoutTarget?, durationSeconds: Long, distanceMeters: Double): Float? = when (target) {
@@ -69,21 +62,22 @@ internal fun targetReached(workout: WorkoutEntity): Boolean? = when (val target 
     null -> null
 }
 
-internal fun formatTarget(target: WorkoutTarget): String = when (target) {
+internal fun formatTarget(target: WorkoutTarget, units: UnitSystem): String = when (target) {
     is WorkoutTarget.Duration -> "${target.seconds / 60} min"
-    is WorkoutTarget.Distance -> String.format(Locale.getDefault(), "%.2f km", target.meters / 1_000)
+    is WorkoutTarget.Distance -> units.formatDistance(target.meters, Locale.getDefault())
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TargetEditor(current: WorkoutTarget?, onTargetChanged: (WorkoutTarget?) -> Unit) {
+    val units = LocalUnits.current
     var kind by rememberSaveable { mutableStateOf(current.kind()) }
-    var input by rememberSaveable { mutableStateOf(current.inputValue()) }
+    var input by rememberSaveable { mutableStateOf(current.inputValue(units)) }
     var invalid by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(current) {
+    LaunchedEffect(current, units) {
         if (current != null) {
             kind = current.kind()
-            input = current.inputValue()
+            input = current.inputValue(units)
             invalid = false
         }
     }
@@ -122,8 +116,11 @@ internal fun TargetEditor(current: WorkoutTarget?, onTargetChanged: (WorkoutTarg
                     invalid = false
                 },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(if (kind == TargetKind.DURATION) R.string.minutes else R.string.kilometers)) },
-                suffix = { Text(stringResource(if (kind == TargetKind.DURATION) R.string.minutes_short else R.string.kilometers_short)) },
+                label = {
+                    val distance = if (units == UnitSystem.IMPERIAL) R.string.miles else R.string.kilometers
+                    Text(stringResource(if (kind == TargetKind.DURATION) R.string.minutes else distance))
+                },
+                suffix = { Text(if (kind == TargetKind.DURATION) stringResource(R.string.minutes_short) else units.distanceUnit) },
                 singleLine = true,
                 isError = invalid,
                 supportingText = if (invalid) {
@@ -138,7 +135,7 @@ internal fun TargetEditor(current: WorkoutTarget?, onTargetChanged: (WorkoutTarg
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = {
-                        val target = parseTarget(kind, input)
+                        val target = parseTarget(kind, input, units)
                         invalid = target == null
                         if (target != null) onTargetChanged(target)
                     },
@@ -157,51 +154,10 @@ internal fun TargetEditor(current: WorkoutTarget?, onTargetChanged: (WorkoutTarg
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-internal fun ProgressMetric(label: String, value: String, target: String, progress: Float) {
-    Card(
-        Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics { progressBarRangeInfo = androidx.compose.ui.semantics.ProgressBarRangeInfo(progress, 0f..1f) }
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column {
-                    Text(label)
-                    Text(
-                        if (progress >= 1f) {
-                            stringResource(R.string.target_reached_value, target)
-                        } else {
-                            stringResource(R.string.target_value, target)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                Text(value, style = MaterialTheme.typography.titleLarge)
-            }
-            LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
-        }
-    }
-}
-
-private fun Modifier.drawProgress(color: Color, progress: Float) = drawBehind {
-    drawProgressFill(color, progress)
-}
-
-private fun DrawScope.drawProgressFill(color: Color, progress: Float) {
-    drawRect(color = color, size = size.copy(width = size.width * progress.coerceIn(0f, 1f)))
-}
-
 private fun WorkoutTarget?.kind() = if (this is WorkoutTarget.Distance) TargetKind.DISTANCE else TargetKind.DURATION
 
-private fun WorkoutTarget?.inputValue(): String = when (this) {
+private fun WorkoutTarget?.inputValue(units: UnitSystem): String = when (this) {
     is WorkoutTarget.Duration -> (seconds / 60).toString()
-    is WorkoutTarget.Distance -> String.format(Locale.US, "%.2f", meters / 1_000).trimEnd('0').trimEnd('.')
+    is WorkoutTarget.Distance -> String.format(Locale.US, "%.2f", units.distance(meters)).trimEnd('0').trimEnd('.')
     null -> ""
 }

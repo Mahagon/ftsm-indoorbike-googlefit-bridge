@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
@@ -89,6 +90,9 @@ import dev.frakw.ftmsbridge.model.ConnectionState
 import dev.frakw.ftmsbridge.model.WorkoutTarget
 import dev.frakw.ftmsbridge.retention.RetentionStatus
 import dev.frakw.ftmsbridge.retention.RetentionWarning
+import dev.frakw.ftmsbridge.units.LocalUnits
+import dev.frakw.ftmsbridge.units.UnitPreference
+import dev.frakw.ftmsbridge.units.UnitsDialog
 import dev.frakw.ftmsbridge.update.UpdateStatus
 import dev.frakw.ftmsbridge.update.UpdateUiState
 import kotlinx.coroutines.delay
@@ -121,10 +125,13 @@ internal fun ExpressiveBridgeScreen(
     onInstallUpdate: () -> Unit,
     onShareDiagnostics: () -> Unit,
     heartRateActions: HeartRateActions = HeartRateActions(),
+    unitPreference: UnitPreference = UnitPreference.AUTOMATIC,
+    onUnitPreferenceChanged: (UnitPreference) -> Unit = {},
 ) {
     var targetSheet by remember { mutableStateOf(false) }
     var diagnosticsSheet by remember { mutableStateOf(false) }
     var heartRateSheet by remember { mutableStateOf(false) }
+    var unitsDialog by remember { mutableStateOf(false) }
     var utilitiesExpanded by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.startedAt) {
@@ -163,6 +170,10 @@ internal fun ExpressiveBridgeScreen(
                             UtilityItem(Icons.Rounded.MonitorHeart, R.string.heart_rate_monitor) {
                                 utilitiesExpanded = false
                                 heartRateSheet = heartRateActions.onOpen()
+                            }
+                            UtilityItem(Icons.Rounded.Straighten, R.string.units) {
+                                utilitiesExpanded = false
+                                unitsDialog = true
                             }
                             UtilityItem(Icons.Rounded.HealthAndSafety, R.string.health_permissions) {
                                 utilitiesExpanded = false
@@ -268,6 +279,9 @@ internal fun ExpressiveBridgeScreen(
     if (heartRateSheet) {
         HeartRateSheet(state.heartRate, heartRateActions) { heartRateSheet = false }
     }
+    if (unitsDialog) {
+        UnitsDialog(unitPreference, onSelect = onUnitPreferenceChanged) { unitsDialog = false }
+    }
 }
 
 @Composable
@@ -351,6 +365,7 @@ private fun MonitoringCard(enabled: Boolean, onChanged: (Boolean) -> Unit) {
 
 @Composable
 private fun TargetActionCard(target: WorkoutTarget?, onClick: () -> Unit) {
+    val units = LocalUnits.current
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(18.dp),
@@ -361,7 +376,7 @@ private fun TargetActionCard(target: WorkoutTarget?, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.session_target), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    target?.let(::formatTarget) ?: stringResource(R.string.target_next_only),
+                    target?.let { formatTarget(it, units) } ?: stringResource(R.string.target_next_only),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -395,6 +410,7 @@ private fun RideActionFab(stopping: Boolean, onClick: () -> Unit, monitoring: Bo
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RideMetricGrid(state: BridgeState, duration: Long, heartRate: Int?) {
+    val units = LocalUnits.current
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     val durationValue = "%02d:%02d:%02d".format(duration / 3600, duration / 60 % 60, duration % 60)
     val durationTarget = state.target as? WorkoutTarget.Duration
@@ -402,8 +418,8 @@ private fun RideMetricGrid(state: BridgeState, duration: Long, heartRate: Int?) 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         MetricTile(
             label = stringResource(R.string.speed),
-            value = state.latest?.speedKph?.let { String.format(locale, "%.1f", it) } ?: "—",
-            unit = "km/h",
+            value = state.latest?.speedKph?.let { String.format(locale, "%.1f", units.speed(it)) } ?: "—",
+            unit = units.speedUnit,
             modifier = Modifier.fillMaxWidth().height(156.dp),
             prominent = true,
         )
@@ -428,15 +444,15 @@ private fun RideMetricGrid(state: BridgeState, duration: Long, heartRate: Int?) 
                 durationValue,
                 null,
                 Modifier.weight(1f).fillMaxHeight(),
-                target = durationTarget?.let(::formatTarget),
+                target = durationTarget?.let { formatTarget(it, units) },
                 progress = durationTarget?.let { targetProgress(it, duration, state.distanceMeters) },
             )
             MetricTile(
                 stringResource(R.string.distance),
-                String.format(locale, "%.2f", state.distanceMeters / 1_000.0),
-                "km",
+                String.format(locale, "%.2f", units.distance(state.distanceMeters)),
+                units.distanceUnit,
                 Modifier.weight(1f).fillMaxHeight(),
-                target = distanceTarget?.let(::formatTarget),
+                target = distanceTarget?.let { formatTarget(it, units) },
                 progress = distanceTarget?.let { targetProgress(it, duration, state.distanceMeters) },
             )
         }
@@ -702,6 +718,7 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
 
 @Composable
 internal fun FullscreenMetricGrid(state: BridgeState, duration: Long, modifier: Modifier = Modifier) {
+    val units = LocalUnits.current
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     val heartRate = rememberHeartRate(state.heartRate)
     BoxWithConstraints(modifier) {
@@ -737,8 +754,8 @@ internal fun FullscreenMetricGrid(state: BridgeState, duration: Long, modifier: 
                 )
                 MetricTile(
                     stringResource(R.string.distance),
-                    String.format(locale, "%.2f", state.distanceMeters / 1_000.0),
-                    "km",
+                    String.format(locale, "%.2f", units.distance(state.distanceMeters)),
+                    units.distanceUnit,
                     Modifier.weight(1f).fillMaxHeight(),
                 )
             }
@@ -751,8 +768,9 @@ private fun HeartRateTile(bpm: Int, modifier: Modifier, padding: Dp = 16.dp) = M
 
 @Composable
 private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Modifier = Modifier) {
+    val units = LocalUnits.current
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
-    val currentSpeed = state.latest?.speedKph?.let { String.format(locale, "%.1f", it) } ?: "—"
+    val currentSpeed = state.latest?.speedKph?.let { String.format(locale, "%.1f", units.speed(it)) } ?: "—"
     val series = state.workoutMetrics.speedKph
     Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -764,7 +782,7 @@ private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Mo
                 Text(stringResource(R.string.speed), style = MaterialTheme.typography.titleLarge)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(currentSpeed, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                    Text("km/h", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 4.dp))
+                    Text(units.speedUnit, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 4.dp))
                 }
             }
             if (series == null) {
@@ -775,19 +793,19 @@ private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Mo
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     FullscreenGraphStatistic(
                         label = stringResource(R.string.average),
-                        value = String.format(locale, "%.1f km/h", series.average),
+                        value = units.formatSpeed(series.average, locale),
                         horizontalAlignment = Alignment.Start,
                     )
                     FullscreenGraphStatistic(
                         label = stringResource(R.string.maximum),
-                        value = String.format(locale, "%.1f km/h", series.maximum),
+                        value = units.formatSpeed(series.maximum, locale),
                         horizontalAlignment = Alignment.End,
                     )
                 }
                 BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
                     MetricChart(
-                        series = series,
-                        unit = "km/h",
+                        series = remember(series, units) { units.speed(series) },
+                        unit = units.speedUnit,
                         startedAtMillis = state.startedAt?.toEpochMilli() ?: now,
                         endedAtMillis = now,
                         chartHeight = maxOf(maxHeight - 20.dp, 24.dp),

@@ -62,6 +62,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import dev.frakw.ftmsbridge.FullscreenMetricGrid
 import dev.frakw.ftmsbridge.R
 import dev.frakw.ftmsbridge.model.BridgeState
+import dev.frakw.ftmsbridge.units.LocalUnits
+import dev.frakw.ftmsbridge.units.UnitSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -189,7 +191,8 @@ private fun StopButton(state: BridgeState, onStop: () -> Unit, modifier: Modifie
 private fun GameCanvas(state: BridgeState, ride: CourierRide, sideways: Boolean, modifier: Modifier) {
     val latest by rememberUpdatedState(state)
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
-    val text = courierText(ride, locale)
+    val units = LocalUnits.current
+    val text = courierText(ride, locale, units)
     val description = stringResource(R.string.courier_game_description)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val density = LocalDensity.current
@@ -202,7 +205,7 @@ private fun GameCanvas(state: BridgeState, ride: CourierRide, sideways: Boolean,
         val surface = remember(width, height, inset, text) { GameSurface(width, height, inset, sideways, text) }
         val game = remember(ride) { CourierGame(ride, latest.bikeInput(System.currentTimeMillis())) }
         var frame by remember(surface) { mutableStateOf(surface.blank) }
-        LaunchedEffect(surface, game, lifecycle) {
+        LaunchedEffect(surface, game, lifecycle, units) {
             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 withContext(Dispatchers.Default) {
                     var previous = System.nanoTime()
@@ -211,7 +214,7 @@ private fun GameCanvas(state: BridgeState, ride: CourierRide, sideways: Boolean,
                         val input = latest.bikeInput(System.currentTimeMillis())
                         game.step(((started - previous) / 1e9).coerceAtMost(LONGEST_STEP), input)
                         previous = started
-                        frame = surface.draw(game, latest.hud(game, input, locale, sideways))
+                        frame = surface.draw(game, latest.hud(game, input, locale, sideways, units))
                         val spent = (System.nanoTime() - started) / 1_000_000
                         delay((FRAME_MILLIS - spent).coerceAtLeast(1))
                     }
@@ -273,33 +276,33 @@ internal fun BridgeState.bikeInput(nowMillis: Long): BikeInput {
     )
 }
 
-internal fun BridgeState.hud(game: CourierGame, input: BikeInput, locale: Locale, sideways: Boolean): CourierHud {
+internal fun BridgeState.hud(game: CourierGame, input: BikeInput, locale: Locale, sideways: Boolean, units: UnitSystem): CourierHud {
     val seconds = input.elapsedSeconds.toInt()
     val clock = "%d:%02d".format(seconds / 60, seconds % 60)
     // Upright, the metric tiles below the game already show these numbers.
     if (!sideways) return CourierHud(clock, distance = "", stats = "", gap = "")
     val stats = listOfNotNull(
-        input.speedKph?.let { "%.1f KM/H".format(locale, it) },
+        input.speedKph?.let { units.formatSpeed(it, locale).uppercase(Locale.ROOT) },
         // The heart needs the room, and the rider feels the cadence anyway.
         input.cadenceRpm?.takeIf { input.heartRateBpm == null }?.let { "%d RPM".format(it.roundToInt()) },
         input.powerWatts?.let { "$it W" },
     )
     return CourierHud(
         clock = clock,
-        distance = "%.2f KM".format(locale, distanceMeters / 1_000),
+        distance = units.formatDistance(distanceMeters, locale).uppercase(Locale.ROOT),
         stats = stats.joinToString("  "),
-        gap = "%+d M".format((game.rideMeters - game.ghostMeters).roundToInt()),
+        gap = units.formatShortDistance(game.rideMeters - game.ghostMeters, locale, signed = true).uppercase(Locale.ROOT),
         heartRate = input.heartRateBpm?.toString().orEmpty(),
     )
 }
 
 @Composable
-private fun courierText(ride: CourierRide, locale: Locale): CourierText {
+private fun courierText(ride: CourierRide, locale: Locale, units: UnitSystem): CourierText {
     val names = LANDSCAPES.map { stringResource(it.nameRes).uppercase(locale) }
     val newGround = stringResource(R.string.courier_new_ground).uppercase(locale)
     val delivered = stringResource(R.string.courier_delivered).uppercase(locale)
-    val goal = stringResource(R.string.courier_goal, ride.ghost.distanceMeters / 1_000).uppercase(locale)
-    return remember(names, newGround, delivered, goal) { CourierText(names, newGround, delivered, goal) }
+    val goal = stringResource(R.string.courier_goal, units.formatDistance(ride.ghost.distanceMeters, locale)).uppercase(locale)
+    return remember(names, newGround, delivered, goal, units) { CourierText(names, newGround, delivered, goal, units) }
 }
 
 private val NIGHT = Color(0xff0a1424)

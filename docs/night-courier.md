@@ -29,7 +29,8 @@ without a ride it gets easier.
 ## The journey
 
 You deliver a letter every 250 metres and enter a new landscape every kilometre.
-After the twelfth, the route starts over:
+After the twelfth, the route starts over. If the app shows miles, the signs
+between landscapes carry these numbers instead of kilometres:
 
 1. Moonlit forest
 2. Silver lake
