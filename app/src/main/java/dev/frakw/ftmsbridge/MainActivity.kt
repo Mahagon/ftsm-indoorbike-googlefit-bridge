@@ -63,6 +63,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.frakw.ftmsbridge.game.CourierSummaryScreen
 import dev.frakw.ftmsbridge.game.CourierViewModel
 import dev.frakw.ftmsbridge.game.NightCourierScreen
+import dev.frakw.ftmsbridge.heartrate.HeartRateActions
 import dev.frakw.ftmsbridge.history.HistoryRoute
 import dev.frakw.ftmsbridge.history.HistoryViewModel
 import dev.frakw.ftmsbridge.history.WorkoutDetailRoute
@@ -279,11 +280,30 @@ class MainActivity : ComponentActivity() {
                             onDismissUpdate = updater::dismiss,
                             onInstallUpdate = ::requestUpdateInstall,
                             onShareDiagnostics = { shareDiagnostics(state) },
+                            heartRateActions = heartRateActions,
                         )
                     }
                 }
             }
         }
+    }
+
+    private val heartRateActions by lazy {
+        HeartRateActions(
+            onOpen = {
+                if (hasBluetoothPermissions()) {
+                    app.heartRate.openSetup()
+                    true
+                } else {
+                    bluetoothLauncher.launch(bluetoothPermissions)
+                    false
+                }
+            },
+            onClose = app.heartRate::closeSetup,
+            onScan = app.heartRate::scan,
+            onSelect = app.heartRate::select,
+            onForget = app.heartRate::forget,
+        )
     }
 
     private fun hasBluetoothPermissions() = bluetoothPermissions.take(2).all {

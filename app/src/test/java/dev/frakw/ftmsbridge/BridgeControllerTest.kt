@@ -7,6 +7,10 @@ import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.data.WorkoutWithSamples
 import dev.frakw.ftmsbridge.ftms.FtmsClient
 import dev.frakw.ftmsbridge.ftms.FtmsClientState
+import dev.frakw.ftmsbridge.heartrate.FakeHeartRateClient
+import dev.frakw.ftmsbridge.heartrate.FakeHeartRatePreferences
+import dev.frakw.ftmsbridge.heartrate.HeartRateMonitor
+import dev.frakw.ftmsbridge.heartrate.HeartRateSensor
 import dev.frakw.ftmsbridge.model.ConnectionState
 import dev.frakw.ftmsbridge.model.IndoorBikeSample
 import dev.frakw.ftmsbridge.model.WorkoutTarget
@@ -399,6 +403,25 @@ class BridgeControllerTest {
         assertEquals(1, fixture.environment.healthSyncRequests)
     }
 
+    @Test
+    fun `heart rate is stored with the bike sample while it is fresh`() = runTest {
+        val fixture = fixture(monitoringEnabled = true)
+        runCurrent()
+        fixture.client.emit(ready(sample(BASE_TIME, cadenceRpm = 80.0)))
+        runCurrent()
+        assertEquals(listOf("AA"), fixture.heartRate.connections)
+
+        fixture.heartRate.measure(131, BASE_TIME.plusSeconds(1).toEpochMilli())
+        runCurrent()
+        fixture.client.emit(ready(sample(BASE_TIME.plusSeconds(1), cadenceRpm = 81.0)))
+        runCurrent()
+        fixture.client.emit(ready(sample(BASE_TIME.plusSeconds(20), cadenceRpm = 82.0)))
+        runCurrent()
+
+        assertEquals(listOf(null, 131, null), fixture.dao.samples.values.map { it.heartRateBpm })
+        assertEquals(131.0, fixture.controller.state.value.workoutMetrics.heartRateBpm!!.average, 0.0)
+    }
+
     private fun kotlinx.coroutines.test.TestScope.fixture(
         monitoringEnabled: Boolean = false,
         lastBikeAddress: String? = null,
@@ -407,18 +430,20 @@ class BridgeControllerTest {
         minimumWorkoutDurationMillis: Long = 1,
     ): Fixture {
         val client = FakeFtmsClient()
+        val heartRate = FakeHeartRateClient()
         val environment = FakeEnvironment(monitoringEnabled, lastBikeAddress, pendingTarget)
         val controller =
             BridgeController(
                 client = client,
                 recorder = WorkoutRecorder(dao, minimumWorkoutDurationMillis),
                 environment = environment,
+                heartRate = HeartRateMonitor(heartRate, FakeHeartRatePreferences(HeartRateSensor("Strap", "AA"))),
                 scope = backgroundScope,
                 clock = SchedulerClock(testScheduler, BASE_TIME),
                 inactivityMillis = 1_000,
                 retryMillis = 1_000,
             )
-        return Fixture(controller, client, environment, dao)
+        return Fixture(controller, client, environment, dao, heartRate)
     }
 
     private fun ready(sample: IndoorBikeSample) = FtmsClientState(
@@ -440,6 +465,7 @@ class BridgeControllerTest {
         val client: FakeFtmsClient,
         val environment: FakeEnvironment,
         val dao: FakeDao,
+        val heartRate: FakeHeartRateClient,
     )
 
     private class FakeFtmsClient : FtmsClient {
@@ -518,7 +544,7 @@ class BridgeControllerTest {
 
     private class FakeDao : WorkoutDao {
         val workouts = linkedMapOf<String, WorkoutEntity>()
-        private val samples = linkedMapOf<Pair<String, Long>, SampleEntity>()
+        val samples = linkedMapOf<Pair<String, Long>, SampleEntity>()
 
         override suspend fun upsertWorkout(workout: WorkoutEntity) {
             workouts[workout.id] = workout

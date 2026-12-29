@@ -7,6 +7,7 @@ See [PRIVACY.md](PRIVACY.md) for how the app handles data, [CONTRIBUTING.md](CON
 ## Features
 
 - Records duration, distance, speed, cycling cadence, and power.
+- Shows and records your heart rate from a Bluetooth heart rate monitor, such as a chest strap or a Fitbit that shares it.
 - Keeps a local, paginated workout history with summary statistics and Health Connect sync status.
 - Protects local workout history with encrypted Android cloud backup and configurable retention.
 - Supports one-session duration or distance targets with live progress.
@@ -45,6 +46,15 @@ The Android package name is `dev.frakw.ftmsbridge`. Updates must be signed with 
 4. Select the bike and wait for the app to show **Ready**.
 
 The selected bike is remembered for future reconnections.
+
+## Add a heart rate monitor
+
+This step is optional. The app reads any sensor with the standard Bluetooth Heart Rate Service (`0x180D`).
+
+1. Put on the chest strap, or turn on heart rate sharing on the tracker. For a Fitbit Air, open Google Health, tap **Connections**, select the device, and tap **Share heart rate**.
+2. Open the menu in FTMS Bike Bridge, tap **Heart rate monitor**, and select the sensor.
+
+The app connects to the monitor only while the bike is connected or this setup is open. The heart rate appears in the live data, in Night Courier, and in the workout details. It is not written to Health Connect, because the tracker's own app usually does that already.
 
 ## Record workouts
 

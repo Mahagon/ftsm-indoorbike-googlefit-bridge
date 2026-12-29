@@ -1,5 +1,8 @@
 package dev.frakw.ftmsbridge
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertCountEquals
@@ -15,6 +18,11 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.frakw.ftmsbridge.heartrate.HeartRateActions
+import dev.frakw.ftmsbridge.heartrate.HeartRateSensor
+import dev.frakw.ftmsbridge.heartrate.HeartRateSheet
+import dev.frakw.ftmsbridge.heartrate.HeartRateState
+import dev.frakw.ftmsbridge.heartrate.HeartRateStatus
 import dev.frakw.ftmsbridge.metrics.METRIC_CHART_END_TIME_TAG
 import dev.frakw.ftmsbridge.metrics.MetricPoint
 import dev.frakw.ftmsbridge.metrics.MetricSeries
@@ -122,7 +130,44 @@ class ExpressiveUiInstrumentedTest {
         assertFullscreenDashboardFits(DpSize(892.dp, 412.dp))
     }
 
-    private fun assertFullscreenDashboardFits(size: DpSize) {
+    @Test
+    fun heartRateFitsPortrait() = assertHeartRateFits(DpSize(412.dp, 892.dp))
+
+    @Test
+    fun heartRateFitsLandscape() = assertHeartRateFits(DpSize(892.dp, 412.dp))
+
+    private fun assertHeartRateFits(size: DpSize) {
+        assertFullscreenDashboardFits(size, HeartRateState(bpm = 128, measuredAtMillis = System.currentTimeMillis() + 4_000))
+        compose.onNodeWithText(context.getString(R.string.heart_rate)).assertIsDisplayed()
+        compose.onNodeWithText("128").assertIsDisplayed()
+        compose.onNodeWithText("bpm").assertIsDisplayed()
+    }
+
+    @Test
+    fun heartRateSetupSelectsSensor() {
+        val strap = HeartRateSensor("Strap", "AA")
+        var heartRate by mutableStateOf(HeartRateState(status = HeartRateStatus.SCANNING, found = listOf(strap)))
+        var closed = false
+        val actions = HeartRateActions(
+            onSelect = { heartRate = HeartRateState(HeartRateStatus.CONNECTED, sensor = it, bpm = 72, measuredAtMillis = System.currentTimeMillis() + 4_000) },
+            onClose = { closed = true },
+        )
+        var open by mutableStateOf(true)
+        compose.setContent {
+            FtmsBridgeTheme(dynamicColor = false) {
+                if (open) HeartRateSheet(heartRate, actions) {}
+            }
+        }
+
+        compose.onNodeWithText("Strap").performClick()
+        compose.onNodeWithText("72 bpm").assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.heart_rate_connected)).assertIsDisplayed()
+        open = false
+        compose.waitForIdle()
+        assertTrue(closed)
+    }
+
+    private fun assertFullscreenDashboardFits(size: DpSize, heartRate: HeartRateState = HeartRateState()) {
         val now = Instant.now()
         val speed = MetricSeries(
             average = 22.0,
@@ -144,6 +189,7 @@ class ExpressiveUiInstrumentedTest {
                 cadenceRpm = MetricSeries(82.0, 94.0, speed.points),
                 powerWatts = MetricSeries(195.0, 235.0, speed.points),
             ),
+            heartRate = heartRate,
         )
 
         compose.setContent {

@@ -54,6 +54,7 @@ data class SampleEntity(
     val sessionDistanceMeters: Double? = null,
     val bikeEnergyKcal: Int? = null,
     val sessionEnergyKcal: Double? = null,
+    val heartRateBpm: Int? = null,
 )
 
 /** Progress of the game. It outlives the workouts, which retention may delete. */

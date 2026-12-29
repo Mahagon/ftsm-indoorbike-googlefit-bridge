@@ -34,6 +34,7 @@ data class WorkoutDetails(
     val speedKph: MetricSeries?,
     val cadenceRpm: MetricSeries?,
     val powerWatts: MetricSeries?,
+    val heartRateBpm: MetricSeries?,
 )
 
 internal fun WorkoutWithSamples.toDetails(): WorkoutDetails {
@@ -44,6 +45,7 @@ internal fun WorkoutWithSamples.toDetails(): WorkoutDetails {
         speedKph = metrics.speedKph,
         cadenceRpm = metrics.cadenceRpm,
         powerWatts = metrics.powerWatts,
+        heartRateBpm = metrics.heartRateBpm,
     )
 }
 

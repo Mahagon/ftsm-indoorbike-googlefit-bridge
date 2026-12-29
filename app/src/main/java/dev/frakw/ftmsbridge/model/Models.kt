@@ -1,5 +1,6 @@
 package dev.frakw.ftmsbridge.model
 
+import dev.frakw.ftmsbridge.heartrate.HeartRateState
 import dev.frakw.ftmsbridge.metrics.WorkoutMetricSnapshot
 import java.time.Instant
 
@@ -11,6 +12,8 @@ data class IndoorBikeSample(
     val totalDistanceMeters: Long?,
     val elapsedTimeSeconds: Int?,
     val totalEnergyKcal: Int? = null,
+    /** Comes from a separate sensor, not from the bike. */
+    val heartRateBpm: Int? = null,
 )
 
 sealed interface WorkoutTarget {
@@ -49,4 +52,5 @@ data class BridgeState(
     val monitoringEnabled: Boolean = false,
     val target: WorkoutTarget? = null,
     val workoutMetrics: WorkoutMetricSnapshot = WorkoutMetricSnapshot(),
+    val heartRate: HeartRateState = HeartRateState(),
 )

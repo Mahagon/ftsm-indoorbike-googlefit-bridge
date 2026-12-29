@@ -3,7 +3,16 @@
     <string name="app_name">FTMS Bike Bridge</string>
     <string name="indoor_bike">Heimtrainer</string>
     <string name="back">Zurück</string>
-    <string name="duration">Dauer</string><string name="distance">Distanz</string><string name="speed">Geschwindigkeit</string><string name="cadence">Trittfrequenz</string><string name="power">Leistung</string><string name="calories">Kalorien</string>
+    <string name="duration">Dauer</string><string name="distance">Distanz</string><string name="speed">Geschwindigkeit</string><string name="cadence">Trittfrequenz</string><string name="power">Leistung</string>
+    <string name="heart_rate">Puls</string>
+    <string name="heart_rate_monitor">Pulsmesser</string>
+    <string name="heart_rate_setup_hint">Schalte an deinem Tracker das Teilen der Herzfrequenz ein oder lege deinen Brustgurt an. Bei einem Fitbit öffnest du Google Health, tippst auf Verbindungen und dein Gerät und schaltest dort das Teilen der Herzfrequenz ein.</string>
+    <string name="heart_rate_connected">Verbunden</string>
+    <string name="heart_rate_with_bike">Die App verbindet sich damit, sobald das Bike verbunden ist.</string>
+    <string name="heart_rate_change">Anderen wählen</string>
+    <string name="heart_rate_forget">Entfernen</string>
+    <string name="heart_rate_not_shared">Dieses Gerät teilt seine Herzfrequenz nicht</string>
+    <string name="heart_rate_connection_failed">Verbindung zum Pulsmesser fehlgeschlagen (%1$d)</string><string name="calories">Kalorien</string>
     <string name="average">Durchschnitt</string><string name="maximum">Maximum</string><string name="current">Aktuell</string><string name="no_data">Keine Daten</string>
     <string name="session_target">Trainingsziel</string><string name="target_next_only">Gilt nur für das nächste Training</string><string name="minutes">Minuten</string><string name="kilometers">Kilometer</string><string name="minutes_short">min</string><string name="kilometers_short">km</string>
     <string name="invalid_minutes">Gib positive ganze Minuten ein</string><string name="invalid_distance">Gib eine positive Distanz ein</string><string name="set_target">Ziel setzen</string><string name="update_target">Ziel ändern</string><string name="clear">Löschen</string><string name="target_value">Ziel %1$s</string><string name="target_reached_value">%1$s · Ziel erreicht</string>
@@ -44,16 +53,16 @@
     <string name="more_options">Weitere Optionen</string>
     <string name="diagnostics_share_privacy">Der geteilte Bericht kann den Namen und die Bluetooth-Adresse des Bikes, die Signalstärke, rohe Bike-Daten, Zeitstempel und das Verbindungsprotokoll enthalten. Er wird nur an die ausgewählte App gesendet.</string>
     <string name="privacy_title">Datenschutz und Datennutzung</string>
-    <string name="privacy_last_updated">Zuletzt aktualisiert: 25. August 2026</string>
+    <string name="privacy_last_updated">Zuletzt aktualisiert: 29. Dezember 2026</string>
     <string name="privacy_summary">FTMS Bike Bridge hat keine Konten, Werbung, Analysefunktionen, Datenverkäufe oder vom Entwickler betriebenen Datenserver. Trainingsdaten und Geräteinformationen werden nicht automatisch an den Entwickler gesendet.</string>
     <string name="privacy_bluetooth_title">Bluetooth- und Bike-Daten</string>
-    <string name="privacy_bluetooth_body">Die App sucht nach FTMS-Bikes und verarbeitet vorübergehend deren Namen, Bluetooth-Adresse und Signalstärke. Die Adresse des ausgewählten Bikes wird für die erneute Verbindung in privaten App-Einstellungen gespeichert. Während der Verbindung verarbeitet die App vom Bike gelieferte Zeitstempel, Geschwindigkeit, Trittfrequenz, Leistung, Distanz und Energiewerte. Die Suche wird nicht zur Standortbestimmung verwendet.</string>
+    <string name="privacy_bluetooth_body">Die App sucht nach FTMS-Bikes und verarbeitet vorübergehend deren Namen, Bluetooth-Adresse und Signalstärke. Die Adresse des ausgewählten Bikes wird für die erneute Verbindung in privaten App-Einstellungen gespeichert. Während der Verbindung verarbeitet die App vom Bike gelieferte Zeitstempel, Geschwindigkeit, Trittfrequenz, Leistung, Distanz und Energiewerte. Wenn du einen Pulsmesser einrichtest, speichert die App auch dessen Namen und Adresse und empfängt deinen Puls, solange das Bike verbunden oder die Einrichtung geöffnet ist. Die Suche wird nicht zur Standortbestimmung verwendet.</string>
     <string name="privacy_workouts_title">Trainingsverlauf</string>
-    <string name="privacy_workouts_body">Trainingszeiten, Ziele, Distanz, Kalorien, Health-Connect-Synchronisierungsstatus und Bike-Messwerte mit Zeitstempeln werden in einer Room-Datenbank im privaten App-Speicher gespeichert. Die Android-App-Sandbox schützt die Datenbank; die lokale Datenbank wird von der App jedoch nicht zusätzlich verschlüsselt.</string>
+    <string name="privacy_workouts_body">Trainingszeiten, Ziele, Distanz, Kalorien, Health-Connect-Synchronisierungsstatus sowie Bike- und Pulsmesswerte mit Zeitstempeln werden in einer Room-Datenbank im privaten App-Speicher gespeichert. Die Android-App-Sandbox schützt die Datenbank; die lokale Datenbank wird von der App jedoch nicht zusätzlich verschlüsselt.</string>
     <string name="privacy_health_title">Health Connect</string>
-    <string name="privacy_health_body">Mit entsprechender Berechtigung werden abgeschlossene Fahrten als stationäres Radfahren in Health Connect auf dem Gerät geschrieben, einschließlich verfügbarer Daten zu Distanz, Geschwindigkeit, Trittfrequenz, Leistung und Kalorien. Bei der Prüfung eines gespeicherten Trainings liest die App ihre eigenen Trainings- und Distanzeinträge. Das Entziehen der Berechtigung verhindert zukünftige Zugriffe, löscht aber keine vorhandenen Health-Connect-Einträge.</string>
+    <string name="privacy_health_body">Mit entsprechender Berechtigung werden abgeschlossene Fahrten als stationäres Radfahren in Health Connect auf dem Gerät geschrieben, einschließlich verfügbarer Daten zu Distanz, Geschwindigkeit, Trittfrequenz, Leistung und Kalorien. Der Puls wird nicht in Health Connect geschrieben. Bei der Prüfung eines gespeicherten Trainings liest die App ihre eigenen Trainings- und Distanzeinträge. Das Entziehen der Berechtigung verhindert zukünftige Zugriffe, löscht aber keine vorhandenen Health-Connect-Einträge.</string>
     <string name="privacy_backup_title">Backup und Geräteübertragung</string>
-    <string name="privacy_backup_body">Die Trainingsdatenbank kann nur dann im Android-Cloud-Backup gespeichert werden, wenn das Gerät die erforderliche Verschlüsselung unterstützt. Sie kann außerdem per Android-Geräteübertragung übertragen werden. Android und das verbundene Google-Konto steuern diese Vorgänge; der App-Entwickler kann sie weder einsehen noch auslösen. App-Einstellungen wie die gespeicherte Bike-Adresse sind von den Backup-Regeln ausgeschlossen.</string>
+    <string name="privacy_backup_body">Die Trainingsdatenbank kann nur dann im Android-Cloud-Backup gespeichert werden, wenn das Gerät die erforderliche Verschlüsselung unterstützt. Sie kann außerdem per Android-Geräteübertragung übertragen werden. Android und das verbundene Google-Konto steuern diese Vorgänge; der App-Entwickler kann sie weder einsehen noch auslösen. App-Einstellungen wie das gespeicherte Bike und der gespeicherte Pulsmesser sind von den Backup-Regeln ausgeschlossen.</string>
     <string name="privacy_updates_title">Update-Anfragen an GitHub</string>
     <string name="privacy_updates_body">Signierte Versionen fragen während der App-Nutzung höchstens einmal innerhalb von 24 Stunden sowie bei einer manuellen Prüfung die neueste GitHub-Version ab. APK und Prüfsumme werden erst nach Auswahl des Updates heruntergeladen. Trainings-, Bike- und Diagnosedaten werden nicht angehängt; GitHub erhält jedoch übliche Netzwerkdaten wie die IP-Adresse.</string>
     <string name="privacy_diagnostics_title">Teilen von Diagnosedaten</string>

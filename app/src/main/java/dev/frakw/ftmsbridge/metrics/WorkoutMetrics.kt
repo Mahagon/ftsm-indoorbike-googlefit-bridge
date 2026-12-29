@@ -14,27 +14,31 @@ data class WorkoutMetricSnapshot(
     val speedKph: MetricSeries? = null,
     val cadenceRpm: MetricSeries? = null,
     val powerWatts: MetricSeries? = null,
+    val heartRateBpm: MetricSeries? = null,
 )
 
 class LiveWorkoutMetricsAccumulator {
     private val speed = MetricAccumulator()
     private val cadence = MetricAccumulator()
     private val power = MetricAccumulator()
+    private val heartRate = MetricAccumulator()
 
     fun add(sample: SampleEntity) {
         speed.add(sample.timestampMillis, sample.speedKph)
         cadence.add(sample.timestampMillis, sample.cadenceRpm)
         power.add(sample.timestampMillis, sample.powerWatts?.toDouble())
+        heartRate.add(sample.timestampMillis, sample.heartRateBpm?.toDouble())
     }
 
     fun addAll(samples: Iterable<SampleEntity>) = samples.sortedBy { it.timestampMillis }.forEach(::add)
 
-    fun snapshot() = WorkoutMetricSnapshot(speed.series(), cadence.series(), power.series())
+    fun snapshot() = WorkoutMetricSnapshot(speed.series(), cadence.series(), power.series(), heartRate.series())
 
     fun clear() {
         speed.clear()
         cadence.clear()
         power.clear()
+        heartRate.clear()
     }
 }
 

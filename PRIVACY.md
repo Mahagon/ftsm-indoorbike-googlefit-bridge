@@ -1,6 +1,6 @@
 # Privacy Policy
 
-## Last updated: August 25, 2026
+## Last updated: December 29, 2026
 
 FTMS Bike Bridge is an open-source Android application that records workout data from compatible indoor bikes and can save that data to Android Health Connect. This policy explains what data the app handles, where it goes, and how you can remove it.
 
@@ -14,9 +14,13 @@ The app scans for nearby devices that advertise the Bluetooth Fitness Machine Se
 
 While connected, the app handles FTMS measurements supplied by the bike. Depending on the bike, these can include timestamps, elapsed time, speed, cadence, power, distance, and energy or calorie values. The app does not use Bluetooth scans to determine your location.
 
+## Heart rate monitor
+
+This feature is optional. If you set up a heart rate monitor, the app scans for devices that advertise the Bluetooth Heart Rate Service, and also lists paired Bluetooth Low Energy devices already connected to the phone. The name and address of the monitor you choose are stored in the app's private preferences until you remove it. The app receives your heart rate while the bike is connected or the setup is open, and stores it with the workout while one is being recorded. It does not write heart rate to Health Connect.
+
 ## Workout history
 
-Recorded workouts are stored in an Android Room database in the app's private storage. A workout can contain an internal identifier, start and end times, target duration or distance, calculated distance and calories, Health Connect synchronization state or error text, and timestamped samples for speed, cadence, power, distance, and energy.
+Recorded workouts are stored in an Android Room database in the app's private storage. A workout can contain an internal identifier, start and end times, target duration or distance, calculated distance and calories, Health Connect synchronization state or error text, and timestamped samples for speed, cadence, power, distance, energy, and heart rate.
 
 Android's application sandbox protects this local data from ordinary access by other apps. The local database is not separately encrypted by FTMS Bike Bridge.
 
@@ -30,7 +34,7 @@ You can grant or revoke access in Android's Health Connect settings. Revoking ac
 
 The workout database is eligible for Android cloud backup only when the device provides the required encryption capabilities. Android stores an eligible backup in the private backup area of your Google account and controls when backup and restoration occur. The workout database is also eligible for Android's device-to-device transfer. FTMS Bike Bridge and its maintainer cannot inspect or initiate these operations.
 
-The remembered bike address, monitoring preference, pending target, retention setting, and update preferences are not included by the app's backup rules.
+The remembered bike address, heart rate monitor, monitoring preference, pending target, retention setting, and update preferences are not included by the app's backup rules.
 
 ## GitHub update requests
 
