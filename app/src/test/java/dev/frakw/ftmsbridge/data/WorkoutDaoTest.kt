@@ -97,7 +97,7 @@ class WorkoutDaoTest {
 
     @Test
     fun `migrations requeue completed workouts and preserve active workouts`() = runTest {
-        (1..6).forEach { version -> verifyMigrationFrom(version) }
+        (1..7).forEach { version -> verifyMigrationFrom(version) }
     }
 
     private suspend fun verifyMigrationFrom(version: Int) {
@@ -167,6 +167,7 @@ class WorkoutDaoTest {
                 BridgeDatabase.MIGRATION_4_5,
                 BridgeDatabase.MIGRATION_5_6,
                 BridgeDatabase.MIGRATION_6_7,
+                BridgeDatabase.MIGRATION_7_8,
             )
             .allowMainThreadQueries()
             .build()
@@ -175,7 +176,9 @@ class WorkoutDaoTest {
             assertEquals(1, stored.samples.size)
             assertEquals(null, stored.workout.targetDurationSeconds)
             assertEquals(null, stored.workout.targetDistanceMeters)
-            assertEquals(false, stored.workout.synced)
+            assertEquals(null, stored.samples.single().heartRateBpm)
+            // Version 7 is the last one that queues finished rides for another export.
+            assertEquals(version >= 7, stored.workout.synced)
             assertEquals(null, stored.workout.syncError)
             val active = requireNotNull(migrated.workouts().workout("active-ride")).workout
             assertEquals(true, active.synced)

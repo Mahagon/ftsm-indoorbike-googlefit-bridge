@@ -35,6 +35,14 @@ class CourierRendererTest {
     }
 
     @Test
+    fun `heart rate draws beside the stats`() {
+        val hud = CourierHud("1:42", "0.30 KM", "28.0 KM/H  210 W", "-112 M", heartRate = "128")
+        val with = picture("heart", 0.0, 300.0, 5_000.0, hud = hud)
+        val without = picture("no-heart", 0.0, 300.0, 5_000.0, hud = CourierHud(hud.clock, hud.distance, hud.stats, hud.gap))
+        assertTrue(!with.contentEquals(without))
+    }
+
+    @Test
     fun `the same moment always looks the same`() {
         assertArrayEquals(picture("again", 4_000.0, 300.0, 200.0), picture("again", 4_000.0, 300.0, 200.0))
     }
@@ -53,15 +61,16 @@ class CourierRendererTest {
         margin: Int = 12,
         cropTop: Int = 1,
         sideways: Boolean = true,
+        hud: CourierHud? = null,
     ): IntArray {
         val screen = PixelScreen(width, CourierRenderer.HEIGHT)
         val before = (meters - 12).coerceAtLeast(0.0)
-        fun input(seconds: Double) = BikeInput(before + seconds * 5, 98 + seconds, speedKph = 18.0, cadenceRpm = 62.0, powerWatts = 110)
+        fun input(seconds: Double) = BikeInput(before + seconds * 5, 98 + seconds, speedKph = 18.0, cadenceRpm = 62.0, powerWatts = 110, heartRateBpm = 128)
         val game = CourierGame(CourierRide("ride", start, Ghost(ghostMeters, 5.0)), input(0.0))
         var frame = 0
         while (game.rideMeters < meters) game.step(1 / 30.0, input(frame++ / 30.0))
-        val hud = if (sideways) CourierHud("1:42", "%.2f KM".format(java.util.Locale.US, meters / 1_000), "18.0 KM/H  62 RPM  110 W", "-12 M") else CourierHud("1:42", "", "", "")
-        CourierRenderer(screen, text, margin, cropTop).render(game, hud)
+        val shown = hud ?: if (sideways) CourierHud("1:42", "%.2f KM".format(java.util.Locale.US, meters / 1_000), "18.0 KM/H  62 RPM  110 W", "-12 M") else CourierHud("1:42", "", "", "")
+        CourierRenderer(screen, text, margin, cropTop).render(game, shown)
         save(name, screen)
         return screen.colors
     }

@@ -146,6 +146,22 @@ internal fun PixelScreen.letter(x: Double, y: Double, color: Int, fold: Int) {
     line(x + 6, y, x + 3, y + 2, fold, GLOW)
 }
 
+private val HEART = arrayOf(".##.##.", "#######", "#######", ".#####.", "..###..", "...#...")
+private val LARGE_HEART = arrayOf(".###.###.", "#########", "#########", "#########", ".#######.", "..#####..", "...###...", "....#....")
+
+/** Both sizes share their centre, so switching between them looks like a beat. */
+internal fun PixelScreen.heart(x: Int, y: Int, large: Boolean) {
+    val rows = if (large) LARGE_HEART else HEART
+    val left = x + (LARGE_HEART[0].length - rows[0].length) / 2
+    val top = y + 1 + (LARGE_HEART.size - rows.size) / 2
+    for ((offset, color) in arrayOf(1 to 0x0a1424, 0 to 0xff5c6c)) {
+        rows.forEachIndexed { row, line ->
+            line.forEachIndexed { column, cell -> if (cell == '#') px(left + column + offset, top + row + offset, color, GLOW) }
+        }
+    }
+    px(left + 1, top + 1, 0xffc0c8, GLOW)
+}
+
 internal fun PixelScreen.mailbox(x: Double, y: Double, full: Boolean) {
     rect(x - 1, y - 9, 2, 10, Paint.WOOD, 1f)
     rect(x - 5, y - 16, 10, 7, Paint.MAILBOX, 1f)

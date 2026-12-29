@@ -196,6 +196,11 @@ private fun WorkoutDetailScreen(
                     item {
                         MetricCard(stringResource(R.string.power), details.powerWatts, "W", workout.startedAtMillis, workout.endedAtMillis)
                     }
+                    if (details.heartRateBpm != null) {
+                        item {
+                            MetricCard(stringResource(R.string.heart_rate), details.heartRateBpm, "bpm", workout.startedAtMillis, workout.endedAtMillis)
+                        }
+                    }
                 } else {
                     item {
                         Card(Modifier.fillMaxWidth()) {

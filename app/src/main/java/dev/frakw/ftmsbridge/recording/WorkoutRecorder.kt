@@ -91,6 +91,7 @@ class WorkoutRecorder(
                 sessionDistanceMeters = calculatedDistance,
                 bikeEnergyKcal = sample.totalEnergyKcal,
                 sessionEnergyKcal = sample.totalEnergyKcal?.let { calculatedEnergy },
+                heartRateBpm = sample.heartRateBpm,
             )
             dao.upsertSample(storedSample)
             lastStoredSecond = second

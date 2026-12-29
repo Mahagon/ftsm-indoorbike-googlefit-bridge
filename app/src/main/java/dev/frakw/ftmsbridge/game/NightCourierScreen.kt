@@ -269,17 +269,19 @@ internal fun BridgeState.bikeInput(nowMillis: Long): BikeInput {
         speedKph = sample?.speedKph,
         cadenceRpm = sample?.cadenceRpm,
         powerWatts = sample?.powerWatts,
+        heartRateBpm = heartRate.bpmAt(nowMillis),
     )
 }
 
-private fun BridgeState.hud(game: CourierGame, input: BikeInput, locale: Locale, sideways: Boolean): CourierHud {
+internal fun BridgeState.hud(game: CourierGame, input: BikeInput, locale: Locale, sideways: Boolean): CourierHud {
     val seconds = input.elapsedSeconds.toInt()
     val clock = "%d:%02d".format(seconds / 60, seconds % 60)
     // Upright, the metric tiles below the game already show these numbers.
     if (!sideways) return CourierHud(clock, distance = "", stats = "", gap = "")
     val stats = listOfNotNull(
         input.speedKph?.let { "%.1f KM/H".format(locale, it) },
-        input.cadenceRpm?.let { "%d RPM".format(it.roundToInt()) },
+        // The heart needs the room, and the rider feels the cadence anyway.
+        input.cadenceRpm?.takeIf { input.heartRateBpm == null }?.let { "%d RPM".format(it.roundToInt()) },
         input.powerWatts?.let { "$it W" },
     )
     return CourierHud(
@@ -287,6 +289,7 @@ private fun BridgeState.hud(game: CourierGame, input: BikeInput, locale: Locale,
         distance = "%.2f KM".format(locale, distanceMeters / 1_000),
         stats = stats.joinToString("  "),
         gap = "%+d M".format((game.rideMeters - game.ghostMeters).roundToInt()),
+        heartRate = input.heartRateBpm?.toString().orEmpty(),
     )
 }
 

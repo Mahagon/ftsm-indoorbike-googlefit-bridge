@@ -17,6 +17,7 @@ class WorkoutMetricsTest {
         assertEquals(15.0, snapshot.speedKph!!.average, 0.0)
         assertEquals(20.0, snapshot.speedKph.maximum, 0.0)
         assertNull(snapshot.cadenceRpm)
+        assertNull(snapshot.heartRateBpm)
         assertEquals(200.0, snapshot.powerWatts!!.average, 0.0)
     }
 

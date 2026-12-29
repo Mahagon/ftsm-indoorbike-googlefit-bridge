@@ -25,6 +25,7 @@ import androidx.compose.material.icons.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PrivacyTip
@@ -77,7 +78,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.frakw.ftmsbridge.heartrate.HeartRateActions
+import dev.frakw.ftmsbridge.heartrate.HeartRateSheet
+import dev.frakw.ftmsbridge.heartrate.rememberHeartRate
 import dev.frakw.ftmsbridge.metrics.MetricChart
 import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.model.ConnectionState
@@ -115,9 +120,11 @@ internal fun ExpressiveBridgeScreen(
     onDismissUpdate: () -> Unit,
     onInstallUpdate: () -> Unit,
     onShareDiagnostics: () -> Unit,
+    heartRateActions: HeartRateActions = HeartRateActions(),
 ) {
     var targetSheet by remember { mutableStateOf(false) }
     var diagnosticsSheet by remember { mutableStateOf(false) }
+    var heartRateSheet by remember { mutableStateOf(false) }
     var utilitiesExpanded by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(state.startedAt) {
@@ -153,6 +160,10 @@ internal fun ExpressiveBridgeScreen(
                             Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.more_options))
                         }
                         DropdownMenu(expanded = utilitiesExpanded, onDismissRequest = { utilitiesExpanded = false }) {
+                            UtilityItem(Icons.Rounded.MonitorHeart, R.string.heart_rate_monitor) {
+                                utilitiesExpanded = false
+                                heartRateSheet = heartRateActions.onOpen()
+                            }
                             UtilityItem(Icons.Rounded.HealthAndSafety, R.string.health_permissions) {
                                 utilitiesExpanded = false
                                 onHealthPermissions()
@@ -236,7 +247,7 @@ internal fun ExpressiveBridgeScreen(
                 item { TargetActionCard(state.target) { targetSheet = true } }
             }
             if (state.connection in setOf(ConnectionState.READY, ConnectionState.RECORDING, ConnectionState.FINALIZING)) {
-                item { RideMetricGrid(state, duration) }
+                item { RideMetricGrid(state, duration, rememberHeartRate(state.heartRate)) }
             }
         }
     }
@@ -253,6 +264,9 @@ internal fun ExpressiveBridgeScreen(
     }
     if (diagnosticsSheet) {
         DiagnosticsSheet(state, onShareDiagnostics) { diagnosticsSheet = false }
+    }
+    if (heartRateSheet) {
+        HeartRateSheet(state.heartRate, heartRateActions) { heartRateSheet = false }
     }
 }
 
@@ -380,7 +394,7 @@ private fun RideActionFab(stopping: Boolean, onClick: () -> Unit, monitoring: Bo
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun RideMetricGrid(state: BridgeState, duration: Long) {
+private fun RideMetricGrid(state: BridgeState, duration: Long, heartRate: Int?) {
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     val durationValue = "%02d:%02d:%02d".format(duration / 3600, duration / 60 % 60, duration % 60)
     val durationTarget = state.target as? WorkoutTarget.Duration
@@ -407,6 +421,7 @@ private fun RideMetricGrid(state: BridgeState, duration: Long) {
                 Modifier.weight(1f).fillMaxHeight(),
             )
         }
+        heartRate?.let { HeartRateTile(it, Modifier.fillMaxWidth().height(126.dp)) }
         Row(Modifier.fillMaxWidth().height(138.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             MetricTile(
                 stringResource(R.string.duration),
@@ -438,6 +453,7 @@ private fun MetricTile(
     prominent: Boolean = false,
     target: String? = null,
     progress: Float? = null,
+    padding: Dp = 16.dp,
 ) {
     Card(
         modifier = modifier.semantics {
@@ -449,7 +465,7 @@ private fun MetricTile(
         shape = if (prominent) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
+            modifier = Modifier.fillMaxSize().padding(padding),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -687,37 +703,51 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
 @Composable
 internal fun FullscreenMetricGrid(state: BridgeState, duration: Long, modifier: Modifier = Modifier) {
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricTile(
-                stringResource(R.string.cadence),
-                state.latest?.cadenceRpm?.let { String.format(locale, "%.0f", it) } ?: "—",
-                "rpm",
-                Modifier.weight(1f).fillMaxHeight(),
-            )
-            MetricTile(
-                stringResource(R.string.power),
-                state.latest?.powerWatts?.toString() ?: "—",
-                "W",
-                Modifier.weight(1f).fillMaxHeight(),
-            )
-        }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricTile(
-                stringResource(R.string.duration),
-                "%02d:%02d:%02d".format(duration / 3600, duration / 60 % 60, duration % 60),
-                null,
-                Modifier.weight(1f).fillMaxHeight(),
-            )
-            MetricTile(
-                stringResource(R.string.distance),
-                String.format(locale, "%.2f", state.distanceMeters / 1_000.0),
-                "km",
-                Modifier.weight(1f).fillMaxHeight(),
-            )
+    val heartRate = rememberHeartRate(state.heartRate)
+    BoxWithConstraints(modifier) {
+        // Sideways there is no height for a third row, so the heart rate shares the first one.
+        val threeRows = heartRate != null && maxHeight >= 330.dp
+        val threeColumns = heartRate != null && !threeRows
+        val padding = if (threeColumns) 6.dp else 16.dp
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricTile(
+                    stringResource(R.string.cadence),
+                    state.latest?.cadenceRpm?.let { String.format(locale, "%.0f", it) } ?: "—",
+                    "rpm",
+                    Modifier.weight(1f).fillMaxHeight(),
+                    padding = padding,
+                )
+                MetricTile(
+                    stringResource(R.string.power),
+                    state.latest?.powerWatts?.toString() ?: "—",
+                    "W",
+                    Modifier.weight(1f).fillMaxHeight(),
+                    padding = padding,
+                )
+                if (threeColumns) HeartRateTile(heartRate, Modifier.weight(1f).fillMaxHeight(), padding)
+            }
+            if (threeRows) HeartRateTile(heartRate, Modifier.fillMaxWidth().weight(1f))
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                MetricTile(
+                    stringResource(R.string.duration),
+                    "%02d:%02d:%02d".format(duration / 3600, duration / 60 % 60, duration % 60),
+                    null,
+                    Modifier.weight(1f).fillMaxHeight(),
+                )
+                MetricTile(
+                    stringResource(R.string.distance),
+                    String.format(locale, "%.2f", state.distanceMeters / 1_000.0),
+                    "km",
+                    Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
         }
     }
 }
+
+@Composable
+private fun HeartRateTile(bpm: Int, modifier: Modifier, padding: Dp = 16.dp) = MetricTile(stringResource(R.string.heart_rate), bpm.toString(), "bpm", modifier, padding = padding)
 
 @Composable
 private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Modifier = Modifier) {

@@ -28,6 +28,7 @@ internal class BikeInput(
     val speedKph: Double? = null,
     val cadenceRpm: Double? = null,
     val powerWatts: Int? = null,
+    val heartRateBpm: Int? = null,
 )
 
 /**
@@ -44,6 +45,10 @@ internal class CourierGame(val ride: CourierRide, input: BikeInput) {
     var lamp = 0.3
         private set
     var pedalAngle = 0.0
+        private set
+
+    /** Counts heartbeats, so the pixel heart beats at the measured pulse. */
+    var heartbeats = 0.0
         private set
     var ghostMeters = ride.ghost.distanceAfter(input.elapsedSeconds)
         private set
@@ -78,6 +83,7 @@ internal class CourierGame(val ride: CourierRide, input: BikeInput) {
         }
         val turnsPerSecond = input.cadenceRpm?.div(60) ?: (speedMps / 5)
         pedalAngle += turnsPerSecond * 2 * PI * seconds
+        heartbeats += (input.heartRateBpm ?: 0) / 60.0 * seconds
         ghostMeters = ride.ghost.distanceAfter(input.elapsedSeconds)
 
         if (passedGhostAt == null && rideMeters >= ride.ghost.distanceMeters) passedGhostAt = time

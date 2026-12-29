@@ -1,10 +1,15 @@
 package dev.frakw.ftmsbridge.game
 
+import dev.frakw.ftmsbridge.heartrate.HeartRateState
+import dev.frakw.ftmsbridge.model.BridgeState
+import dev.frakw.ftmsbridge.model.IndoorBikeSample
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
+import java.util.Locale
 
 class CourierGameTest {
     private val ride = CourierRide("ride", journeyStartMeters = 0.0, ghost = Ghost(200.0, 5.0))
@@ -75,6 +80,30 @@ class CourierGameTest {
         assertEquals(4, game.letters)
         assertNotNull(game.passedGhostAt)
         assertTrue(game.deliveredAt < 0)
+    }
+
+    @Test
+    fun `heart beats at the measured pulse and rests without one`() {
+        val game = CourierGame(ride, at(0.0))
+        repeat(10 * FPS) { game.step(1.0 / FPS, BikeInput(0.0, 0.0, heartRateBpm = 120)) }
+        assertEquals(20.0, game.heartbeats, 0.01)
+        repeat(FPS) { game.step(1.0 / FPS, BikeInput(0.0, 0.0)) }
+        assertEquals(20.0, game.heartbeats, 0.01)
+    }
+
+    @Test
+    fun `heart rate takes the place of the cadence`() {
+        val sample = IndoorBikeSample(Instant.ofEpochMilli(1_000), 18.0, 62.0, 110, null, null)
+        val state = BridgeState(latest = sample)
+        val measured = state.copy(heartRate = HeartRateState(bpm = 128, measuredAtMillis = 1_000))
+        val game = CourierGame(ride, at(0.0))
+
+        val without = state.hud(game, state.bikeInput(1_000), Locale.US, sideways = true)
+        assertEquals("18.0 KM/H  62 RPM  110 W", without.stats)
+        assertEquals("", without.heartRate)
+        val with = measured.hud(game, measured.bikeInput(1_000), Locale.US, sideways = true)
+        assertEquals("18.0 KM/H  110 W", with.stats)
+        assertEquals("128", with.heartRate)
     }
 
     @Test

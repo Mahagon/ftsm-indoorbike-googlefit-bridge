@@ -3,6 +3,7 @@ package dev.frakw.ftmsbridge
 import android.content.Context
 import dev.frakw.ftmsbridge.data.target
 import dev.frakw.ftmsbridge.ftms.FtmsClient
+import dev.frakw.ftmsbridge.heartrate.HeartRateMonitor
 import dev.frakw.ftmsbridge.metrics.LiveWorkoutMetricsAccumulator
 import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.model.ConnectionState
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.getAndUpdate
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -31,6 +33,7 @@ class BridgeController internal constructor(
     private val client: FtmsClient,
     private val recorder: WorkoutRecorder,
     private val environment: BridgeEnvironment,
+    private val heartRate: HeartRateMonitor,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     private val clock: Clock = Clock.systemUTC(),
     private val inactivityMillis: Long = INACTIVITY_MILLIS,
@@ -59,9 +62,12 @@ class BridgeController internal constructor(
         context: Context,
         client: FtmsClient,
         recorder: WorkoutRecorder,
-    ) : this(client, recorder, AndroidBridgeEnvironment(context))
+        heartRate: HeartRateMonitor,
+    ) : this(client, recorder, AndroidBridgeEnvironment(context), heartRate)
 
     init {
+        scope.launch { heartRate.state.collect { sensor -> mutableState.update { it.copy(heartRate = sensor) } } }
+        scope.launch { heartRate.follow(client.state.map { it.connection == ConnectionState.READY }) }
         scope.launch {
             val restored = recorder.restore()
             restored?.let { restoredWorkout ->
@@ -220,7 +226,8 @@ class BridgeController internal constructor(
                 startWorkoutLocked(sample.timestamp)
             }
             if (recorder.activeId() != null) {
-                val result = recorder.accept(sample)
+                val bpm = mutableState.value.heartRate.bpmAt(sample.timestamp.toEpochMilli())
+                val result = recorder.accept(sample.copy(heartRateBpm = bpm))
                 result.storedSample?.let(liveMetrics::add)
                 mutableState.update {
                     it.copy(
