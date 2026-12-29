@@ -3,6 +3,9 @@ package dev.frakw.ftmsbridge
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
@@ -14,12 +17,16 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.then
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.text.TextLayoutResult
@@ -51,10 +58,15 @@ import dev.frakw.ftmsbridge.model.DiscoveredBike
 import dev.frakw.ftmsbridge.model.IndoorBikeSample
 import dev.frakw.ftmsbridge.retention.RetentionScreen
 import dev.frakw.ftmsbridge.retention.RetentionStatus
+import dev.frakw.ftmsbridge.speech.SpokenUpdateSetting
+import dev.frakw.ftmsbridge.speech.SpokenUpdatesDialog
+import dev.frakw.ftmsbridge.speech.Voice
+import dev.frakw.ftmsbridge.speech.VoiceStatus
 import dev.frakw.ftmsbridge.units.UnitPreference
 import dev.frakw.ftmsbridge.units.UnitSystem
 import dev.frakw.ftmsbridge.units.UnitsDialog
 import dev.frakw.ftmsbridge.update.UpdateUiState
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -114,6 +126,22 @@ class AccessibilityInstrumentedTest {
 
     @Test
     fun units() = assertReadable(2f) { UnitsDialog(UnitPreference.AUTOMATIC, {}, {}) }
+
+    @Test
+    fun spokenUpdates() = assertReadable(2f) { SpokenUpdatesDialog(SpokenUpdateSetting(enabled = true), FakeVoice(VoiceStatus.UNAVAILABLE)) {} }
+
+    @Test
+    fun spokenUpdatesPlayAnExampleWhenTurnedOn() {
+        val voice = FakeVoice(VoiceStatus.READY)
+        var enabled by mutableStateOf(false)
+        show(1f, UPRIGHT) { SpokenUpdatesDialog(SpokenUpdateSetting(enabled) { enabled = it }, voice) {} }
+        compose.onNodeWithText(context.getString(R.string.spoken_updates_switch)).assertIsOff().performClick()
+        compose.onNodeWithText(context.getString(R.string.spoken_updates_switch)).assertIsOn()
+        assertEquals(1, voice.said)
+        compose.onNodeWithText(context.getString(R.string.spoken_updates_try)).performClick()
+        assertEquals(2, voice.said)
+        compose.onNodeWithText(context.getString(R.string.spoken_updates_no_voice)).assertDoesNotExist()
+    }
 
     @Test
     fun target() = assertReadable(2f) { TargetEditor(null) {} }
@@ -235,6 +263,19 @@ class AccessibilityInstrumentedTest {
             workoutMetrics = WorkoutMetricSnapshot(speedKph = MetricSeries(22.0, 25.0, points)),
             heartRate = HeartRateState(bpm = 128, measuredAtMillis = now.toEpochMilli() + 4_000),
         )
+    }
+
+    private class FakeVoice(status: VoiceStatus) : Voice {
+        override val status = MutableStateFlow(status)
+        var said = 0
+
+        override fun prepare() = Unit
+
+        override fun say(text: String) {
+            said++
+        }
+
+        override fun release() = Unit
     }
 
     private companion object {

@@ -139,7 +139,7 @@
     <string name="privacy_bluetooth_title">Bluetooth and bike data</string>
     <string name="privacy_bluetooth_body">The app scans for FTMS bikes and temporarily handles their name, Bluetooth address, and signal strength. The selected bike address is kept in private app preferences for reconnection. While connected, the app handles timestamps, speed, cadence, power, distance, and energy values supplied by the bike. If you set up a heart rate monitor, the app also keeps its name and address and receives your heart rate while the bike is connected or the setup is open. Scans are not used to determine location.</string>
     <string name="privacy_workouts_title">Workout history</string>
-    <string name="privacy_workouts_body">Workout times, targets, distance, calories, Health Connect sync state, and timestamped bike and heart rate samples are stored in a Room database in private app storage. Android application sandboxing protects the database, but the app does not separately encrypt the local database.</string>
+    <string name="privacy_workouts_body">Workout times, targets, distance, calories, Health Connect sync state, and timestamped bike and heart rate samples are stored in a Room database in private app storage. Android application sandboxing protects the database, but the app does not separately encrypt the local database. If you turn on spoken updates, the app passes the distance, time, and average speed to the text-to-speech engine of your phone.</string>
     <string name="privacy_health_title">Health Connect</string>
     <string name="privacy_health_body">With permission, completed rides are written to the on-device Health Connect store as stationary cycling, including available distance, speed, cadence, power, and calorie data. Heart rate is not written to Health Connect. The app reads its own exercise and distance records when verifying a saved workout. Revoking access stops future access but does not delete records already in Health Connect.</string>
     <string name="privacy_backup_title">Backup and device transfer</string>
@@ -221,4 +221,11 @@
     <string name="spoken_behind_ghost">%1$s behind the ghost</string>
     <string name="chart_description">Chart over %1$s: %2$s at first, %3$s in the middle, %4$s at the end</string>
     <string name="chart_description_short">Chart over %1$s</string>
+    <string name="text_language">en</string>
+    <string name="spoken_average">Average %1$s</string>
+    <string name="spoken_updates">Spoken updates</string>
+    <string name="spoken_updates_switch">Speak during the ride</string>
+    <string name="spoken_updates_hint">At every full kilometer or mile, a voice tells you the distance, the time and your average speed. It also works with the screen off. Music gets quieter meanwhile.</string>
+    <string name="spoken_updates_try">Play example</string>
+    <string name="spoken_updates_no_voice">Your phone has no voice for this language. You can add one in Android\'s text-to-speech settings.</string>
 </resources>

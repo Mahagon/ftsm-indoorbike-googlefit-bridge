@@ -14,6 +14,8 @@ import dev.frakw.ftmsbridge.MainActivity
 import dev.frakw.ftmsbridge.R
 import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.model.ConnectionState
+import dev.frakw.ftmsbridge.speech.PhoneVoice
+import dev.frakw.ftmsbridge.speech.RideAnnouncer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -52,6 +54,7 @@ class RecordingService : Service() {
                         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(state))
                     }
                 }
+            scope.launch { RideAnnouncer(this@RecordingService, PhoneVoice(this@RecordingService)).follow(controller.state) }
         }
         return START_STICKY
     }

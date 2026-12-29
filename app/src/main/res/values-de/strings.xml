@@ -63,7 +63,7 @@
     <string name="privacy_bluetooth_title">Bluetooth- und Bike-Daten</string>
     <string name="privacy_bluetooth_body">Die App sucht nach FTMS-Bikes und verarbeitet vorübergehend deren Namen, Bluetooth-Adresse und Signalstärke. Die Adresse des ausgewählten Bikes wird für die erneute Verbindung in privaten App-Einstellungen gespeichert. Während der Verbindung verarbeitet die App vom Bike gelieferte Zeitstempel, Geschwindigkeit, Trittfrequenz, Leistung, Distanz und Energiewerte. Wenn du einen Pulsmesser einrichtest, speichert die App auch dessen Namen und Adresse und empfängt deinen Puls, solange das Bike verbunden oder die Einrichtung geöffnet ist. Die Suche wird nicht zur Standortbestimmung verwendet.</string>
     <string name="privacy_workouts_title">Trainingsverlauf</string>
-    <string name="privacy_workouts_body">Trainingszeiten, Ziele, Distanz, Kalorien, Health-Connect-Synchronisierungsstatus sowie Bike- und Pulsmesswerte mit Zeitstempeln werden in einer Room-Datenbank im privaten App-Speicher gespeichert. Die Android-App-Sandbox schützt die Datenbank; die lokale Datenbank wird von der App jedoch nicht zusätzlich verschlüsselt.</string>
+    <string name="privacy_workouts_body">Trainingszeiten, Ziele, Distanz, Kalorien, Health-Connect-Synchronisierungsstatus sowie Bike- und Pulsmesswerte mit Zeitstempeln werden in einer Room-Datenbank im privaten App-Speicher gespeichert. Die Android-App-Sandbox schützt die Datenbank; die lokale Datenbank wird von der App jedoch nicht zusätzlich verschlüsselt. Wenn du Sprachansagen einschaltest, übergibt die App Distanz, Zeit und Durchschnittsgeschwindigkeit an die Sprachausgabe deines Telefons.</string>
     <string name="privacy_health_title">Health Connect</string>
     <string name="privacy_health_body">Mit entsprechender Berechtigung werden abgeschlossene Fahrten als stationäres Radfahren in Health Connect auf dem Gerät geschrieben, einschließlich verfügbarer Daten zu Distanz, Geschwindigkeit, Trittfrequenz, Leistung und Kalorien. Der Puls wird nicht in Health Connect geschrieben. Bei der Prüfung eines gespeicherten Trainings liest die App ihre eigenen Trainings- und Distanzeinträge. Das Entziehen der Berechtigung verhindert zukünftige Zugriffe, löscht aber keine vorhandenen Health-Connect-Einträge.</string>
     <string name="privacy_backup_title">Backup und Geräteübertragung</string>
@@ -115,4 +115,11 @@
     <string name="spoken_behind_ghost">%1$s hinter dem Geist</string>
     <string name="chart_description">Verlauf über %1$s: am Anfang %2$s, in der Mitte %3$s, am Ende %4$s</string>
     <string name="chart_description_short">Verlauf über %1$s</string>
+    <string name="text_language">de</string>
+    <string name="spoken_average">Durchschnitt %1$s</string>
+    <string name="spoken_updates">Sprachansagen</string>
+    <string name="spoken_updates_switch">Während der Fahrt sprechen</string>
+    <string name="spoken_updates_hint">Bei jedem vollen Kilometer oder jeder vollen Meile sagt eine Stimme Distanz, Zeit und Durchschnittsgeschwindigkeit an. Das geht auch bei ausgeschaltetem Bildschirm. Musik wird dabei leiser.</string>
+    <string name="spoken_updates_try">Beispiel abspielen</string>
+    <string name="spoken_updates_no_voice">Für diese Sprache ist keine Stimme installiert. Du kannst sie in den Android-Einstellungen zur Sprachausgabe hinzufügen.</string>
 </resources>
