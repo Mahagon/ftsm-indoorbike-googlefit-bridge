@@ -16,7 +16,7 @@ internal class CourierText(
     val goal: String,
 )
 
-internal class CourierHud(val clock: String, val distance: String, val stats: String, val gap: String)
+internal class CourierHud(val clock: String, val distance: String, val stats: String, val gap: String, val heartRate: String = "")
 
 /** Draws one frame of the game. [cropTop] is the number of rows hidden above the display edge. */
 internal class CourierRenderer(val screen: PixelScreen, private val text: CourierText, private val margin: Int, private val cropTop: Int) {
@@ -319,6 +319,11 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         if (hud.stats.isNotEmpty()) {
             val y = screen.height - 14
             label(hud.stats, margin, y, HUD_TEXT)
+            if (hud.heartRate.isNotEmpty()) {
+                val x = margin + PixelFont.width(hud.stats, 2) + 14
+                screen.heart(x, y, large = game.heartbeats % 1 < 0.35)
+                label(hud.heartRate, x + 15, y, HUD_TEXT)
+            }
             label(hud.gap, width - margin - PixelFont.width(hud.gap, 2), y, if (hud.gap.startsWith('-')) Paint.GHOST else HUD_ACCENT)
         }
         message(scene)
