@@ -48,6 +48,32 @@ class CourierRendererTest {
     }
 
     @Test
+    fun `a still picture changes only its numbers until it is replaced`() {
+        val screen = PixelScreen(303, CourierRenderer.HEIGHT)
+        val renderer = CourierRenderer(screen, text, 12, 1)
+        fun input(seconds: Double) = BikeInput(200 + seconds * 6, seconds, speedKph = 21.6, cadenceRpm = 60.0, powerWatts = 110)
+        val game = CourierGame(CourierRide("ride", 0.0, Ghost(5_000.0, 5.0)), input(0.0))
+        var seconds = 0.0
+
+        fun after(wait: Int): IntArray {
+            repeat(wait * 10) {
+                seconds += 0.1
+                game.step(0.1, input(seconds))
+            }
+            renderer.renderStill(game, CourierHud("0:%02d".format(seconds.toInt()), "", "", ""))
+            return screen.colors.copyOf()
+        }
+
+        // Rows without numbers or messages.
+        fun IntArray.scenery() = copyOfRange(303 * 50, 303 * 115)
+        val first = after(1)
+        val later = after(5)
+        assertArrayEquals(first.scenery(), later.scenery())
+        assertTrue("numbers stand still", !first.contentEquals(later))
+        assertTrue("picture is never replaced", !after(CourierRenderer.STILL_SECONDS.toInt()).scenery().contentEquals(first.scenery()))
+    }
+
+    @Test
     fun `a very long journey still draws`() {
         picture("far", 1_000_000.0, 40.0, 500.0)
     }
