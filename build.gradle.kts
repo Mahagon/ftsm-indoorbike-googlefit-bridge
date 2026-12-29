@@ -46,6 +46,7 @@ allprojects {
             "org.apache.httpcomponents:httpclient:4.5.14",
             "org.bitbucket.b_c:jose4j:0.9.7",
             "org.jdom:jdom2:2.0.6.1",
+            "org.jsoup:jsoup:1.24.1",
         )
     }
 }
