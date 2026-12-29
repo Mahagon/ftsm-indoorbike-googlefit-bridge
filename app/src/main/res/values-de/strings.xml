@@ -73,6 +73,12 @@
     <string name="courier_frost_pass">Frostpass</string>
     <string name="courier_red_canyon">Roter Canyon</string>
     <string name="courier_whale_coast">Walküste</string>
+    <string name="courier_cherry_garden">Kirschgarten</string>
+    <string name="courier_lantern_city">Laternenstadt</string>
+    <string name="courier_ember_mountain">Glutberg</string>
+    <string name="courier_rune_moor">Runenmoor</string>
+    <string name="courier_crystal_cave">Kristallhöhle</string>
+    <string name="courier_cloud_islands">Wolkeninseln</string>
     <string name="courier_new_ground">Neuland!</string>
     <string name="courier_delivered">Zugestellt</string>
     <string name="courier_goal">Geist stoppt bei %1$.2f km</string>

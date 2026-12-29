@@ -62,7 +62,7 @@ A ride opens the game when recording starts. You deliver letters by bike: your s
 
 - The pale ghost rides at the pace of your usual ride and stops where you usually stop. Glowing scenery starts behind that point.
 - The ghost uses the median of your last ten rides of at least 30 seconds. It then goes 8% further or 5% faster, alternating with each ride. After four or more days without a ride it gets easier.
-- A letter is delivered every 250 metres, and the landscape changes every kilometre. The journey continues from ride to ride and does not shrink when old workouts are deleted.
+- A letter is delivered every 250 metres, and the landscape changes every kilometre. There are twelve, from the moonlit forest to the cloud islands, and then the route starts over. The journey continues from ride to ride and does not shrink when old workouts are deleted.
 
 Use the speedometer button to switch to the live data, and the gamepad button to return. The app remembers your choice.
 
