@@ -1,0 +1,48 @@
+name: Bike compatibility
+description: Tell us whether your bike works with the app.
+labels: [bike compatibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Remove Bluetooth addresses and personal data from logs and screenshots.
+        Reports about bikes that work are just as welcome.
+  - type: input
+    id: bike
+    attributes:
+      label: Bike
+      description: Make and model.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What works and what doesn't
+      description: For example connection, speed, cadence, power, distance.
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown in Android under Settings, Apps, FTMS Bike Bridge.
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: "Pixel 9a, Android 17"
+    validations:
+      required: true
+  - type: input
+    id: other-apps
+    attributes:
+      label: Other apps that work with this bike
+      placeholder: "Zwift, Kinomap"
+  - type: textarea
+    id: log
+    attributes:
+      label: Diagnostic log
+      description: Pedal for a few seconds, then open the menu, Diagnostics, Share diagnostic log.

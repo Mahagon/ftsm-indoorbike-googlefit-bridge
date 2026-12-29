@@ -1,0 +1,35 @@
+name: Accessibility barrier
+description: Something is hard or impossible to use with your setup.
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ACCESSIBILITY.md lists the limitations we already know about.
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What blocks you
+      description: Which screen, and what happens there.
+    validations:
+      required: true
+  - type: input
+    id: technology
+    attributes:
+      label: Assistive technology or setting
+      placeholder: "TalkBack, largest font size"
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown in Android under Settings, Apps, FTMS Bike Bridge.
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: "Pixel 9a, Android 17"
+    validations:
+      required: true
