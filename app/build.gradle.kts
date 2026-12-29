@@ -35,22 +35,6 @@ android {
     }
 
     testOptions { unitTests.isIncludeAndroidResources = true }
-
-    val signingStoreFile = providers.environmentVariable("SIGNING_STORE_FILE")
-    val signingStorePassword = providers.environmentVariable("SIGNING_STORE_PASSWORD")
-    val signingKeyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS")
-    val signingKeyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD")
-    if (listOf(signingStoreFile, signingStorePassword, signingKeyAlias, signingKeyPassword).all { it.isPresent }) {
-        signingConfigs {
-            create("release") {
-                storeFile = file(signingStoreFile.get())
-                storePassword = signingStorePassword.get()
-                keyAlias = signingKeyAlias.get()
-                keyPassword = signingKeyPassword.get()
-            }
-        }
-        buildTypes.named("release") { signingConfig = signingConfigs.getByName("release") }
-    }
 }
 
 dependencies {
