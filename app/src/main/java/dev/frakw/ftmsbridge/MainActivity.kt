@@ -32,6 +32,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import dev.frakw.ftmsbridge.accessibility.LocalReducedMotion
+import dev.frakw.ftmsbridge.accessibility.rememberReducedMotion
 import dev.frakw.ftmsbridge.game.CourierSummaryScreen
 import dev.frakw.ftmsbridge.game.CourierViewModel
 import dev.frakw.ftmsbridge.game.NightCourierScreen
@@ -361,6 +363,9 @@ internal fun canShowFullscreen(connection: ConnectionState): Boolean = connectio
 internal fun shouldShowStartWorkout(state: BridgeState): Boolean = state.connection == ConnectionState.READY && state.recordingId == null
 
 @Composable
-private fun ThemeWithUnits(units: UnitSystem, content: @Composable () -> Unit) = CompositionLocalProvider(LocalUnits provides units) {
+private fun ThemeWithUnits(units: UnitSystem, content: @Composable () -> Unit) = CompositionLocalProvider(
+    LocalUnits provides units,
+    LocalReducedMotion provides rememberReducedMotion(),
+) {
     FtmsBridgeTheme(content = content)
 }

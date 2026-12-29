@@ -1,9 +1,11 @@
 package dev.frakw.ftmsbridge
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,11 +13,16 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BluetoothSearching
@@ -52,6 +59,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeExtendedFloatingActionButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -70,17 +78,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.frakw.ftmsbridge.accessibility.largeText
+import dev.frakw.ftmsbridge.accessibility.rememberSpokenUnits
+import dev.frakw.ftmsbridge.accessibility.topBarHeight
 import dev.frakw.ftmsbridge.heartrate.HeartRateActions
 import dev.frakw.ftmsbridge.heartrate.HeartRateSheet
 import dev.frakw.ftmsbridge.heartrate.rememberHeartRate
@@ -150,12 +164,15 @@ internal fun ExpressiveBridgeScreen(
                 title = {
                     Column {
                         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
-                        Text(
-                            expressiveStateLabel(state),
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
+                        // Large text has no room for this line. The card below says the same.
+                        if (!largeText()) {
+                            Text(
+                                expressiveStateLabel(state),
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
                     }
                 },
                 actions = {
@@ -200,6 +217,7 @@ internal fun ExpressiveBridgeScreen(
                         }
                     }
                 },
+                expandedHeight = topBarHeight(),
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
@@ -212,7 +230,7 @@ internal fun ExpressiveBridgeScreen(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 116.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = if (largeText()) 176.dp else 116.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item {
@@ -311,22 +329,31 @@ private fun ConnectionHero(state: BridgeState, onConnectSetup: () -> Unit, onSca
                 if (busy) {
                     LoadingIndicator(Modifier.size(52.dp), color = MaterialTheme.colorScheme.primary)
                 } else {
-                    FilledTonalIconButton(onClick = {}, enabled = false, modifier = Modifier.size(52.dp)) {
+                    val color = MaterialTheme.colorScheme.onSurface
+                    Box(Modifier.size(52.dp).background(color.copy(alpha = 0.1f), CircleShape), contentAlignment = Alignment.Center) {
                         Icon(
                             if (state.connection == ConnectionState.ERROR) Icons.Rounded.Warning else Icons.Rounded.Bluetooth,
                             contentDescription = null,
+                            tint = color.copy(alpha = 0.38f),
                         )
                     }
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(expressiveStateLabel(state), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    val announce = largeText()
+                    Text(
+                        expressiveStateLabel(state),
+                        modifier = Modifier.semantics { if (announce) liveRegion = LiveRegionMode.Polite },
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
                     state.bike?.let { Text(it.name, style = MaterialTheme.typography.bodyLarge) }
                 }
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             if (state.connection == ConnectionState.DISCONNECTED || state.connection == ConnectionState.ERROR) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = onConnectSetup, modifier = Modifier.weight(1f)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val connectWidth = if (largeText()) Modifier.fillMaxWidth() else Modifier.weight(1f)
+                    Button(onClick = onConnectSetup, modifier = connectWidth) {
                         Icon(Icons.Rounded.Bluetooth, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.connect_last_bike))
@@ -349,16 +376,19 @@ private fun MonitoringCard(enabled: Boolean, onChanged: (Boolean) -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(18.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(value = enabled, role = Role.Switch, onValueChange = onChanged)
+                .padding(18.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Rounded.DirectionsBike, contentDescription = null)
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.background_monitoring), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.background_monitoring), style = MaterialTheme.typography.titleMedium.copy(hyphens = Hyphens.Auto))
                 Text(stringResource(R.string.reconnect_automatically), style = MaterialTheme.typography.bodySmall)
             }
-            Switch(checked = enabled, onCheckedChange = onChanged)
+            Switch(checked = enabled, onCheckedChange = null)
         }
     }
 }
@@ -380,11 +410,18 @@ private fun TargetActionCard(target: WorkoutTarget?, onClick: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (largeText()) TargetAction(target)
             }
-            Text(stringResource(if (target == null) R.string.set_target else R.string.update_target), color = MaterialTheme.colorScheme.primary)
+            if (!largeText()) TargetAction(target)
         }
     }
 }
+
+@Composable
+private fun TargetAction(target: WorkoutTarget?) = Text(
+    stringResource(if (target == null) R.string.set_target else R.string.update_target),
+    color = MaterialTheme.colorScheme.primary,
+)
 
 @Composable
 private fun RideActionFab(stopping: Boolean, onClick: () -> Unit, monitoring: Boolean = false) {
@@ -403,108 +440,8 @@ private fun RideActionFab(stopping: Boolean, onClick: () -> Unit, monitoring: Bo
                     else -> R.string.stop_save
                 },
             ),
+            style = if (largeText()) MaterialTheme.typography.titleMedium else LocalTextStyle.current,
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun RideMetricGrid(state: BridgeState, duration: Long, heartRate: Int?) {
-    val units = LocalUnits.current
-    val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
-    val durationValue = "%02d:%02d:%02d".format(duration / 3600, duration / 60 % 60, duration % 60)
-    val durationTarget = state.target as? WorkoutTarget.Duration
-    val distanceTarget = state.target as? WorkoutTarget.Distance
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        MetricTile(
-            label = stringResource(R.string.speed),
-            value = state.latest?.speedKph?.let { String.format(locale, "%.1f", units.speed(it)) } ?: "—",
-            unit = units.speedUnit,
-            modifier = Modifier.fillMaxWidth().height(156.dp),
-            prominent = true,
-        )
-        Row(Modifier.fillMaxWidth().height(126.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricTile(
-                stringResource(R.string.cadence),
-                state.latest?.cadenceRpm?.let { String.format(locale, "%.0f", it) } ?: "—",
-                "rpm",
-                Modifier.weight(1f).fillMaxHeight(),
-            )
-            MetricTile(
-                stringResource(R.string.power),
-                state.latest?.powerWatts?.toString() ?: "—",
-                "W",
-                Modifier.weight(1f).fillMaxHeight(),
-            )
-        }
-        heartRate?.let { HeartRateTile(it, Modifier.fillMaxWidth().height(126.dp)) }
-        Row(Modifier.fillMaxWidth().height(138.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            MetricTile(
-                stringResource(R.string.duration),
-                durationValue,
-                null,
-                Modifier.weight(1f).fillMaxHeight(),
-                target = durationTarget?.let { formatTarget(it, units) },
-                progress = durationTarget?.let { targetProgress(it, duration, state.distanceMeters) },
-            )
-            MetricTile(
-                stringResource(R.string.distance),
-                String.format(locale, "%.2f", units.distance(state.distanceMeters)),
-                units.distanceUnit,
-                Modifier.weight(1f).fillMaxHeight(),
-                target = distanceTarget?.let { formatTarget(it, units) },
-                progress = distanceTarget?.let { targetProgress(it, duration, state.distanceMeters) },
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun MetricTile(
-    label: String,
-    value: String,
-    unit: String?,
-    modifier: Modifier,
-    prominent: Boolean = false,
-    target: String? = null,
-    progress: Float? = null,
-    padding: Dp = 16.dp,
-) {
-    Card(
-        modifier = modifier.semantics {
-            if (progress != null) progressBarRangeInfo = androidx.compose.ui.semantics.ProgressBarRangeInfo(progress, 0f..1f)
-        },
-        colors = CardDefaults.cardColors(
-            containerColor = if (prominent) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
-        shape = if (prominent) MaterialTheme.shapes.extraLarge else MaterialTheme.shapes.large,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(label, style = MaterialTheme.typography.labelLarge)
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    value,
-                    style = if (prominent) MaterialTheme.typography.displayMedium else MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
-                    textAlign = TextAlign.Center,
-                )
-                unit?.let { Text(it, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 5.dp)) }
-            }
-            if (target != null && progress != null) {
-                Text(
-                    stringResource(if (progress >= 1f) R.string.target_reached_value else R.string.target_value, target),
-                    style = MaterialTheme.typography.labelSmall,
-                    textAlign = TextAlign.Center,
-                )
-                LinearWavyProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
-            }
-        }
     }
 }
 
@@ -650,8 +587,14 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
         val landscape = maxWidth > maxHeight
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column {
-                    Text(stringResource(R.string.workout_in_progress), style = MaterialTheme.typography.headlineSmall)
+                Column(Modifier.weight(1f)) {
+                    if (!largeText()) {
+                        Text(
+                            stringResource(R.string.workout_in_progress),
+                            modifier = Modifier.semantics { heading() },
+                            style = MaterialTheme.typography.headlineSmall,
+                        )
+                    }
                     Text(expressiveStateLabel(state), color = MaterialTheme.colorScheme.primary)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -665,7 +608,15 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
                     }
                 }
             }
-            if (landscape) {
+            if (largeText()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    FullscreenSpeedGraphCard(state = state, now = now, modifier = Modifier.fillMaxWidth(), chartHeight = 160.dp)
+                    MetricList(state, duration)
+                }
+            } else if (landscape) {
                 Row(
                     modifier = Modifier.fillMaxWidth().weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -701,7 +652,7 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
             if (state.recordingId != null) {
                 Button(
                     onClick = onStop,
-                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.errorContainer,
                         contentColor = MaterialTheme.colorScheme.onErrorContainer,
@@ -717,67 +668,21 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
 }
 
 @Composable
-internal fun FullscreenMetricGrid(state: BridgeState, duration: Long, modifier: Modifier = Modifier) {
-    val units = LocalUnits.current
-    val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
-    val heartRate = rememberHeartRate(state.heartRate)
-    BoxWithConstraints(modifier) {
-        // Sideways there is no height for a third row, so the heart rate shares the first one.
-        val threeRows = heartRate != null && maxHeight >= 330.dp
-        val threeColumns = heartRate != null && !threeRows
-        val padding = if (threeColumns) 6.dp else 16.dp
-        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricTile(
-                    stringResource(R.string.cadence),
-                    state.latest?.cadenceRpm?.let { String.format(locale, "%.0f", it) } ?: "—",
-                    "rpm",
-                    Modifier.weight(1f).fillMaxHeight(),
-                    padding = padding,
-                )
-                MetricTile(
-                    stringResource(R.string.power),
-                    state.latest?.powerWatts?.toString() ?: "—",
-                    "W",
-                    Modifier.weight(1f).fillMaxHeight(),
-                    padding = padding,
-                )
-                if (threeColumns) HeartRateTile(heartRate, Modifier.weight(1f).fillMaxHeight(), padding)
-            }
-            if (threeRows) HeartRateTile(heartRate, Modifier.fillMaxWidth().weight(1f))
-            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                MetricTile(
-                    stringResource(R.string.duration),
-                    "%02d:%02d:%02d".format(duration / 3600, duration / 60 % 60, duration % 60),
-                    null,
-                    Modifier.weight(1f).fillMaxHeight(),
-                )
-                MetricTile(
-                    stringResource(R.string.distance),
-                    String.format(locale, "%.2f", units.distance(state.distanceMeters)),
-                    units.distanceUnit,
-                    Modifier.weight(1f).fillMaxHeight(),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HeartRateTile(bpm: Int, modifier: Modifier, padding: Dp = 16.dp) = MetricTile(stringResource(R.string.heart_rate), bpm.toString(), "bpm", modifier, padding = padding)
-
-@Composable
-private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Modifier = Modifier) {
+private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Modifier = Modifier, chartHeight: Dp? = null) {
+    val spoken = rememberSpokenUnits()
+    val spokenSpeed = state.latest?.speedKph?.let(spoken::speed) ?: stringResource(R.string.no_data)
+    val description = "${stringResource(R.string.speed)}: $spokenSpeed"
     val units = LocalUnits.current
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     val currentSpeed = state.latest?.speedKph?.let { String.format(locale, "%.1f", units.speed(it)) } ?: "—"
     val series = state.workoutMetrics.speedKph
     Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
         Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
+            val chartModifier = Modifier.fillMaxWidth().then(chartHeight?.let(Modifier::height) ?: Modifier.weight(1f))
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description },
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.speed), style = MaterialTheme.typography.titleLarge)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -786,30 +691,33 @@ private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Mo
                 }
             }
             if (series == null) {
-                Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Box(chartModifier, contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.no_data))
                 }
             } else {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     FullscreenGraphStatistic(
                         label = stringResource(R.string.average),
                         value = units.formatSpeed(series.average, locale),
+                        spoken = spoken.speed(series.average),
                         horizontalAlignment = Alignment.Start,
                     )
                     FullscreenGraphStatistic(
                         label = stringResource(R.string.maximum),
                         value = units.formatSpeed(series.maximum, locale),
+                        spoken = spoken.speed(series.maximum),
                         horizontalAlignment = Alignment.End,
                     )
                 }
-                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                BoxWithConstraints(chartModifier) {
                     MetricChart(
                         series = remember(series, units) { units.speed(series) },
                         unit = units.speedUnit,
                         startedAtMillis = state.startedAt?.toEpochMilli() ?: now,
                         endedAtMillis = now,
-                        chartHeight = maxOf(maxHeight - 20.dp, 24.dp),
+                        chartHeight = maxOf(maxHeight - 20.dp * LocalDensity.current.fontScale, 24.dp),
                         showOriginLabels = false,
+                        speak = { spoken.speed(units.toKph(it)) },
                     )
                 }
             }
@@ -821,9 +729,13 @@ private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Mo
 private fun FullscreenGraphStatistic(
     label: String,
     value: String,
+    spoken: String,
     horizontalAlignment: Alignment.Horizontal,
 ) {
-    Column(horizontalAlignment = horizontalAlignment) {
+    Column(
+        Modifier.semantics(mergeDescendants = true) { contentDescription = "$label: $spoken" },
+        horizontalAlignment = horizontalAlignment,
+    ) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
     }

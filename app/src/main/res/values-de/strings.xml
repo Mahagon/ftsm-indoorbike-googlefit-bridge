@@ -110,4 +110,9 @@
     </plurals>
     <string name="courier_summary_next">%1$s beginnt in %2$s</string>
     <string name="courier_continue">Weiter</string>
+    <string name="spoken_heart_rate">%1$s Schläge pro Minute</string>
+    <string name="spoken_ahead_of_ghost">%1$s vor dem Geist</string>
+    <string name="spoken_behind_ghost">%1$s hinter dem Geist</string>
+    <string name="chart_description">Verlauf über %1$s: am Anfang %2$s, in der Mitte %3$s, am Ende %4$s</string>
+    <string name="chart_description_short">Verlauf über %1$s</string>
 </resources>

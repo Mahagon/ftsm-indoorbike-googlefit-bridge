@@ -26,6 +26,8 @@ enum class UnitSystem(
 
     fun speed(kph: Double): Double = kph * 1_000 / metersPerUnit
 
+    fun toKph(speed: Double): Double = speed * metersPerUnit / 1_000
+
     fun speed(series: MetricSeries): MetricSeries = if (this == METRIC) {
         series
     } else {
@@ -36,8 +38,10 @@ enum class UnitSystem(
 
     fun formatSpeed(kph: Double, locale: Locale): String = String.format(locale, "%.1f %s", speed(kph), speedUnit)
 
+    fun shortDistance(meters: Double): Double = meters / metersPerShortUnit
+
     /** Meters or feet, for gaps that are too small for the large unit. */
-    fun formatShortDistance(meters: Double, locale: Locale, signed: Boolean = false): String = String.format(locale, if (signed) "%+d %s" else "%d %s", (meters / metersPerShortUnit).roundToLong(), shortUnit)
+    fun formatShortDistance(meters: Double, locale: Locale, signed: Boolean = false): String = String.format(locale, if (signed) "%+d %s" else "%d %s", shortDistance(meters).roundToLong(), shortUnit)
 
     companion object {
         /** British roads use miles as well, although the country is otherwise metric. */
