@@ -34,6 +34,9 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // This library arrives without debug symbols, so there is nothing to strip.
+    packaging { jniLibs.keepDebugSymbols += "**/libandroidx.graphics.path.so" }
+
     testOptions { unitTests.isIncludeAndroidResources = true }
 }
 

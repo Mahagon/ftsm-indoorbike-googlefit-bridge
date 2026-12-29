@@ -15,8 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Button
@@ -115,7 +115,7 @@ internal fun HistoryScreen(
             } else if (page.workouts.isEmpty()) {
                 item {
                     Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Rounded.DirectionsBike, contentDescription = null, modifier = Modifier.padding(bottom = 12.dp))
+                        Icon(Icons.AutoMirrored.Rounded.DirectionsBike, contentDescription = null, modifier = Modifier.padding(bottom = 12.dp))
                         Text(stringResource(R.string.no_workouts), style = MaterialTheme.typography.titleMedium)
                     }
                 }
@@ -127,7 +127,7 @@ internal fun HistoryScreen(
                     shape = MaterialTheme.shapes.large,
                 ) {
                     Row(Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Icon(Icons.Rounded.DirectionsBike, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Icon(Icons.AutoMirrored.Rounded.DirectionsBike, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(formatDateTime(workout.startedAtMillis), style = MaterialTheme.typography.titleMedium)
                             DetailRow(stringResource(R.string.duration), formatDuration(workout), workout.durationSeconds()?.let(spoken::duration))

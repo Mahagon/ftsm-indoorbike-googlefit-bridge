@@ -132,7 +132,7 @@ internal fun FullscreenMetricGrid(state: BridgeState, duration: Long, modifier: 
         val threeRows = readings.heartRate != null && maxHeight >= 330.dp
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             MetricPair(readings.cadence, readings.power, Modifier.weight(1f), readings.heartRate.takeUnless { threeRows })
-            if (threeRows) readings.heartRate?.let { MetricTile(it, Modifier.fillMaxWidth().weight(1f)) }
+            if (threeRows) MetricTile(readings.heartRate, Modifier.fillMaxWidth().weight(1f))
             MetricPair(readings.duration, readings.distance, Modifier.weight(1f))
         }
     }

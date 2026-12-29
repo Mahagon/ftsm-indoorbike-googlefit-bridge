@@ -1,32 +1,32 @@
 package dev.frakw.ftmsbridge.update
 
 import android.content.Context
+import androidx.core.content.edit
 
 internal class UpdatePreferences(context: Context) {
     private val values = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
 
     var lastCheck: Long
         get() = values.getLong("last_check", 0)
-        set(value) = values.edit().putLong("last_check", value).apply()
+        set(value) = values.edit { putLong("last_check", value) }
 
-    fun dismiss(tag: String, at: Long) {
-        values.edit().putString("dismissed_tag", tag).putLong("dismissed_at", at).apply()
+    fun dismiss(tag: String, at: Long) = values.edit {
+        putString("dismissed_tag", tag)
+        putLong("dismissed_at", at)
     }
 
     fun isDismissed(tag: String, now: Long) = values.getString("dismissed_tag", null) == tag && isRecent(values.getLong("dismissed_at", 0), now)
 
-    fun saveDownload(id: Long, release: ReleaseInfo, checksum: String) {
-        values.edit()
-            .putLong("download_id", id)
-            .putString("download_tag", release.tag)
-            .putLong("download_version", release.versionCode)
-            .putString("download_title", release.title)
-            .putString("download_notes", release.notes)
-            .putString("download_name", release.apkName)
-            .putString("download_apk_url", release.apkUrl)
-            .putString("download_checksum_url", release.checksumUrl)
-            .putString("download_checksum", checksum)
-            .apply()
+    fun saveDownload(id: Long, release: ReleaseInfo, checksum: String) = values.edit {
+        putLong("download_id", id)
+        putString("download_tag", release.tag)
+        putLong("download_version", release.versionCode)
+        putString("download_title", release.title)
+        putString("download_notes", release.notes)
+        putString("download_name", release.apkName)
+        putString("download_apk_url", release.apkUrl)
+        putString("download_checksum_url", release.checksumUrl)
+        putString("download_checksum", checksum)
     }
 
     fun download(): SavedDownload? {
@@ -48,18 +48,16 @@ internal class UpdatePreferences(context: Context) {
         )
     }
 
-    fun clearDownload() {
-        values.edit()
-            .remove("download_id")
-            .remove("download_tag")
-            .remove("download_version")
-            .remove("download_title")
-            .remove("download_notes")
-            .remove("download_name")
-            .remove("download_apk_url")
-            .remove("download_checksum_url")
-            .remove("download_checksum")
-            .apply()
+    fun clearDownload() = values.edit {
+        remove("download_id")
+        remove("download_tag")
+        remove("download_version")
+        remove("download_title")
+        remove("download_notes")
+        remove("download_name")
+        remove("download_apk_url")
+        remove("download_checksum_url")
+        remove("download_checksum")
     }
 
     companion object {

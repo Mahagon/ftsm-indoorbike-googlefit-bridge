@@ -1,7 +1,6 @@
 package dev.frakw.ftmsbridge
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -29,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import dev.frakw.ftmsbridge.accessibility.topBarHeight
 
 class PrivacyActivity : ComponentActivity() {
@@ -48,7 +48,7 @@ class PrivacyActivity : ComponentActivity() {
     }
 
     private fun openUrl(url: String) {
-        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
     }
 
     companion object {
