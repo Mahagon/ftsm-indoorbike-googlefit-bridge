@@ -1,0 +1,70 @@
+# Website built from docs/. See docs/development.md.
+[project]
+site_name = "FTMS Bike Bridge"
+site_url = "https://mahagon.github.io/ftsm-indoorbike-googlefit-bridge/"
+site_description = "Record rides from a Bluetooth indoor bike and see them in Google Health."
+copyright = "Free software under the GNU GPL v3.0"
+repo_url = "https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge"
+repo_name = "GitHub"
+edit_uri = "edit/main/docs/"
+extra_css = ["stylesheets/extra.css"]
+nav = [
+  { "Home" = "index.md" },
+  { "Guides" = [
+    { "Get started" = "get-started.md" },
+    { "Google Health" = "google-health.md" },
+    { "Heart rate monitor" = "heart-rate.md" },
+    { "Using the app" = "usage.md" },
+    { "Night Courier" = "night-courier.md" },
+    { "Troubleshooting" = "troubleshooting.md" },
+  ] },
+  { "Privacy" = "privacy.md" },
+  { "Contribute" = [
+    { "Development" = "development.md" },
+    { "Releasing" = "releasing.md" },
+    { "Validate Google Health import" = "google-health-validation.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+# System fonts. Google Fonts would send visitors' IP addresses to Google.
+font = false
+logo = "images/icon.png"
+favicon = "images/icon.png"
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.highlight = {}
+pymdownx.superfences = {}
+# privacy.md shows PRIVACY.md, which the app links to on GitHub.
+pymdownx.snippets.base_path = ["."]
+pymdownx.snippets.check_paths = true

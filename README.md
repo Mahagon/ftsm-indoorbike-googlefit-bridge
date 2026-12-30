@@ -12,6 +12,8 @@ them.
 
 ![Night Courier in motion: a cyclist passes a pale ghost rider in a moonlit forest, delivers a letter in a cherry garden, then rides past a volcano and floating islands](docs/images/night-courier.gif)
 
+**[Website with guides](https://mahagon.github.io/ftsm-indoorbike-googlefit-bridge/)**
+
 ## What it does
 
 - Records time, distance, speed, cadence and power from any bike that supports
@@ -38,19 +40,22 @@ You need a phone with Android 14 or newer and an indoor bike that supports FTMS
 
 1. Download the `.apk` file from the [latest release](https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge/releases/latest)
    and open it on your phone.
-2. Allow the permissions the app asks for: nearby devices, notifications and
-   Health Connect.
-3. Close other bike apps, pedal to wake the bike, tap **Scan** and pick it.
+2. Close other bike apps and pedal to wake the bike.
+3. Tap **Connect last bike**, allow access to nearby devices and notifications,
+   and pick your bike from the list.
 4. Tap **Start workout**, or turn on **Background monitoring** to have rides
    recorded automatically.
 
-To see your rides in Google Health, [connect it to Health Connect](docs/google-health.md).
+[Get started](docs/get-started.md) shows these steps with pictures. To see your
+rides in Google Health, [connect it to Health Connect](docs/google-health.md).
 
 ## Documentation
 
 | Guide | Contents |
 | --- | --- |
-| [Using the app](docs/usage.md) | Heart rate, targets, automatic recording, history, storage and updates |
+| [Get started](docs/get-started.md) | Installing the app, connecting a bike and the first ride |
+| [Heart rate monitor](docs/heart-rate.md) | Connecting a chest strap or a Fitbit Air |
+| [Using the app](docs/usage.md) | Targets, spoken updates, automatic recording, history, storage and updates |
 | [Night Courier](docs/night-courier.md) | How the game, the ghost and the landscapes work |
 | [Google Health](docs/google-health.md) | Setup, and what Google Health does and does not show |
 | [Troubleshooting](docs/troubleshooting.md) | Bike not found, missing data, failed updates |

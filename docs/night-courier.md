@@ -13,7 +13,7 @@ below it. Sideways, tap the picture to show the buttons.
 The speedometer button switches to the live data and the gamepad button switches
 back. The app remembers your choice.
 
-With a [heart rate monitor](usage.md#add-a-heart-rate-monitor) connected, a small
+With a [heart rate monitor](heart-rate.md) connected, a small
 heart beats at your pulse. Sideways, it takes the place of the cadence.
 
 ## The ghost

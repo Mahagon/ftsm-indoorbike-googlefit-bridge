@@ -45,3 +45,14 @@ updates:
       gradle-actions:
         patterns:
           - "gradle/actions*"
+  - package-ecosystem: pip
+    directory: /.github/docs
+    schedule:
+      interval: weekly
+    # Infected releases are often withdrawn quickly. Security updates ignore this delay.
+    cooldown:
+      default-days: 1
+    groups:
+      website:
+        patterns:
+          - "*"
