@@ -43,6 +43,7 @@ import dev.frakw.ftmsbridge.history.HistoryViewModel
 import dev.frakw.ftmsbridge.history.WorkoutDetailRoute
 import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.model.ConnectionState
+import dev.frakw.ftmsbridge.progress.ProgressScreen
 import dev.frakw.ftmsbridge.recording.RecordingService
 import dev.frakw.ftmsbridge.retention.RetentionScreen
 import dev.frakw.ftmsbridge.retention.RetentionViewModel
@@ -104,6 +105,12 @@ class MainActivity : ComponentActivity() {
                 val updateState by updater.state.collectAsStateWithLifecycle()
                 var destination by rememberSaveable { mutableStateOf(DESTINATION_MAIN) }
                 var selectedWorkout by rememberSaveable { mutableStateOf<String?>(null) }
+                var detailOrigin by rememberSaveable { mutableStateOf(DESTINATION_HISTORY) }
+                val openWorkout = { id: String, origin: String ->
+                    selectedWorkout = id
+                    detailOrigin = origin
+                    destination = DESTINATION_DETAIL
+                }
                 var fullscreen by rememberSaveable { mutableStateOf(false) }
                 var showGame by rememberSaveable { mutableStateOf(displayPreferences.getBoolean(KEY_SHOW_GAME, true)) }
                 val chooseGame = { enabled: Boolean ->
@@ -153,10 +160,10 @@ class MainActivity : ComponentActivity() {
                 }
                 BackHandler(fullscreen) { fullscreen = false }
                 BackHandler(!fullscreen && destination != DESTINATION_MAIN) {
-                    if (destination == DESTINATION_DETAIL) {
-                        destination = DESTINATION_HISTORY
-                    } else {
-                        destination = DESTINATION_MAIN
+                    destination = when (destination) {
+                        DESTINATION_DETAIL -> detailOrigin
+                        DESTINATION_PROGRESS -> DESTINATION_HISTORY
+                        else -> DESTINATION_MAIN
                     }
                 }
                 val ride = courier.ride
@@ -184,28 +191,26 @@ class MainActivity : ComponentActivity() {
                         DESTINATION_HISTORY -> HistoryRoute(
                             viewModel = historyViewModel,
                             onBack = { destination = DESTINATION_MAIN },
-                            onWorkout = {
-                                selectedWorkout = it
-                                destination = DESTINATION_DETAIL
-                            },
+                            onProgress = { destination = DESTINATION_PROGRESS },
+                            onWorkout = { openWorkout(it, DESTINATION_HISTORY) },
                         )
 
-                        DESTINATION_DETAIL -> if (selectedWorkout != null) {
+                        DESTINATION_PROGRESS -> {
+                            val progress by historyViewModel.progress.collectAsStateWithLifecycle()
+                            ProgressScreen(
+                                progress = progress,
+                                onBack = { destination = DESTINATION_HISTORY },
+                                onWorkout = { openWorkout(it, DESTINATION_PROGRESS) },
+                            )
+                        }
+
+                        DESTINATION_DETAIL -> selectedWorkout?.let { workoutId ->
                             WorkoutDetailRoute(
-                                workoutId = selectedWorkout!!,
+                                workoutId = workoutId,
                                 viewModel = historyViewModel,
                                 export = app.rideExport,
-                                onBack = { destination = DESTINATION_HISTORY },
+                                onBack = { destination = detailOrigin },
                                 onRetrySync = { healthLauncher.launch(app.healthWriter.permissions) },
-                            )
-                        } else {
-                            HistoryRoute(
-                                viewModel = historyViewModel,
-                                onBack = { destination = DESTINATION_MAIN },
-                                onWorkout = {
-                                    selectedWorkout = it
-                                    destination = DESTINATION_DETAIL
-                                },
                             )
                         }
 
@@ -356,6 +361,7 @@ class MainActivity : ComponentActivity() {
         private const val KEY_SHOW_GAME = "show_game"
         private const val DESTINATION_MAIN = "main"
         private const val DESTINATION_HISTORY = "history"
+        private const val DESTINATION_PROGRESS = "progress"
         private const val DESTINATION_DETAIL = "detail"
         private const val DESTINATION_RETENTION = "retention"
     }

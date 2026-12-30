@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Error
@@ -27,6 +28,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
@@ -80,10 +82,11 @@ import java.util.Locale
 fun HistoryRoute(
     viewModel: HistoryViewModel,
     onBack: () -> Unit,
+    onProgress: () -> Unit,
     onWorkout: (String) -> Unit,
 ) {
     val page by viewModel.page.collectAsStateWithLifecycle()
-    HistoryScreen(page, viewModel::loadMore, onBack, onWorkout)
+    HistoryScreen(page, viewModel::loadMore, onBack, onWorkout, onProgress)
 }
 
 @Composable
@@ -127,6 +130,7 @@ internal fun HistoryScreen(
     onLoadMore: () -> Unit,
     onBack: () -> Unit,
     onWorkout: (String) -> Unit,
+    onProgress: () -> Unit = {},
 ) {
     val spoken = rememberSpokenUnits()
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
@@ -148,6 +152,14 @@ internal fun HistoryScreen(
                     Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.AutoMirrored.Rounded.DirectionsBike, contentDescription = null, modifier = Modifier.padding(bottom = 12.dp))
                         Text(stringResource(R.string.no_workouts), style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
+            if (page.workouts.isNotEmpty()) {
+                item {
+                    FilledTonalButton(onClick = onProgress, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.AutoMirrored.Rounded.TrendingUp, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                        Text(stringResource(R.string.progress))
                     }
                 }
             }
@@ -441,7 +453,7 @@ private fun MetricCard(
 }
 
 @Composable
-private fun DetailRow(label: String, value: String, spoken: String? = null) {
+internal fun DetailRow(label: String, value: String, spoken: String? = null) {
     val modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { if (spoken != null) contentDescription = "$label: $spoken" }
     FlowRow(modifier, horizontalArrangement = Arrangement.SpaceBetween) {
         Text(label)

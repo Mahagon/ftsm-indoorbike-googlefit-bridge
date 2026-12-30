@@ -74,6 +74,17 @@ has reached Health Connect:
 Open a ride for its averages, maximums and charts, and for whether you reached
 the target.
 
+### Progress
+
+Tap **Progress** at the top of the history for your totals of this week, month
+and year, and bars for the last twelve weeks and months. Below them are your
+personal bests: the longest distance and duration, and the highest average speed
+and power. Averages count from five minutes of riding. Tap a record to open the
+ride.
+
+Rides you delete no longer count, and neither do rides that versions before
+0.10.0 removed.
+
 ### Export a ride
 
 Open the ride and tap **Share file** to send it to another app, or **Save file**

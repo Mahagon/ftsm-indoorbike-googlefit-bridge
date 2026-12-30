@@ -21,7 +21,21 @@
     <string name="units_automatic_hint">Richtet sich nach der Region deines Telefons</string>
     <string name="close">Schließen</string>
     <string name="invalid_minutes">Gib positive ganze Minuten ein</string><string name="invalid_distance">Gib eine positive Distanz ein</string><string name="set_target">Ziel setzen</string><string name="update_target">Ziel ändern</string><string name="clear">Löschen</string><string name="target_value">Ziel %1$s</string><string name="target_reached_value">%1$s · Ziel erreicht</string>
-    <string name="exercise_history">Trainingsverlauf</string><string name="loading_history">Verlauf wird geladen…</string><string name="no_workouts">Noch keine abgeschlossenen Trainings.</string><string name="load_more">Mehr laden</string><string name="workout_details">Trainingsdetails</string><string name="loading_workout">Training wird geladen…</string>
+    <string name="exercise_history">Trainingsverlauf</string><string name="loading_history">Verlauf wird geladen…</string><string name="no_workouts">Noch keine abgeschlossenen Trainings.</string><string name="load_more">Mehr laden</string>
+    <string name="progress">Fortschritt</string>
+    <string name="this_week">Diese Woche</string>
+    <string name="this_month">Dieser Monat</string>
+    <string name="this_year">Dieses Jahr</string>
+    <string name="distance_per_week">Distanz pro Woche</string>
+    <string name="distance_per_month">Distanz pro Monat</string>
+    <string name="since_date">Seit %1$s</string>
+    <string name="rides">Fahrten</string>
+    <string name="personal_bests">Bestleistungen</string>
+    <string name="personal_bests_hint">Durchschnittswerte zählen ab fünf Minuten Fahrt. Tippe auf einen Rekord, um das Training zu öffnen.</string>
+    <string name="best_distance">Längste Distanz</string>
+    <string name="best_duration">Längste Dauer</string>
+    <string name="best_speed">Höchste Durchschnittsgeschwindigkeit</string>
+    <string name="best_power">Höchste Durchschnittsleistung</string><string name="workout_details">Trainingsdetails</string><string name="loading_workout">Training wird geladen…</string>
     <string name="started">Beginn</string><string name="ended">Ende</string><string name="target">Ziel</string><string name="target_result">Zielergebnis</string><string name="reached">Erreicht</string><string name="not_reached">Nicht erreicht</string><string name="detailed_metrics_unavailable">Für dieses Training sind keine detaillierten Messwerte verfügbar.</string>
     <string name="charts_removed">Die Diagramme dieses Trainings wurden entfernt, um Platz zu sparen. Unter „Speicher“ stellst du ein, wie lange sie bleiben.</string>
     <string name="export_title">Exportieren</string>
@@ -137,4 +151,8 @@
     <string name="spoken_updates_hint">Bei jedem vollen Kilometer oder jeder vollen Meile sagt eine Stimme Distanz, Zeit und Durchschnittsgeschwindigkeit an. Das geht auch bei ausgeschaltetem Bildschirm. Musik wird dabei leiser.</string>
     <string name="spoken_updates_try">Beispiel abspielen</string>
     <string name="spoken_updates_no_voice">Für diese Sprache ist keine Stimme installiert. Du kannst sie in den Android-Einstellungen zur Sprachausgabe hinzufügen.</string>
+    <plurals name="ride_count">
+        <item quantity="one">%1$d Fahrt</item>
+        <item quantity="other">%1$d Fahrten</item>
+    </plurals>
 </resources>

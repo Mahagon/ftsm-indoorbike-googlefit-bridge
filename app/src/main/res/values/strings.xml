@@ -42,6 +42,20 @@
     <string name="loading_history">Loading history…</string>
     <string name="no_workouts">No completed workouts yet.</string>
     <string name="load_more">Load more</string>
+    <string name="progress">Progress</string>
+    <string name="this_week">This week</string>
+    <string name="this_month">This month</string>
+    <string name="this_year">This year</string>
+    <string name="distance_per_week">Distance per week</string>
+    <string name="distance_per_month">Distance per month</string>
+    <string name="since_date">Since %1$s</string>
+    <string name="rides">Rides</string>
+    <string name="personal_bests">Personal bests</string>
+    <string name="personal_bests_hint">Averages count from five minutes of riding. Tap a record to open the ride.</string>
+    <string name="best_distance">Longest distance</string>
+    <string name="best_duration">Longest ride</string>
+    <string name="best_speed">Highest average speed</string>
+    <string name="best_power">Highest average power</string>
     <string name="workout_details">Workout details</string>
     <string name="loading_workout">Loading workout…</string>
     <string name="started">Started</string>
@@ -238,4 +252,8 @@
     <string name="spoken_updates_hint">At every full kilometer or mile, a voice tells you the distance, the time and your average speed. It also works with the screen off. Music gets quieter meanwhile.</string>
     <string name="spoken_updates_try">Play example</string>
     <string name="spoken_updates_no_voice">Your phone has no voice for this language. You can add one in Android\'s text-to-speech settings.</string>
+    <plurals name="ride_count">
+        <item quantity="one">%1$d ride</item>
+        <item quantity="other">%1$d rides</item>
+    </plurals>
 </resources>

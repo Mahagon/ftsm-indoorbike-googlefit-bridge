@@ -37,6 +37,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.frakw.ftmsbridge.accessibility.LocalReducedMotion
 import dev.frakw.ftmsbridge.accessibility.SpokenUnits
+import dev.frakw.ftmsbridge.data.MetricSummary
 import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.game.CourierRide
 import dev.frakw.ftmsbridge.game.CourierSummary
@@ -59,6 +60,8 @@ import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.model.ConnectionState
 import dev.frakw.ftmsbridge.model.DiscoveredBike
 import dev.frakw.ftmsbridge.model.IndoorBikeSample
+import dev.frakw.ftmsbridge.progress.ProgressScreen
+import dev.frakw.ftmsbridge.progress.rideProgress
 import dev.frakw.ftmsbridge.retention.RetentionScreen
 import dev.frakw.ftmsbridge.retention.RetentionStatus
 import dev.frakw.ftmsbridge.speech.SpokenUpdateSetting
@@ -75,7 +78,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.DayOfWeek
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /** Every screen must stay readable with large text and pass Google's accessibility checks. */
 @RunWith(AndroidJUnit4::class)
@@ -120,6 +126,12 @@ class AccessibilityInstrumentedTest {
 
     @Test
     fun history() = assertReadable(2f) { HistoryScreen(WorkoutPage(listOf(WORKOUT), hasMore = true, isLoading = false), {}, {}, {}) }
+
+    @Test
+    fun progress() = assertReadable(2f) {
+        val rides = listOf(WORKOUT, WORKOUT.copy(id = "stronger", powerWatts = MetricSummary(150.0, 300.0)))
+        ProgressScreen(rideProgress(rides, LocalDate.of(2026, 12, 30), ZoneOffset.UTC, DayOfWeek.MONDAY), {}, {})
+    }
 
     @Test
     fun workoutDetails() = assertReadable(2f) {

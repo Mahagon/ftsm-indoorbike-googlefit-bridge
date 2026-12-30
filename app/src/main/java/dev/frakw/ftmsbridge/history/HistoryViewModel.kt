@@ -11,6 +11,8 @@ import dev.frakw.ftmsbridge.health.HealthConnectWorkoutVerifier
 import dev.frakw.ftmsbridge.health.WorkoutDeletion
 import dev.frakw.ftmsbridge.metrics.MetricSeries
 import dev.frakw.ftmsbridge.metrics.metricSnapshot
+import dev.frakw.ftmsbridge.progress.RideProgress
+import dev.frakw.ftmsbridge.progress.rideProgress
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +23,10 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.WeekFields
+import java.util.Locale
 
 data class WorkoutPage(
     val workouts: List<WorkoutEntity> = emptyList(),
@@ -70,6 +76,10 @@ class HistoryViewModel(
                 rows.toPage(limit)
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WorkoutPage())
+
+    val progress: StateFlow<RideProgress?> = dao.completedWorkouts(Int.MAX_VALUE)
+        .map { rides -> rideProgress(rides, LocalDate.now(), ZoneId.systemDefault(), WeekFields.of(Locale.getDefault()).firstDayOfWeek) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val mutableHealthVerification = MutableStateFlow<HealthVerificationState>(HealthVerificationState.Idle)
     val healthVerification: StateFlow<HealthVerificationState> = mutableHealthVerification
