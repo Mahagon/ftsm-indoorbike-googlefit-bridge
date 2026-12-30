@@ -53,6 +53,7 @@ rides in Google Health, [connect it to Health Connect](docs/google-health.md).
 
 | Guide | Contents |
 | --- | --- |
+| [Does my bike work?](docs/bikes.md) | Tested bikes and how to check yours |
 | [Get started](docs/get-started.md) | Installing the app, connecting a bike and the first ride |
 | [Heart rate monitor](docs/heart-rate.md) | Connecting a chest strap or a Fitbit Air |
 | [Using the app](docs/usage.md) | Targets, spoken updates, automatic recording, history, storage and updates |

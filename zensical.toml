@@ -11,6 +11,7 @@ extra_css = ["stylesheets/extra.css"]
 nav = [
   { "Home" = "index.md" },
   { "Guides" = [
+    { "Does my bike work?" = "bikes.md" },
     { "Get started" = "get-started.md" },
     { "Google Health" = "google-health.md" },
     { "Heart rate monitor" = "heart-rate.md" },

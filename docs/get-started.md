@@ -7,6 +7,7 @@ This guide takes you from the download to your first recorded ride.
 - A phone with Android 14 or newer.
 - An indoor bike that supports FTMS, the Bluetooth standard for fitness
   machines. Many bikes that work with Zwift or Kinomap do.
+  [Does my bike work?](bikes.md) shows how to check.
 
 The app is not on Google Play. You download it from GitHub, and it then tells you
 about new versions itself.

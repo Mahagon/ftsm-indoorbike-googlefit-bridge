@@ -35,8 +35,8 @@ Connect, where Google Health can read them.
 ## Set it up once
 
 1. [Install the app and connect your bike](get-started.md). You need Android 14
-   or newer and a bike that supports FTMS. Many bikes that work with Zwift or
-   Kinomap do.
+   or newer and a bike that supports FTMS. [Does my bike work?](bikes.md) helps
+   you find out.
 2. [Turn on Google Health sync](google-health.md) by allowing access in both
    apps.
 3. [Add a heart rate monitor](heart-rate.md) if you have a chest strap or a
