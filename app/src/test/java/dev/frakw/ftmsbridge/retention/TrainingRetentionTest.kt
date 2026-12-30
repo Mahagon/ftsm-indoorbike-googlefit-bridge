@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import dev.frakw.ftmsbridge.data.BridgeDatabase
+import dev.frakw.ftmsbridge.data.MetricSummary
 import dev.frakw.ftmsbridge.data.SampleEntity
 import dev.frakw.ftmsbridge.data.WorkoutEntity
 import kotlinx.coroutines.test.runTest
@@ -39,7 +40,7 @@ class TrainingRetentionTest {
     fun `oldest synced workouts are removed by cumulative duration`() {
         val workouts = (1..4).map { workout("ride-$it", it.toLong(), hours = 10, synced = true) }
 
-        val result = selectWorkoutsForDeletion(workouts, 20 * 3_600L)
+        val result = selectWorkoutsForCleanup(workouts, 20 * 3_600L)
 
         assertEquals(listOf("ride-1", "ride-2"), result.workoutIds)
         assertEquals(20 * 3_600L, result.retainedSeconds)
@@ -47,7 +48,7 @@ class TrainingRetentionTest {
     }
 
     @Test
-    fun `manager deletes old Room rows and compacts the file database`() = runTest {
+    fun `manager deletes old samples but keeps the rides with their summary`() = runTest {
         context.deleteDatabase(TrainingRetentionManager.DATABASE_NAME)
         val database = Room.databaseBuilder(
             context,
@@ -60,13 +61,18 @@ class TrainingRetentionTest {
                 val workout = workout("ride-$index", index.toLong(), hours = 20, synced = true)
                 dao.upsertWorkout(workout)
                 dao.upsertSample(SampleEntity(workout.id, workout.startedAtMillis + 1_000, 25.0, 80.0, 150, 10))
+                dao.completeWorkout(workout)
             }
 
             val result = TrainingRetentionManager(context, database).enforce()
 
             assertEquals(TrainingRetentionManager.EnforcementResult.COMPLETE, result)
-            assertEquals(listOf("ride-3"), dao.completedWorkoutsForRetention().map { it.id })
-            assertNull(dao.workout("ride-1"))
+            assertEquals(listOf("ride-3"), dao.completedWorkoutsWithSamples().map { it.id })
+            val cleaned = requireNotNull(dao.workout("ride-1"))
+            assertEquals(emptyList<SampleEntity>(), cleaned.samples)
+            assertEquals(MetricSummary(25.0, 25.0), cleaned.workout.speedKph)
+            assertEquals(MetricSummary(150.0, 150.0), cleaned.workout.powerWatts)
+            assertNull(cleaned.workout.heartRateBpm)
         } finally {
             database.close()
             context.deleteDatabase(TrainingRetentionManager.DATABASE_NAME)
@@ -81,7 +87,7 @@ class TrainingRetentionTest {
             workout("newest", 3, hours = 10, synced = true),
         )
 
-        val result = selectWorkoutsForDeletion(workouts, 10 * 3_600L)
+        val result = selectWorkoutsForCleanup(workouts, 10 * 3_600L)
 
         assertEquals(listOf("synced"), result.workoutIds)
         assertEquals(20 * 3_600L, result.retainedSeconds)

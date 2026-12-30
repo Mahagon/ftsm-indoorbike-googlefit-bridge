@@ -8,12 +8,27 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
+/** Fills in the averages and maximums of finished workouts. */
+internal const val SUMMARIZE_WORKOUTS = """
+    UPDATE workouts SET
+        speed_average = (SELECT AVG(speedKph) FROM samples WHERE workoutId = workouts.id),
+        speed_maximum = (SELECT MAX(speedKph) FROM samples WHERE workoutId = workouts.id),
+        cadence_average = (SELECT AVG(cadenceRpm) FROM samples WHERE workoutId = workouts.id),
+        cadence_maximum = (SELECT MAX(cadenceRpm) FROM samples WHERE workoutId = workouts.id),
+        power_average = (SELECT AVG(powerWatts) FROM samples WHERE workoutId = workouts.id),
+        power_maximum = (SELECT MAX(powerWatts) FROM samples WHERE workoutId = workouts.id),
+        heartRate_average = (SELECT AVG(heartRateBpm) FROM samples WHERE workoutId = workouts.id),
+        heartRate_maximum = (SELECT MAX(heartRateBpm) FROM samples WHERE workoutId = workouts.id)
+    WHERE state = 'COMPLETE'
+"""
+
 @Dao
 interface WorkoutDao {
     /** Stores the finished workout and moves the journey on in one step, so a ride is never counted twice or lost. */
     @Transaction
     suspend fun completeWorkout(workout: WorkoutEntity) {
         upsertWorkout(workout)
+        summarizeWorkout(workout.id)
         advanceJourney(workout.distanceMeters)
     }
 
@@ -24,6 +39,9 @@ interface WorkoutDao {
         """,
     )
     suspend fun advanceJourney(meters: Double)
+
+    @Query("$SUMMARIZE_WORKOUTS AND id = :id")
+    suspend fun summarizeWorkout(id: String)
 
     @Query("SELECT * FROM journey WHERE id = 1")
     suspend fun journey(): JourneyEntity?
@@ -50,8 +68,21 @@ interface WorkoutDao {
     @Query("SELECT * FROM workouts WHERE state = 'COMPLETE' ORDER BY startedAtMillis DESC LIMIT :limit")
     fun completedWorkouts(limit: Int): Flow<List<WorkoutEntity>>
 
-    @Query("SELECT * FROM workouts WHERE state = 'COMPLETE' ORDER BY startedAtMillis")
-    suspend fun completedWorkoutsForRetention(): List<WorkoutEntity>
+    @Query(
+        """
+        SELECT * FROM workouts
+        WHERE state = 'COMPLETE' AND EXISTS (SELECT 1 FROM samples WHERE workoutId = workouts.id)
+        ORDER BY startedAtMillis
+        """,
+    )
+    suspend fun completedWorkoutsWithSamples(): List<WorkoutEntity>
+
+    /**
+     * Removes the measurements but keeps the workout with its summary. Such a workout must not be exported again:
+     * Health Connect would lose its details.
+     */
+    @Query("DELETE FROM samples WHERE workoutId = :workoutId")
+    suspend fun deleteSamples(workoutId: String): Int
 
     @Query("DELETE FROM workouts WHERE id = :id AND state = 'COMPLETE'")
     suspend fun deleteCompletedWorkout(id: String): Int

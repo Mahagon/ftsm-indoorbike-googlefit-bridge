@@ -2,6 +2,7 @@ package dev.frakw.ftmsbridge.history
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.frakw.ftmsbridge.data.MetricSummary
 import dev.frakw.ftmsbridge.data.WorkoutDao
 import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.data.WorkoutWithSamples
@@ -35,19 +36,24 @@ data class WorkoutDetails(
     val cadenceRpm: MetricSeries?,
     val powerWatts: MetricSeries?,
     val heartRateBpm: MetricSeries?,
-)
+) {
+    val hasMetrics: Boolean get() = listOf(speedKph, cadenceRpm, powerWatts, heartRateBpm).any { it != null }
+}
 
 internal fun WorkoutWithSamples.toDetails(): WorkoutDetails {
     val metrics = samples.metricSnapshot()
     return WorkoutDetails(
         workout = workout,
         hasSamples = samples.isNotEmpty(),
-        speedKph = metrics.speedKph,
-        cadenceRpm = metrics.cadenceRpm,
-        powerWatts = metrics.powerWatts,
-        heartRateBpm = metrics.heartRateBpm,
+        speedKph = metrics.speedKph ?: workout.speedKph?.toSeries(),
+        cadenceRpm = metrics.cadenceRpm ?: workout.cadenceRpm?.toSeries(),
+        powerWatts = metrics.powerWatts ?: workout.powerWatts?.toSeries(),
+        heartRateBpm = metrics.heartRateBpm ?: workout.heartRateBpm?.toSeries(),
     )
 }
+
+/** Without points there is no chart, but the average and maximum can still be shown. */
+private fun MetricSummary.toSeries() = MetricSeries(average, maximum, points = emptyList())
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HistoryViewModel(

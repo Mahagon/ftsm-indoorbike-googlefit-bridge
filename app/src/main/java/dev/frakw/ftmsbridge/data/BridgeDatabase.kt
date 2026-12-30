@@ -8,7 +8,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import dev.frakw.ftmsbridge.retention.TrainingRetentionManager
 
-@Database(entities = [WorkoutEntity::class, SampleEntity::class, JourneyEntity::class], version = 8, exportSchema = false)
+@Database(entities = [WorkoutEntity::class, SampleEntity::class, JourneyEntity::class], version = 9, exportSchema = false)
 abstract class BridgeDatabase : RoomDatabase() {
     abstract fun workouts(): WorkoutDao
 
@@ -18,7 +18,7 @@ abstract class BridgeDatabase : RoomDatabase() {
                 context.applicationContext,
                 BridgeDatabase::class.java,
                 TrainingRetentionManager.DATABASE_NAME,
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).build()
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).build()
 
         internal val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -58,6 +58,16 @@ abstract class BridgeDatabase : RoomDatabase() {
         internal val MIGRATION_7_8 = object : Migration(7, 8) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE samples ADD COLUMN heartRateBpm INTEGER")
+            }
+        }
+
+        internal val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (metric in listOf("speed", "cadence", "power", "heartRate")) {
+                    db.execSQL("ALTER TABLE workouts ADD COLUMN ${metric}_average REAL")
+                    db.execSQL("ALTER TABLE workouts ADD COLUMN ${metric}_maximum REAL")
+                }
+                db.execSQL(SUMMARIZE_WORKOUTS)
             }
         }
 

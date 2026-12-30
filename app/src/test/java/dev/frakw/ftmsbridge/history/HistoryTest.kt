@@ -1,10 +1,12 @@
 package dev.frakw.ftmsbridge.history
 
+import dev.frakw.ftmsbridge.data.MetricSummary
 import dev.frakw.ftmsbridge.data.SampleEntity
 import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.data.WorkoutWithSamples
 import dev.frakw.ftmsbridge.metrics.MAX_CHART_POINTS
 import dev.frakw.ftmsbridge.metrics.MetricPoint
+import dev.frakw.ftmsbridge.metrics.MetricSeries
 import dev.frakw.ftmsbridge.metrics.downsample
 import dev.frakw.ftmsbridge.metrics.formatElapsed
 import org.junit.Assert.assertEquals
@@ -78,6 +80,16 @@ class HistoryTest {
         assertNull(value.cadenceRpm)
         assertNull(value.powerWatts)
         assertFalse(value.hasSamples)
+    }
+
+    @Test
+    fun `details fall back to the stored summary without samples`() {
+        val cleaned = workout("ride", 1).copy(speedKph = MetricSummary(24.0, 31.0))
+        val value = WorkoutWithSamples(cleaned, emptyList()).toDetails()
+        assertEquals(MetricSeries(24.0, 31.0, emptyList()), value.speedKph)
+        assertNull(value.powerWatts)
+        assertFalse(value.hasSamples)
+        assertTrue(value.hasMetrics)
     }
 
     @Test

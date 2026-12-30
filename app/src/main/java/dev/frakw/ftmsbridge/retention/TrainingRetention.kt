@@ -67,7 +67,8 @@ internal data class RetentionSelection(
     val blocked: Boolean,
 )
 
-internal fun selectWorkoutsForDeletion(
+/** Picks the oldest workouts whose measurements have to go. The workouts themselves stay in the history. */
+internal fun selectWorkoutsForCleanup(
     workouts: List<WorkoutEntity>,
     limitSeconds: Long,
 ): RetentionSelection {
@@ -78,15 +79,15 @@ internal fun selectWorkoutsForDeletion(
     }
     var retained = durations.values.sum()
     val newestId = ordered.lastOrNull()?.id
-    val deleted = mutableListOf<String>()
+    val selected = mutableListOf<String>()
     ordered.forEach { workout ->
         if (retained <= limitSeconds) return@forEach
         if (workout.synced && workout.id != newestId) {
-            deleted += workout.id
+            selected += workout.id
             retained -= durations.getValue(workout.id)
         }
     }
-    return RetentionSelection(deleted, retained, retained > limitSeconds)
+    return RetentionSelection(selected, retained, retained > limitSeconds)
 }
 
 class TrainingRetentionManager internal constructor(
@@ -108,18 +109,18 @@ class TrainingRetentionManager internal constructor(
         val dao = database.workouts()
         val hours = preferences.hours()
         if (dao.activeWorkout() != null) {
-            updateStatus(hours, dao.completedWorkoutsForRetention(), cleanupBlocked = false)
+            updateStatus(hours, dao.completedWorkoutsWithSamples(), cleanupBlocked = false)
             return@withLock EnforcementResult.DEFERRED_ACTIVE_WORKOUT
         }
 
         val selection = database.withTransaction {
-            val workouts = dao.completedWorkoutsForRetention()
-            selectWorkoutsForDeletion(workouts, hours * 3_600L).also { result ->
-                result.workoutIds.forEach { dao.deleteCompletedWorkout(it) }
+            val workouts = dao.completedWorkoutsWithSamples()
+            selectWorkoutsForCleanup(workouts, hours * 3_600L).also { result ->
+                result.workoutIds.forEach { dao.deleteSamples(it) }
             }
         }
         if (selection.workoutIds.isNotEmpty()) compactDatabase()
-        updateStatus(hours, dao.completedWorkoutsForRetention(), selection.blocked)
+        updateStatus(hours, dao.completedWorkoutsWithSamples(), selection.blocked)
         EnforcementResult.COMPLETE
     }
 

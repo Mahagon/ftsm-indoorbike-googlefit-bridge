@@ -76,10 +76,13 @@ the target.
 
 ## Storage and backup
 
-The app keeps the last 36 hours of riding time by default, about 20 MiB. You can
-change this under **Storage** in the menu. The oldest rides are removed first,
-and only after they have been saved to Health Connect. The newest ride is always
-kept.
+Your rides stay in the history with their totals, averages and maximums. The
+measurements behind the charts need far more space, so the app keeps them for the
+last 36 hours of riding time by default, about 20 MiB. You can change this under
+**Storage** in the menu. The oldest ones are removed first, and only after the
+ride has been saved to Health Connect. The newest ride always keeps its charts.
+
+Versions before 0.10.0 removed old rides completely. Those cannot be restored.
 
 Android can back up the history to your Google account if the phone supports
 encrypted backups. Android decides when that happens, and restores the data when

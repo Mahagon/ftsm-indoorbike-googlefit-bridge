@@ -200,7 +200,7 @@ internal fun WorkoutDetailScreen(
                         }
                     }
                 }
-                if (details.hasSamples) {
+                if (details.hasSamples || details.hasMetrics) {
                     item {
                         MetricCard(stringResource(R.string.speed), details.speedKph?.let(units::speed), units.speedUnit, workout.startedAtMillis, workout.endedAtMillis) { spoken.speed(units.toKph(it)) }
                     }
@@ -217,11 +217,12 @@ internal fun WorkoutDetailScreen(
                             }
                         }
                     }
-                } else {
+                }
+                if (!details.hasSamples) {
                     item {
                         Card(Modifier.fillMaxWidth()) {
                             Text(
-                                stringResource(R.string.detailed_metrics_unavailable),
+                                stringResource(if (details.hasMetrics) R.string.charts_removed else R.string.detailed_metrics_unavailable),
                                 modifier = Modifier.padding(16.dp),
                             )
                         }
@@ -352,13 +353,15 @@ private fun MetricCard(
             } else {
                 DetailRow(stringResource(R.string.average), String.format(locale, "%.1f %s", series.average, unit), speak(series.average))
                 DetailRow(stringResource(R.string.maximum), String.format(locale, "%.1f %s", series.maximum, unit), speak(series.maximum))
-                MetricChart(
-                    series = series,
-                    unit = unit,
-                    startedAtMillis = startedAtMillis,
-                    endedAtMillis = endedAtMillis ?: series.points.last().timestampMillis,
-                    speak = speak,
-                )
+                if (series.points.isNotEmpty()) {
+                    MetricChart(
+                        series = series,
+                        unit = unit,
+                        startedAtMillis = startedAtMillis,
+                        endedAtMillis = endedAtMillis ?: series.points.last().timestampMillis,
+                        speak = speak,
+                    )
+                }
             }
         }
     }

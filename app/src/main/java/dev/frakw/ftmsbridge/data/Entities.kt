@@ -1,5 +1,6 @@
 package dev.frakw.ftmsbridge.data
 
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -18,12 +19,19 @@ data class WorkoutEntity(
     val targetDurationSeconds: Long? = null,
     val targetDistanceMeters: Double? = null,
     val caloriesKcal: Double? = null,
+    @Embedded(prefix = "speed_") val speedKph: MetricSummary? = null,
+    @Embedded(prefix = "cadence_") val cadenceRpm: MetricSummary? = null,
+    @Embedded(prefix = "power_") val powerWatts: MetricSummary? = null,
+    @Embedded(prefix = "heartRate_") val heartRateBpm: MetricSummary? = null,
 ) {
     companion object {
         const val STATE_ACTIVE = "ACTIVE"
         const val STATE_COMPLETE = "COMPLETE"
     }
 }
+
+/** Kept with the finished workout, because retention may delete the samples it was calculated from. */
+data class MetricSummary(val average: Double, val maximum: Double)
 
 fun WorkoutEntity.target(): WorkoutTarget? = when {
     targetDurationSeconds != null -> WorkoutTarget.Duration(targetDurationSeconds)
@@ -70,7 +78,7 @@ data class JourneyEntity(
 }
 
 data class WorkoutWithSamples(
-    @androidx.room.Embedded val workout: WorkoutEntity,
+    @Embedded val workout: WorkoutEntity,
     @androidx.room.Relation(parentColumn = "id", entityColumn = "workoutId")
     val samples: List<SampleEntity>,
 )

@@ -67,9 +67,8 @@ Later rides arrive without the sync icon, but they can take a while.
 Google Health has two separate distances:
 
 - On a single ride, it shows the distance only if the ride contains a lap with a
-  length. The app has added one since version 0.4.1. Older rides that are still
-  in the app's history get it after the update; rides already removed from the
-  history do not.
+  length. The app has added one since version 0.4.1. Rides that were still in the
+  app's history got it with that update; rides already removed did not.
 - The daily total can leave rides out. If a tracker also reports distance,
   Google Health may use only the tracker's. To see the bike alone, open the
   **Distance** chart, choose **Show sources** from its menu and select **FTMS

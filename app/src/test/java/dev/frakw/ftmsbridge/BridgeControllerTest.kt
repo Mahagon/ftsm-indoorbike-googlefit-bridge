@@ -563,7 +563,7 @@ class BridgeControllerTest {
 
         override suspend fun journey() = journey
 
-        override suspend fun latestCompletedWorkouts(limit: Int) = completedWorkoutsForRetention().asReversed().take(limit)
+        override suspend fun latestCompletedWorkouts(limit: Int) = completedWorkoutsWithSamples().asReversed().take(limit)
 
         override suspend fun activeWorkout() = workouts.values.lastOrNull { it.state == WorkoutEntity.STATE_ACTIVE }
 
@@ -577,7 +577,11 @@ class BridgeControllerTest {
             workouts.values.filter { it.state == WorkoutEntity.STATE_COMPLETE }.sortedByDescending { it.startedAtMillis }.take(limit),
         )
 
-        override suspend fun completedWorkoutsForRetention() = workouts.values.filter { it.state == WorkoutEntity.STATE_COMPLETE }.sortedBy { it.startedAtMillis }
+        override suspend fun summarizeWorkout(id: String) = Unit
+
+        override suspend fun deleteSamples(workoutId: String) = 0
+
+        override suspend fun completedWorkoutsWithSamples() = workouts.values.filter { it.state == WorkoutEntity.STATE_COMPLETE }.sortedBy { it.startedAtMillis }
 
         override suspend fun deleteCompletedWorkout(id: String): Int {
             val removed = workouts[id]?.takeIf { it.state == WorkoutEntity.STATE_COMPLETE } ?: return 0

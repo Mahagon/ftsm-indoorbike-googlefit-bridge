@@ -1,6 +1,6 @@
 # Privacy Policy
 
-## Last updated: December 29, 2026
+## Last updated: December 30, 2026
 
 FTMS Bike Bridge is an open-source Android application that records workout data from compatible indoor bikes and can save that data to Android Health Connect. This policy explains what data the app handles, where it goes, and how you can remove it.
 
@@ -20,7 +20,7 @@ This feature is optional. If you set up a heart rate monitor, the app scans for 
 
 ## Workout history
 
-Recorded workouts are stored in an Android Room database in the app's private storage. A workout can contain an internal identifier, start and end times, target duration or distance, calculated distance and calories, Health Connect synchronization state or error text, and timestamped samples for speed, cadence, power, distance, energy, and heart rate.
+Recorded workouts are stored in an Android Room database in the app's private storage. A workout can contain an internal identifier, start and end times, target duration or distance, calculated distance and calories, Health Connect synchronization state or error text, average and maximum values, and timestamped samples for speed, cadence, power, distance, energy, and heart rate.
 
 Android's application sandbox protects this local data from ordinary access by other apps. The local database is not separately encrypted by FTMS Bike Bridge.
 
@@ -54,7 +54,7 @@ A diagnostic report can contain timestamps, connection status and errors, the bi
 
 ## Retention and deletion
 
-The configured training-history retention removes the oldest completed workouts after they have been saved to Health Connect. Active workouts, workouts not yet saved to Health Connect, and the newest completed workout remain protected even when they exceed the configured limit. The Night Courier game keeps the total distance and number of completed rides after the workouts themselves are removed.
+Workouts stay in the app's history with their times, totals, averages and maximums until you remove the app's data. The configured retention deletes the timestamped samples of the oldest completed workouts after they have been saved to Health Connect. Active workouts, workouts not yet saved to Health Connect, and the newest completed workout keep their samples even when they exceed the configured limit. The Night Courier game separately keeps the total distance and number of completed rides.
 
 You can remove the app's local data immediately by clearing its storage in Android settings or uninstalling it. Android may later restore an eligible cloud backup unless you also manage or remove that backup through your device or Google backup settings. Clearing or uninstalling the app does not delete records already stored in Health Connect; manage those records separately in Health Connect.
 
