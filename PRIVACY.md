@@ -6,7 +6,7 @@ FTMS Bike Bridge is an open-source Android application that records workout data
 
 ## Summary
 
-FTMS Bike Bridge has no user accounts, advertising, analytics, data sales, or developer-operated data server. The app does not automatically send workout data, Bluetooth device information, or diagnostic logs to the project maintainer. Data is handled on your device, by services you choose to use, or by an app you explicitly select when sharing diagnostics.
+FTMS Bike Bridge has no user accounts, advertising, analytics, data sales, or developer-operated data server. The app does not automatically send workout data, Bluetooth device information, or diagnostic logs to the project maintainer. Data is handled on your device, by services you choose to use, or by an app you explicitly select when sharing a workout file or diagnostics.
 
 ## Bluetooth and bike data
 
@@ -33,6 +33,10 @@ This feature is optional and off by default. If you turn it on, the app passes t
 With your permission, completed workouts are written to the on-device Health Connect store as stationary cycling exercise sessions. Available data can include exercise time, distance, speed, cycling cadence, power, and total calories. The app also reads its own exercise-session and distance records from Health Connect when you ask it to verify a saved workout.
 
 You can grant or revoke access in Android's Health Connect settings. Revoking access stops future access but does not automatically remove records already written to Health Connect. Delete the workout in the app's history, or the records in Health Connect, if you no longer want them there. Other apps can access these records only when you grant those apps the corresponding Health Connect permissions.
+
+## Exported rides
+
+When you tap **Share file** on a workout, the app writes a TCX file with its times and measurements, including heart rate, and gives it only to the app you select. The latest shared file stays in the app's private cache until the next one replaces it or Android clears the cache. **Save file** stores the file where you choose. From then on, the selected app or storage location is responsible for it.
 
 ## Android backup and device transfer
 

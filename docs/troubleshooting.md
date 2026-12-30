@@ -7,6 +7,7 @@
 | The bike connects but shows no data | It may use an unusual data format. [Report it](#report-a-bike-problem) with the diagnostic log. |
 | The heart rate monitor is not found | Turn on heart rate sharing on the tracker, wear it, and disconnect it from other apps and gym machines. |
 | A ride stays on "Waiting to save" or "Save failed" | Open **Health permissions** in the menu, allow everything, then open the ride and tap **Retry save**. |
+| **Share file** is missing on a ride | Its measurements were removed to save space. See [Storage and backup](usage.md#storage-and-backup). |
 | A ride is missing in Google Health | Open the ride and tap **Verify Health Connect**. If that succeeds, check the [Google Health setup](google-health.md). |
 | Google Health shows no distance or too little | See [Distance is missing or too low](google-health.md#distance-is-missing-or-too-low). |
 | An old ride has no detailed data | Some early versions deleted it. It cannot be restored. |

@@ -24,6 +24,12 @@
     <string name="exercise_history">Trainingsverlauf</string><string name="loading_history">Verlauf wird geladen…</string><string name="no_workouts">Noch keine abgeschlossenen Trainings.</string><string name="load_more">Mehr laden</string><string name="workout_details">Trainingsdetails</string><string name="loading_workout">Training wird geladen…</string>
     <string name="started">Beginn</string><string name="ended">Ende</string><string name="target">Ziel</string><string name="target_result">Zielergebnis</string><string name="reached">Erreicht</string><string name="not_reached">Nicht erreicht</string><string name="detailed_metrics_unavailable">Für dieses Training sind keine detaillierten Messwerte verfügbar.</string>
     <string name="charts_removed">Die Diagramme dieses Trainings wurden entfernt, um Platz zu sparen. Unter „Speicher“ stellst du ein, wie lange sie bleiben.</string>
+    <string name="export_title">Exportieren</string>
+    <string name="export_hint">Als TCX-Datei für Strava, Garmin Connect und andere Trainingsportale. Sie enthält alle Messwerte, auch deinen Puls.</string>
+    <string name="export_share">Datei teilen</string>
+    <string name="export_save">Datei speichern</string>
+    <string name="export_saved">Datei gespeichert</string>
+    <string name="export_failed">Die Datei konnte nicht erstellt werden</string>
     <string name="delete">Löschen</string>
     <string name="cancel">Abbrechen</string>
     <string name="delete_workout">Training löschen</string>
@@ -82,7 +88,7 @@
     <string name="privacy_diagnostics_title">Teilen von Diagnosedaten</string>
     <string name="privacy_diagnostics_body">Diagnosedaten verbleiben im Arbeitsspeicher und werden nicht automatisch hochgeladen. Beim Teilen wird die Android-Auswahl geöffnet. Der Bericht kann Zeitstempel, Verbindungsdetails, den Bike-Namen, die Bluetooth-Adresse, die Signalstärke, erkannte Merkmale und rohe FTMS-Daten enthalten. Anschließend gelten die Datenschutzregeln des ausgewählten Empfängers.</string>
     <string name="privacy_deletion_title">Aufbewahrung und Löschung</string>
-    <string name="privacy_deletion_body">Trainings bleiben mit Summen, Durchschnitts- und Höchstwerten im Verlauf, bis du sie löschst; dabei werden auch ihre Health-Connect-Einträge entfernt. Die konfigurierte Aufbewahrung löscht die Messwerte mit Zeitstempeln der ältesten Trainings erst nach der Health-Connect-Synchronisierung; aktive, nicht synchronisierte und neueste abgeschlossene Trainings behalten sie. Durch Löschen des App-Speichers oder Deinstallation werden lokale Daten entfernt. Ein Android-Backup muss separat verwaltet werden, um eine Wiederherstellung zu verhindern. Beim Löschen des App-Speichers oder der Deinstallation bleiben Health-Connect-Einträge erhalten.</string>
+    <string name="privacy_deletion_body">Trainings bleiben mit Summen, Durchschnitts- und Höchstwerten im Verlauf, bis du sie löschst; dabei werden auch ihre Health-Connect-Einträge entfernt. Die konfigurierte Aufbewahrung löscht die Messwerte mit Zeitstempeln der ältesten Trainings erst nach der Health-Connect-Synchronisierung; aktive, nicht synchronisierte und neueste abgeschlossene Trainings behalten sie. Exportierte Trainingsdateien enthalten alle Messwerte einschließlich Puls und gehen nur an die App oder den Ort, den du auswählst. Durch Löschen des App-Speichers oder Deinstallation werden lokale Daten entfernt. Ein Android-Backup muss separat verwaltet werden, um eine Wiederherstellung zu verhindern. Beim Löschen des App-Speichers oder der Deinstallation bleiben Health-Connect-Einträge erhalten.</string>
     <string name="privacy_security_title">Sicherheit</string>
     <string name="privacy_security_body">Die App verwendet privaten Android-Speicher, blockiert unverschlüsselten Netzwerkverkehr und nutzt HTTPS. Updates werden anhand von Prüfsumme, Paket, Version und Signaturzertifikat geprüft. Kein Speicher- oder Übertragungsverfahren kann vollständige Sicherheit garantieren.</string>
     <string name="privacy_contact_title">Richtlinie und Kontakt</string>

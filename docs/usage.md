@@ -74,6 +74,21 @@ has reached Health Connect:
 Open a ride for its averages, maximums and charts, and for whether you reached
 the target.
 
+### Export a ride
+
+Open the ride and tap **Share file** to send it to another app, or **Save file**
+to keep it on the phone. You get a TCX file with the time, distance, speed,
+cadence, power and heart rate of every second.
+
+- Strava: sign in on the website and
+  [upload the file](https://www.strava.com/upload/select). Mark the ride as an
+  indoor ride there, because TCX files cannot say so.
+- Garmin Connect: sign in on the website and
+  [import the file](https://connect.garmin.com/modern/import-data).
+
+If the charts of a ride were [removed to save space](#storage-and-backup), it can
+no longer be exported.
+
 ### Delete a ride
 
 Open the ride, tap the bin at the top right and confirm. The app removes it from

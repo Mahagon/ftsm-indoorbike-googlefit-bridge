@@ -194,6 +194,7 @@ class MainActivity : ComponentActivity() {
                             WorkoutDetailRoute(
                                 workoutId = selectedWorkout!!,
                                 viewModel = historyViewModel,
+                                export = app.rideExport,
                                 onBack = { destination = DESTINATION_HISTORY },
                                 onRetrySync = { healthLauncher.launch(app.healthWriter.permissions) },
                             )

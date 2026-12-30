@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +59,9 @@ import dev.frakw.ftmsbridge.accessibility.rememberSpokenUnits
 import dev.frakw.ftmsbridge.accessibility.topBarHeight
 import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.data.target
+import dev.frakw.ftmsbridge.export.ExportActions
+import dev.frakw.ftmsbridge.export.RideExport
+import dev.frakw.ftmsbridge.export.rememberExportActions
 import dev.frakw.ftmsbridge.formatTarget
 import dev.frakw.ftmsbridge.health.HealthConnectVerificationIssue
 import dev.frakw.ftmsbridge.metrics.MetricChart
@@ -86,6 +90,7 @@ fun HistoryRoute(
 fun WorkoutDetailRoute(
     workoutId: String,
     viewModel: HistoryViewModel,
+    export: RideExport,
     onBack: () -> Unit,
     onRetrySync: () -> Unit,
 ) {
@@ -111,6 +116,7 @@ fun WorkoutDetailRoute(
             onDeleteOnlyInApp = { viewModel.deleteOnlyInApp(workoutId) },
             onCancel = viewModel::resetDeletion,
         ),
+        exportActions = rememberExportActions(workoutId, export),
     )
 }
 
@@ -184,6 +190,7 @@ internal fun WorkoutDetailScreen(
     onVerifyHealthConnect: () -> Unit,
     deletion: DeletionState = DeletionState.IDLE,
     deletionActions: DeletionActions = DeletionActions(),
+    exportActions: ExportActions = ExportActions(),
 ) {
     var confirmDeletion by rememberSaveable { mutableStateOf(false) }
     val spoken = rememberSpokenUnits()
@@ -276,6 +283,9 @@ internal fun WorkoutDetailScreen(
                         }
                     }
                 }
+                if (details.hasSamples) {
+                    item { ExportCard(exportActions, workout.startedAtMillis) }
+                }
                 item {
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -304,6 +314,20 @@ internal fun WorkoutDetailScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExportCard(actions: ExportActions, startedAtMillis: Long) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.export_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.export_hint))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = actions.onShare) { Text(stringResource(R.string.export_share)) }
+                OutlinedButton(onClick = { actions.onSave(startedAtMillis) }) { Text(stringResource(R.string.export_save)) }
             }
         }
     }

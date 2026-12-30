@@ -3,4 +3,7 @@
     <external-files-path
         name="updates"
         path="Download/updates/" />
+    <cache-path
+        name="rides"
+        path="rides/" />
 </paths>
