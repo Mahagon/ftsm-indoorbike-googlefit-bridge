@@ -2,7 +2,6 @@ package dev.frakw.ftmsbridge
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager
@@ -20,7 +19,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.edit
 import androidx.core.net.toUri
@@ -34,6 +32,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.frakw.ftmsbridge.accessibility.LocalReducedMotion
 import dev.frakw.ftmsbridge.accessibility.rememberReducedMotion
+import dev.frakw.ftmsbridge.ftms.BLUETOOTH_PERMISSIONS
+import dev.frakw.ftmsbridge.ftms.hasBluetoothPermissions
 import dev.frakw.ftmsbridge.game.CourierSummaryScreen
 import dev.frakw.ftmsbridge.game.CourierViewModel
 import dev.frakw.ftmsbridge.game.NightCourierScreen
@@ -59,27 +59,17 @@ import dev.frakw.ftmsbridge.update.UpdateViewModel
 class MainActivity : ComponentActivity() {
     private val app get() = application as BridgeApplication
     private val displayPreferences by lazy { displayPreferences() }
-    private var enableMonitoringAfterPermission = false
+    private var afterBluetoothPermission: (() -> Unit)? = null
     private var updateViewModel: UpdateViewModel? = null
-    private val bluetoothPermissions = arrayOf(
-        Manifest.permission.BLUETOOTH_SCAN,
-        Manifest.permission.BLUETOOTH_CONNECT,
-        Manifest.permission.POST_NOTIFICATIONS,
-    )
+    private val requestedPermissions = (BLUETOOTH_PERMISSIONS + Manifest.permission.POST_NOTIFICATIONS).toTypedArray()
 
     private val bluetoothLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
-    ) { result ->
-        if (result[Manifest.permission.BLUETOOTH_SCAN] == true &&
-            result[Manifest.permission.BLUETOOTH_CONNECT] == true
-        ) {
-            if (enableMonitoringAfterPermission) {
-                app.controller.setMonitoringEnabled(true)
-            } else {
-                app.controller.reconnectLastBike()
-            }
+    ) {
+        if (hasBluetoothPermissions()) {
+            (afterBluetoothPermission ?: app.controller::reconnectLastBike)()
         }
-        enableMonitoringAfterPermission = false
+        afterBluetoothPermission = null
     }
 
     private val healthLauncher = registerForActivityResult(
@@ -227,7 +217,7 @@ class MainActivity : ComponentActivity() {
                         else -> ExpressiveBridgeScreen(
                             state = state,
                             onConnectSetup = ::ensureBluetooth,
-                            onScan = app.controller::scan,
+                            onScan = { withBluetoothPermissions(app.controller::scan) },
                             onConnect = app.controller::connect,
                             onStart = {
                                 if (hasBluetoothPermissions()) {
@@ -284,7 +274,7 @@ class MainActivity : ComponentActivity() {
                     app.heartRate.openSetup()
                     true
                 } else {
-                    bluetoothLauncher.launch(bluetoothPermissions)
+                    bluetoothLauncher.launch(requestedPermissions)
                     false
                 }
             },
@@ -295,24 +285,22 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun hasBluetoothPermissions() = bluetoothPermissions.take(2).all {
-        ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED
-    }
-
-    private fun ensureBluetooth() {
+    private fun withBluetoothPermissions(action: () -> Unit) {
         if (hasBluetoothPermissions()) {
-            app.controller.reconnectLastBike()
+            action()
         } else {
-            bluetoothLauncher.launch(bluetoothPermissions)
+            afterBluetoothPermission = action
+            bluetoothLauncher.launch(requestedPermissions)
         }
     }
 
+    private fun ensureBluetooth() = withBluetoothPermissions(app.controller::reconnectLastBike)
+
     private fun setMonitoringEnabled(enabled: Boolean) {
-        if (!enabled || hasBluetoothPermissions()) {
-            app.controller.setMonitoringEnabled(enabled)
+        if (enabled) {
+            withBluetoothPermissions { app.controller.setMonitoringEnabled(true) }
         } else {
-            enableMonitoringAfterPermission = true
-            bluetoothLauncher.launch(bluetoothPermissions)
+            app.controller.setMonitoringEnabled(false)
         }
     }
 
