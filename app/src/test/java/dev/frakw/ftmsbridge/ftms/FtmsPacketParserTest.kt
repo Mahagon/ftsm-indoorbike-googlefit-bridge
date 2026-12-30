@@ -71,6 +71,42 @@ class FtmsPacketParserTest {
         assertEquals(123, sample.totalEnergyKcal)
     }
 
+    /** The specification asks for one byte, but some bikes send two. */
+    @Test
+    fun readsPowerAfterEitherSizeOfResistanceLevel() {
+        val oneByte = byteArrayOf(0x60, 0x00, 0x10, 0x0E, 0x08, 0xFA.toByte(), 0x00)
+        val twoBytes = byteArrayOf(0x60, 0x00, 0x10, 0x0E, 0x08, 0x00, 0xFA.toByte(), 0x00)
+        for (packet in listOf(oneByte, twoBytes)) {
+            val sample = (parser.parse(packet, time) as FtmsPacketParser.Result.Success).sample
+            assertEquals(36.0, sample.speedKph!!, 0.0)
+            assertEquals(250, sample.powerWatts)
+        }
+    }
+
+    @Test
+    fun readsEveryFieldAfterEitherSizeOfResistanceLevel() {
+        val before = byteArrayOf(
+            0xFE.toByte(), 0x1F, // everything
+            0x10, 0x0E, 0x10, 0x0E, // speed, average speed
+            0xB4.toByte(), 0x00, 0xB4.toByte(), 0x00, // cadence, average cadence
+            0x39, 0x30, 0x00, // distance
+        )
+        val after = byteArrayOf(
+            0xFA.toByte(), 0x00, 0xC8.toByte(), 0x00, // power, average power
+            0x7B, 0x00, 0x34, 0x12, 0x05, // energy: total, per hour, per minute
+            0x8C.toByte(), 0x50, // heart rate, metabolic equivalent
+            0x58, 0x02, 0x3C, 0x00, // elapsed and remaining time
+        )
+        for (resistance in listOf(byteArrayOf(8), byteArrayOf(8, 0))) {
+            val sample = (parser.parse(before + resistance + after, time) as FtmsPacketParser.Result.Success).sample
+            assertEquals(90.0, sample.cadenceRpm!!, 0.0)
+            assertEquals(12_345L, sample.totalDistanceMeters)
+            assertEquals(250, sample.powerWatts)
+            assertEquals(123, sample.totalEnergyKcal)
+            assertEquals(600, sample.elapsedTimeSeconds)
+        }
+    }
+
     @Test
     fun rejectsTruncatedOptionalField() {
         val result = parser.parse(byteArrayOf(0x04, 0x00, 0x10, 0x0E, 0x01), time)

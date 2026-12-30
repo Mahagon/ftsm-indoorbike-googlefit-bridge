@@ -27,7 +27,7 @@ class FtmsPacketParser {
         val cadence = if (flags and 0x0004 != 0) reader.u16() / 2.0 else null
         if (flags and 0x0008 != 0) reader.u16() // average cadence
         val distance = if (flags and 0x0010 != 0) reader.u24().toLong() else null
-        if (flags and 0x0020 != 0) reader.s16() // resistance level
+        if (flags and 0x0020 != 0) reader.skip(resistanceSize(flags, bytes.size))
         val power = if (flags and 0x0040 != 0) reader.s16() else null
         if (flags and 0x0080 != 0) reader.s16() // average power
         val totalEnergy = if (flags and 0x0100 != 0) {
@@ -50,10 +50,22 @@ class FtmsPacketParser {
         Result.Failure(error.message ?: "Malformed FTMS packet")
     }
 
+    /**
+     * The specification gives the resistance level one byte, but some bikes send two. All other fields have a fixed size,
+     * so the length of the packet tells which it is.
+     */
+    private fun resistanceSize(flags: Int, packetSize: Int): Int {
+        val speedSize = if (flags and 0x0001 == 0) 2 else 0
+        val otherFields = FIELD_SIZES.filterKeys { flags and it != 0 }.values.sum()
+        return if (packetSize == FLAGS_SIZE + speedSize + otherFields + 1) 1 else 2
+    }
+
     private class LittleEndianReader(
         private val bytes: ByteArray,
     ) {
         private var offset = 0
+
+        fun skip(count: Int) = repeat(count) { u8() }
 
         fun u8(): Int {
             require(offset < bytes.size) { "Truncated FTMS packet at byte $offset" }
@@ -65,6 +77,25 @@ class FtmsPacketParser {
         fun s16(): Int = u16().toShort().toInt()
 
         fun u24(): Int = u8() or (u8() shl 8) or (u8() shl 16)
+    }
+
+    private companion object {
+        const val FLAGS_SIZE = 2
+
+        /** Bytes per optional field by its flag, without speed, whose flag is inverted, and the resistance level. */
+        val FIELD_SIZES = mapOf(
+            0x0002 to 2, // average speed
+            0x0004 to 2, // cadence
+            0x0008 to 2, // average cadence
+            0x0010 to 3, // distance
+            0x0040 to 2, // power
+            0x0080 to 2, // average power
+            0x0100 to 5, // energy
+            0x0200 to 1, // heart rate
+            0x0400 to 1, // MET
+            0x0800 to 2, // elapsed time
+            0x1000 to 2, // remaining time
+        )
     }
 }
 
