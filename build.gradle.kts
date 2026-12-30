@@ -1,6 +1,8 @@
 buildscript {
     repositories {
         google()
+        // Mirror of Maven Central, tried first because Central limits downloads.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
     dependencies {

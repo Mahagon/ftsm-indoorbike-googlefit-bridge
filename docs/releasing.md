@@ -18,8 +18,8 @@ Pull requests that change only documentation, tests or workflows can use any
 branch name and do not publish anything. Dependabot pull requests don't either.
 
 If the release fails because of a download error, such as "429 Too Many
-Requests" from Maven Central, open the run on GitHub and choose **Re-run failed
-jobs**.
+Requests", open the run on GitHub and choose **Re-run failed jobs**. This should
+be rare, because the build tries Google's mirror before Maven Central.
 
 ## Signing key
 
