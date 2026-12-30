@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import dev.frakw.ftmsbridge.BridgeApplication
 import dev.frakw.ftmsbridge.MainActivity
 import dev.frakw.ftmsbridge.R
+import dev.frakw.ftmsbridge.ftms.hasBluetoothPermissions
 import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.model.ConnectionState
 import dev.frakw.ftmsbridge.speech.PhoneVoice
@@ -41,6 +42,11 @@ class RecordingService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
+        // Android restarts this service by itself, also after the permission was taken away.
+        if (!hasBluetoothPermissions()) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         startForeground(NOTIFICATION_ID, notification(controller.state.value))
         if (intent?.action == ACTION_DISABLE) {
             controller.setMonitoringEnabled(false)
@@ -105,6 +111,7 @@ class RecordingService : Service() {
         private const val ACTION_DISABLE = "dev.frakw.ftmsbridge.DISABLE_MONITORING"
 
         fun start(context: Context) {
+            if (!context.hasBluetoothPermissions()) return
             ContextCompat.startForegroundService(context, Intent(context, RecordingService::class.java))
         }
 
