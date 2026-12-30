@@ -74,6 +74,15 @@ has reached Health Connect:
 Open a ride for its averages, maximums and charts, and for whether you reached
 the target.
 
+### Delete a ride
+
+Open the ride, tap the bin at the top right and confirm. The app removes it from
+its history and from Health Connect. If Health Connect refuses, nothing is
+deleted, and you can choose to delete the ride only in the app.
+
+Apps that have already read the ride from Health Connect, such as Google Health,
+may keep their own copy. The Night Courier journey keeps its distance.
+
 ## Storage and backup
 
 Your rides stay in the history with their totals, averages and maximums. The

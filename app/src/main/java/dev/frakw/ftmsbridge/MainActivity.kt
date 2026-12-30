@@ -94,7 +94,7 @@ class MainActivity : ComponentActivity() {
             var spokenUpdates by remember { mutableStateOf(SpokenUpdates.isEnabled(this)) }
             ThemeWithUnits(unitPreference.resolve(phoneLocale())) {
                 val state by app.controller.state.collectAsStateWithLifecycle()
-                val historyViewModel = viewModel { HistoryViewModel(app.database.workouts(), app.healthWriter) }
+                val historyViewModel = viewModel { HistoryViewModel(app.database.workouts(), app.healthWriter, app.workoutDeletion) }
                 val retentionViewModel = viewModel { RetentionViewModel(app.retention) }
                 val retentionStatus by retentionViewModel.status.collectAsStateWithLifecycle()
                 val courierViewModel = viewModel { CourierViewModel(app.database.workouts(), app.controller.state) }

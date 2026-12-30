@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Button
@@ -35,8 +37,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
@@ -86,7 +92,26 @@ fun WorkoutDetailRoute(
     val detailsFlow = remember(workoutId) { viewModel.details(workoutId) }
     val details by detailsFlow.collectAsStateWithLifecycle(initialValue = null)
     val verification by viewModel.healthVerification.collectAsStateWithLifecycle()
-    WorkoutDetailScreen(details, verification, onBack, onRetrySync) { viewModel.verifyHealthConnect(workoutId) }
+    val deletion by viewModel.deletionState.collectAsStateWithLifecycle()
+    LaunchedEffect(deletion) {
+        if (deletion == DeletionState.DELETED) {
+            viewModel.resetDeletion()
+            onBack()
+        }
+    }
+    WorkoutDetailScreen(
+        details = details,
+        verification = verification,
+        onBack = onBack,
+        onRetrySync = onRetrySync,
+        onVerifyHealthConnect = { viewModel.verifyHealthConnect(workoutId) },
+        deletion = deletion,
+        deletionActions = DeletionActions(
+            onDelete = { viewModel.delete(workoutId) },
+            onDeleteOnlyInApp = { viewModel.deleteOnlyInApp(workoutId) },
+            onCancel = viewModel::resetDeletion,
+        ),
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -157,12 +182,35 @@ internal fun WorkoutDetailScreen(
     onBack: () -> Unit,
     onRetrySync: () -> Unit,
     onVerifyHealthConnect: () -> Unit,
+    deletion: DeletionState = DeletionState.IDLE,
+    deletionActions: DeletionActions = DeletionActions(),
 ) {
+    var confirmDeletion by rememberSaveable { mutableStateOf(false) }
     val spoken = rememberSpokenUnits()
     val resources = LocalResources.current
     val units = LocalUnits.current
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
-    Scaffold(topBar = { HistoryTopBar(stringResource(R.string.workout_details), onBack) }) { padding ->
+    if (confirmDeletion) {
+        DeleteWorkoutDialog(
+            onConfirm = {
+                confirmDeletion = false
+                deletionActions.onDelete()
+            },
+            onDismiss = { confirmDeletion = false },
+        )
+    }
+    if (deletion == DeletionState.HEALTH_CONNECT_FAILED) DeletionFailedDialog(deletionActions)
+    Scaffold(
+        topBar = {
+            HistoryTopBar(stringResource(R.string.workout_details), onBack) {
+                if (details != null) {
+                    IconButton(onClick = { confirmDeletion = true }, enabled = deletion != DeletionState.DELETING) {
+                        Icon(Icons.Rounded.Delete, contentDescription = stringResource(R.string.delete_workout))
+                    }
+                }
+            }
+        },
+    ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -322,7 +370,7 @@ private fun HealthConnectVerificationIssue.labelResource(): Int = when (this) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HistoryTopBar(title: String, onBack: () -> Unit) {
+internal fun HistoryTopBar(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         navigationIcon = {
@@ -330,6 +378,7 @@ private fun HistoryTopBar(title: String, onBack: () -> Unit) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.back))
             }
         },
+        actions = actions,
         expandedHeight = topBarHeight(),
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
     )

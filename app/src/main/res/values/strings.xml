@@ -52,6 +52,14 @@
     <string name="not_reached">Not reached</string>
     <string name="detailed_metrics_unavailable">Detailed metrics are unavailable for this workout.</string>
     <string name="charts_removed">The charts of this workout were removed to save space. You can change how long they are kept under Storage.</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_workout">Delete workout</string>
+    <string name="delete_workout_question">Delete this workout?</string>
+    <string name="delete_workout_text">It is removed from this app and from Health Connect. This cannot be undone.</string>
+    <string name="delete_failed_title">Still in Health Connect</string>
+    <string name="delete_failed_text">The workout could not be removed from Health Connect, so nothing was deleted. Check the Health permissions and try again, or delete it only in this app.</string>
+    <string name="delete_only_in_app">Only in this app</string>
     <string name="health_connect">Health Connect</string>
     <string name="saved_health_connect">Saved to Health Connect</string>
     <string name="save_failed">Save failed</string>
@@ -147,7 +155,7 @@
     <string name="privacy_diagnostics_title">Diagnostic sharing</string>
     <string name="privacy_diagnostics_body">Diagnostics remain in memory and are not uploaded automatically. Sharing opens the Android chooser and can include timestamps, connection details, bike name, Bluetooth address, signal strength, discovered characteristics, and raw FTMS data. The selected recipient then handles the report under its own privacy practices.</string>
     <string name="privacy_deletion_title">Retention and deletion</string>
-    <string name="privacy_deletion_body">Workouts stay in the history with their totals, averages and maximums until you remove them. Configured retention deletes the timestamped samples of the oldest workouts, only after Health Connect sync; active, unsynced, and newest completed workouts keep theirs. Clear app storage or uninstall to remove local data. Manage any Android backup separately to prevent restoration, and delete Health Connect records separately.</string>
+    <string name="privacy_deletion_body">Workouts stay in the history with their totals, averages and maximums until you delete them, which also removes their Health Connect records. Configured retention deletes the timestamped samples of the oldest workouts, only after Health Connect sync; active, unsynced, and newest completed workouts keep theirs. Clear app storage or uninstall to remove local data. Manage any Android backup separately to prevent restoration. Clearing or uninstalling does not delete Health Connect records.</string>
     <string name="privacy_security_title">Security</string>
     <string name="privacy_security_body">The app uses Android private storage, blocks cleartext network traffic, and uses HTTPS. Updates are checked against their checksum, package, version, and signing certificate. No storage or transmission method can be guaranteed completely secure.</string>
     <string name="privacy_contact_title">Policy and contact</string>

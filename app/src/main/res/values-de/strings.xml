@@ -24,6 +24,14 @@
     <string name="exercise_history">Trainingsverlauf</string><string name="loading_history">Verlauf wird geladen…</string><string name="no_workouts">Noch keine abgeschlossenen Trainings.</string><string name="load_more">Mehr laden</string><string name="workout_details">Trainingsdetails</string><string name="loading_workout">Training wird geladen…</string>
     <string name="started">Beginn</string><string name="ended">Ende</string><string name="target">Ziel</string><string name="target_result">Zielergebnis</string><string name="reached">Erreicht</string><string name="not_reached">Nicht erreicht</string><string name="detailed_metrics_unavailable">Für dieses Training sind keine detaillierten Messwerte verfügbar.</string>
     <string name="charts_removed">Die Diagramme dieses Trainings wurden entfernt, um Platz zu sparen. Unter „Speicher“ stellst du ein, wie lange sie bleiben.</string>
+    <string name="delete">Löschen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="delete_workout">Training löschen</string>
+    <string name="delete_workout_question">Dieses Training löschen?</string>
+    <string name="delete_workout_text">Es wird aus dieser App und aus Health Connect entfernt. Das lässt sich nicht rückgängig machen.</string>
+    <string name="delete_failed_title">Noch in Health Connect</string>
+    <string name="delete_failed_text">Das Training konnte nicht aus Health Connect entfernt werden, daher wurde nichts gelöscht. Prüfe die Health-Berechtigungen und versuche es erneut, oder lösche es nur in dieser App.</string>
+    <string name="delete_only_in_app">Nur in dieser App</string>
     <string name="health_connect">Health Connect</string><string name="saved_health_connect">In Health Connect gespeichert</string><string name="save_failed">Speichern fehlgeschlagen</string><string name="save_pending">Speichern ausstehend</string><string name="retry_save">Erneut speichern</string>
     <string name="health_google_hint">Fahrten werden als stationäres Radfahren gespeichert und Google Health zeigt die Distanz bei jedem Training an. In der Tagesdistanz können Fahrten trotzdem fehlen, wenn eine Uhr oder ein Tracker am selben Tag Distanz meldet.</string>
     <string name="verify_health_connect">Health Connect prüfen</string>
@@ -74,7 +82,7 @@
     <string name="privacy_diagnostics_title">Teilen von Diagnosedaten</string>
     <string name="privacy_diagnostics_body">Diagnosedaten verbleiben im Arbeitsspeicher und werden nicht automatisch hochgeladen. Beim Teilen wird die Android-Auswahl geöffnet. Der Bericht kann Zeitstempel, Verbindungsdetails, den Bike-Namen, die Bluetooth-Adresse, die Signalstärke, erkannte Merkmale und rohe FTMS-Daten enthalten. Anschließend gelten die Datenschutzregeln des ausgewählten Empfängers.</string>
     <string name="privacy_deletion_title">Aufbewahrung und Löschung</string>
-    <string name="privacy_deletion_body">Trainings bleiben mit Summen, Durchschnitts- und Höchstwerten im Verlauf, bis du sie entfernst. Die konfigurierte Aufbewahrung löscht die Messwerte mit Zeitstempeln der ältesten Trainings erst nach der Health-Connect-Synchronisierung; aktive, nicht synchronisierte und neueste abgeschlossene Trainings behalten sie. Durch Löschen des App-Speichers oder Deinstallation werden lokale Daten entfernt. Ein Android-Backup muss separat verwaltet werden, um eine Wiederherstellung zu verhindern. Health-Connect-Einträge müssen ebenfalls separat gelöscht werden.</string>
+    <string name="privacy_deletion_body">Trainings bleiben mit Summen, Durchschnitts- und Höchstwerten im Verlauf, bis du sie löschst; dabei werden auch ihre Health-Connect-Einträge entfernt. Die konfigurierte Aufbewahrung löscht die Messwerte mit Zeitstempeln der ältesten Trainings erst nach der Health-Connect-Synchronisierung; aktive, nicht synchronisierte und neueste abgeschlossene Trainings behalten sie. Durch Löschen des App-Speichers oder Deinstallation werden lokale Daten entfernt. Ein Android-Backup muss separat verwaltet werden, um eine Wiederherstellung zu verhindern. Beim Löschen des App-Speichers oder der Deinstallation bleiben Health-Connect-Einträge erhalten.</string>
     <string name="privacy_security_title">Sicherheit</string>
     <string name="privacy_security_body">Die App verwendet privaten Android-Speicher, blockiert unverschlüsselten Netzwerkverkehr und nutzt HTTPS. Updates werden anhand von Prüfsumme, Paket, Version und Signaturzertifikat geprüft. Kein Speicher- oder Übertragungsverfahren kann vollständige Sicherheit garantieren.</string>
     <string name="privacy_contact_title">Richtlinie und Kontakt</string>

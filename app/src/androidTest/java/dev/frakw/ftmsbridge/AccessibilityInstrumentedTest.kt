@@ -44,6 +44,9 @@ import dev.frakw.ftmsbridge.game.CourierSummaryScreen
 import dev.frakw.ftmsbridge.game.Ghost
 import dev.frakw.ftmsbridge.game.NightCourierScreen
 import dev.frakw.ftmsbridge.heartrate.HeartRateState
+import dev.frakw.ftmsbridge.history.DeleteWorkoutDialog
+import dev.frakw.ftmsbridge.history.DeletionActions
+import dev.frakw.ftmsbridge.history.DeletionFailedDialog
 import dev.frakw.ftmsbridge.history.HealthVerificationState
 import dev.frakw.ftmsbridge.history.HistoryScreen
 import dev.frakw.ftmsbridge.history.WorkoutDetailScreen
@@ -123,6 +126,12 @@ class AccessibilityInstrumentedTest {
         val series = requireNotNull(ride().workoutMetrics.speedKph)
         WorkoutDetailScreen(WorkoutDetails(WORKOUT, true, series, series, series, series), HealthVerificationState.Idle, {}, {}, {})
     }
+
+    @Test
+    fun deleteWorkout() = assertReadable(2f) { DeleteWorkoutDialog({}, {}) }
+
+    @Test
+    fun deleteWorkoutFailed() = assertReadable(2f) { DeletionFailedDialog(DeletionActions()) }
 
     @Test
     fun units() = assertReadable(2f) { UnitsDialog(UnitPreference.AUTOMATIC, {}, {}) }

@@ -13,13 +13,15 @@ import androidx.health.connect.client.records.metadata.DataOrigin
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import dev.frakw.ftmsbridge.R
+import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.data.WorkoutWithSamples
 import java.time.Instant
 
 class HealthConnectWorkoutWriter(
     context: Context,
     private val mapper: HealthConnectRecordMapper = HealthConnectRecordMapper(),
-) : HealthConnectWorkoutVerifier {
+) : HealthConnectWorkoutVerifier,
+    HealthConnectWorkoutRemover {
     private val appContext = context.applicationContext
     private val client = HealthConnectClient.getOrCreate(appContext)
 
@@ -33,10 +35,16 @@ class HealthConnectWorkoutWriter(
             HealthPermission.getWritePermission(TotalCaloriesBurnedRecord::class),
         )
 
-    suspend fun hasPermissions(): Boolean = client.permissionController.getGrantedPermissions().containsAll(permissions)
+    override suspend fun hasPermissions(): Boolean = client.permissionController.getGrantedPermissions().containsAll(permissions)
 
     suspend fun write(value: WorkoutWithSamples) {
         mapper.map(value, appContext.getString(R.string.indoor_bike)).chunked(1000).forEach { client.insertRecords(it) }
+    }
+
+    override suspend fun remove(workout: WorkoutEntity) {
+        mapper.clientRecordIds(workout).forEach { (type, ids) ->
+            ids.chunked(1000).forEach { client.deleteRecords(type, recordIdsList = emptyList(), clientRecordIdsList = it) }
+        }
     }
 
     override suspend fun verify(value: WorkoutWithSamples): HealthConnectVerification {

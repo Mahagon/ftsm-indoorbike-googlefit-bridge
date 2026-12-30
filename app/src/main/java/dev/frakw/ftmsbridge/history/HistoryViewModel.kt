@@ -8,6 +8,7 @@ import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.data.WorkoutWithSamples
 import dev.frakw.ftmsbridge.health.HealthConnectVerification
 import dev.frakw.ftmsbridge.health.HealthConnectWorkoutVerifier
+import dev.frakw.ftmsbridge.health.WorkoutDeletion
 import dev.frakw.ftmsbridge.metrics.MetricSeries
 import dev.frakw.ftmsbridge.metrics.metricSnapshot
 import kotlinx.coroutines.CancellationException
@@ -59,6 +60,7 @@ private fun MetricSummary.toSeries() = MetricSeries(average, maximum, points = e
 class HistoryViewModel(
     private val dao: WorkoutDao,
     private val healthVerifier: HealthConnectWorkoutVerifier,
+    private val deletion: WorkoutDeletion,
 ) : ViewModel() {
     private val requested = MutableStateFlow(PAGE_SIZE)
 
@@ -72,11 +74,31 @@ class HistoryViewModel(
     private val mutableHealthVerification = MutableStateFlow<HealthVerificationState>(HealthVerificationState.Idle)
     val healthVerification: StateFlow<HealthVerificationState> = mutableHealthVerification
 
+    private val mutableDeletion = MutableStateFlow(DeletionState.IDLE)
+    val deletionState: StateFlow<DeletionState> = mutableDeletion
+
     fun loadMore() {
         if (page.value.hasMore) requested.value += PAGE_SIZE
     }
 
     fun details(id: String): Flow<WorkoutDetails?> = dao.observeCompletedWorkout(id).map { it?.toDetails() }
+
+    fun delete(id: String) = runDeletion { if (deletion.delete(id)) DeletionState.DELETED else DeletionState.HEALTH_CONNECT_FAILED }
+
+    fun deleteOnlyInApp(id: String) = runDeletion {
+        deletion.deleteOnlyInApp(id)
+        DeletionState.DELETED
+    }
+
+    fun resetDeletion() {
+        mutableDeletion.value = DeletionState.IDLE
+    }
+
+    private fun runDeletion(delete: suspend () -> DeletionState) {
+        if (mutableDeletion.value == DeletionState.DELETING) return
+        mutableDeletion.value = DeletionState.DELETING
+        viewModelScope.launch { mutableDeletion.value = delete() }
+    }
 
     fun verifyHealthConnect(id: String) {
         mutableHealthVerification.value = HealthVerificationState.Loading(id)
@@ -97,6 +119,8 @@ class HistoryViewModel(
         internal const val PAGE_SIZE = 20
     }
 }
+
+enum class DeletionState { IDLE, DELETING, HEALTH_CONNECT_FAILED, DELETED }
 
 sealed interface HealthVerificationState {
     data object Idle : HealthVerificationState

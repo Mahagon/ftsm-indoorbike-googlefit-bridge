@@ -64,6 +64,19 @@ class HealthConnectRecordMapperTest {
     }
 
     @Test
+    fun listsTheIdsOfAllRecordsForDeletion() {
+        val ride = workout(distance = 900.0, samples = emptyList()).let {
+            it.copy(
+                workout = it.workout.copy(endedAtMillis = start + 180_000, caloriesKcal = 20.0),
+                samples = (1..179).map { second -> sample(start + second * 1_000L).copy(sessionDistanceMeters = second * 5.0) },
+            )
+        }
+        val written = mapper.map(ride).groupBy({ it::class }, { it.metadata.clientRecordId })
+        assertEquals(3, written.getValue(DistanceRecord::class).size)
+        assertEquals(written, mapper.clientRecordIds(ride.workout))
+    }
+
+    @Test
     fun clipsSamplesOutsideWorkoutAndSortsRemainingSamples() {
         val records =
             mapper.map(

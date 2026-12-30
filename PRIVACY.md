@@ -32,7 +32,7 @@ This feature is optional and off by default. If you turn it on, the app passes t
 
 With your permission, completed workouts are written to the on-device Health Connect store as stationary cycling exercise sessions. Available data can include exercise time, distance, speed, cycling cadence, power, and total calories. The app also reads its own exercise-session and distance records from Health Connect when you ask it to verify a saved workout.
 
-You can grant or revoke access in Android's Health Connect settings. Revoking access stops future access but does not automatically remove records already written to Health Connect. Delete those records separately through Health Connect if you no longer want them there. Other apps can access these records only when you grant those apps the corresponding Health Connect permissions.
+You can grant or revoke access in Android's Health Connect settings. Revoking access stops future access but does not automatically remove records already written to Health Connect. Delete the workout in the app's history, or the records in Health Connect, if you no longer want them there. Other apps can access these records only when you grant those apps the corresponding Health Connect permissions.
 
 ## Android backup and device transfer
 
@@ -54,7 +54,7 @@ A diagnostic report can contain timestamps, connection status and errors, the bi
 
 ## Retention and deletion
 
-Workouts stay in the app's history with their times, totals, averages and maximums until you remove the app's data. The configured retention deletes the timestamped samples of the oldest completed workouts after they have been saved to Health Connect. Active workouts, workouts not yet saved to Health Connect, and the newest completed workout keep their samples even when they exceed the configured limit. The Night Courier game separately keeps the total distance and number of completed rides.
+Workouts stay in the app's history with their times, totals, averages and maximums until you delete them or remove the app's data. Deleting a workout in the app also deletes the records the app wrote for it to Health Connect, unless you choose to delete it only in the app. The configured retention deletes the timestamped samples of the oldest completed workouts after they have been saved to Health Connect. Active workouts, workouts not yet saved to Health Connect, and the newest completed workout keep their samples even when they exceed the configured limit. The Night Courier game separately keeps the total distance and number of completed rides.
 
 You can remove the app's local data immediately by clearing its storage in Android settings or uninstalling it. Android may later restore an eligible cloud backup unless you also manage or remove that backup through your device or Google backup settings. Clearing or uninstalling the app does not delete records already stored in Health Connect; manage those records separately in Health Connect.
 

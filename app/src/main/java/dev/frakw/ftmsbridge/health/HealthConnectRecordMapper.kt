@@ -14,9 +14,11 @@ import androidx.health.connect.client.units.Energy
 import androidx.health.connect.client.units.Length
 import androidx.health.connect.client.units.Power
 import androidx.health.connect.client.units.Velocity
+import dev.frakw.ftmsbridge.data.WorkoutEntity
 import dev.frakw.ftmsbridge.data.WorkoutWithSamples
 import java.time.Instant
 import java.time.ZoneId
+import kotlin.reflect.KClass
 
 class HealthConnectRecordMapper(
     private val zoneId: ZoneId = ZoneId.systemDefault(),
@@ -100,6 +102,20 @@ class HealthConnectRecordMapper(
             records += PowerRecord(start, startOffset, end, endOffset, powers, metadata("power"))
         }
         return records
+    }
+
+    /** The IDs of every record [map] can create for this workout, also after its samples are gone. */
+    fun clientRecordIds(workout: WorkoutEntity): Map<KClass<out Record>, List<String>> {
+        val endMillis = requireNotNull(workout.endedAtMillis) { "Only completed workouts can be exported" }
+        val lastMinute = (endMillis - workout.startedAtMillis - 1).coerceAtLeast(0L) / 60_000L
+        return mapOf(
+            ExerciseSessionRecord::class to listOf("${workout.id}:session"),
+            DistanceRecord::class to (0..lastMinute).map { "${workout.id}:distance-$it" },
+            TotalCaloriesBurnedRecord::class to listOf("${workout.id}:calories"),
+            SpeedRecord::class to listOf("${workout.id}:speed"),
+            CyclingPedalingCadenceRecord::class to listOf("${workout.id}:cadence"),
+            PowerRecord::class to listOf("${workout.id}:power"),
+        )
     }
 
     /**
