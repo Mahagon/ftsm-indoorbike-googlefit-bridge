@@ -4,27 +4,17 @@
 
 1. Pedal to wake the bike, and close other apps that are connected to it, such
    as Zwift or Kinomap.
-2. Tap **Scan** and select the bike.
+2. Tap **Scan** and select the bike. If the app is new on your phone, follow
+   [Get started](get-started.md) instead.
 3. Wait until the app shows **Ready**.
 
 The app remembers the bike. Next time, tap **Connect last bike**.
 
 ## Add a heart rate monitor
 
-This is optional. The app reads any sensor with the standard Bluetooth Heart
-Rate Service (`0x180D`).
-
-1. Put on the chest strap, or turn on heart rate sharing on the tracker. For a
-   Fitbit Air, open Google Health, tap **Connections**, select the device and
-   tap **Share heart rate**.
-2. In the app, open the menu, tap **Heart rate monitor** and select the sensor.
-
-The app connects to the sensor only while the bike is connected or this screen
-is open. That saves the tracker's battery and leaves it free for other devices.
-
-Your heart rate appears in the live data, in Night Courier and in the workout
-details. It is not written to Health Connect, because the tracker's own app
-usually does that already.
+The app can show and record your heart rate from a chest strap or a tracker that
+shares it, such as the Fitbit Air. [Add a heart rate monitor](heart-rate.md)
+explains the setup.
 
 ## Record a ride
 
