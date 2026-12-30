@@ -1,0 +1,75 @@
+/* Colors match AppTheme.kt. */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #006c4c;
+  --md-primary-fg-color--light: #4c6358;
+  --md-primary-fg-color--dark: #002116;
+  --md-primary-bg-color: #fff;
+  --md-typeset-a-color: #006c4c;
+  --md-accent-fg-color: #3d6473;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 155;
+  --md-primary-fg-color: #6ddbac;
+  --md-primary-fg-color--light: #8bf8c7;
+  --md-primary-fg-color--dark: #00513a;
+  --md-primary-bg-color: #003828;
+  --md-typeset-a-color: #6ddbac;
+  --md-accent-fg-color: #a5cdde;
+}
+
+/* Phone screenshots are tall, so they sit side by side. */
+.md-typeset img[src*="images/screens/"] {
+  width: min(13rem, 46%);
+  margin-right: 0.6rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 1rem;
+}
+
+.home-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  image-rendering: pixelated;
+}
+
+.home-intro,
+.home-split {
+  display: grid;
+  gap: 1rem 2.5rem;
+}
+
+.home-intro {
+  margin: 1.6rem 0 2.4rem;
+}
+
+.md-typeset .home-intro h1 {
+  margin: 0;
+  color: var(--md-default-fg-color);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.home-intro p:first-child {
+  margin-top: 0;
+}
+
+.home-split img {
+  display: block;
+  width: min(100%, 15rem);
+  margin: 1.5rem auto;
+  border-radius: 1.4rem;
+}
+
+@media (min-width: 45em) {
+  .home-intro {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .home-split {
+    grid-template-columns: 1fr 15rem;
+  }
+}

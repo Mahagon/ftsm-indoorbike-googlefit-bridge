@@ -9,3 +9,5 @@ captures/
 *.apk
 *.jks
 *.keystore
+/site/
+.cache/
