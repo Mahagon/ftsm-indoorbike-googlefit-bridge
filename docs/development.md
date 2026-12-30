@@ -76,6 +76,26 @@ Implement the `Landscape` interface in `game/landscape`, append the object to
 `CourierRendererTest` then draws it to `app/build/reports/night-courier`, so you
 can look at it without a phone.
 
+## Website
+
+The [website](https://mahagon.github.io/ftsm-indoorbike-googlefit-bridge/) is
+built from this `docs` folder with [Zensical](https://zensical.org/). Merging a
+change to `main` publishes it. To see it while you write:
+
+```shell
+python -m venv ~/.venvs/ftms-docs
+~/.venvs/ftms-docs/bin/pip install --require-hashes -r .github/docs/requirements.txt
+~/.venvs/ftms-docs/bin/zensical serve
+```
+
+The pages are also read on GitHub, so use plain Markdown. A new page needs an
+entry under `nav` in `zensical.toml`. CI checks all internal links:
+
+```shell
+~/.venvs/ftms-docs/bin/zensical build --clean --strict
+python .github/scripts/check_site.py site
+```
+
 ## Setup on Bazzite
 
 Bazzite has an immutable base system, so install the tools without `rpm-ostree`:
