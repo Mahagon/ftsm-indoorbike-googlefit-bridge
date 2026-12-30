@@ -35,6 +35,18 @@ class FtmsSampleAccumulatorTest {
     }
 
     @Test
+    fun heartRateBridgesSplitPacketsButExpires() {
+        val accumulator = FtmsSampleAccumulator()
+        fun at(seconds: Long, heartRate: Int? = null) = accumulator.merge(IndoorBikeSample(start.plusSeconds(seconds), 20.0, null, null, null, null, heartRateBpm = heartRate)).heartRateBpm
+
+        assertEquals(140, at(0, 140))
+        assertEquals(140, at(4))
+        assertNull(at(5))
+        assertNull(at(6))
+        assertEquals(0, at(7, 0))
+    }
+
+    @Test
     fun resetDoesNotLeakValuesIntoNewConnection() {
         val accumulator = FtmsSampleAccumulator()
         accumulator.merge(IndoorBikeSample(start, null, 90.0, 250, null, null))

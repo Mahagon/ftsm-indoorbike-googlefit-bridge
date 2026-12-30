@@ -105,6 +105,9 @@ class CourierGameTest {
         val with = measured.hud(game, measured.bikeInput(1_000), Locale.US, sideways = true, UnitSystem.METRIC)
         assertEquals("18.0 KM/H  110 W", with.stats)
         assertEquals("128", with.heartRate)
+        val bike = state.copy(latest = sample.copy(heartRateBpm = 117))
+        assertEquals(117, bike.bikeInput(1_000).heartRateBpm)
+        assertEquals(null, bike.bikeInput(9_000).heartRateBpm)
     }
 
     @Test

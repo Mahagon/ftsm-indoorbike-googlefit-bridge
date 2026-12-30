@@ -286,7 +286,7 @@ internal fun BridgeState.bikeInput(nowMillis: Long): BikeInput {
         speedKph = sample?.speedKph,
         cadenceRpm = sample?.cadenceRpm,
         powerWatts = sample?.powerWatts,
-        heartRateBpm = heartRate.bpmAt(nowMillis),
+        heartRateBpm = heartRate.bpmAt(nowMillis, latest),
     )
 }
 

@@ -226,7 +226,7 @@ class BridgeController internal constructor(
                 startWorkoutLocked(sample.timestamp)
             }
             if (recorder.activeId() != null) {
-                val bpm = mutableState.value.heartRate.bpmAt(sample.timestamp.toEpochMilli())
+                val bpm = mutableState.value.heartRate.bpmAt(sample.timestamp.toEpochMilli(), sample)
                 val result = recorder.accept(sample.copy(heartRateBpm = bpm))
                 result.storedSample?.let(liveMetrics::add)
                 mutableState.update {

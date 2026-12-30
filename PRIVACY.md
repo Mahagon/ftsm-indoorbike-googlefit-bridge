@@ -12,7 +12,7 @@ FTMS Bike Bridge has no user accounts, advertising, analytics, data sales, or de
 
 The app scans for nearby devices that advertise the Bluetooth Fitness Machine Service. During a scan it temporarily handles the device name, Bluetooth address, and signal strength reported by Android. When you choose a bike, its Bluetooth address is stored in the app's private preferences so the app can reconnect to it. Those preferences are not included in the app's cloud-backup rules.
 
-While connected, the app handles FTMS measurements supplied by the bike. Depending on the bike, these can include timestamps, elapsed time, speed, cadence, power, distance, and energy or calorie values. The app does not use Bluetooth scans to determine your location.
+While connected, the app handles FTMS measurements supplied by the bike. Depending on the bike, these can include timestamps, elapsed time, speed, cadence, power, distance, energy or calorie values, and heart rate. The app does not use Bluetooth scans to determine your location.
 
 ## Heart rate monitor
 

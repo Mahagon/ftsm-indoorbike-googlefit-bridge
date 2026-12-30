@@ -38,13 +38,13 @@ class FtmsPacketParser {
         } else {
             null
         }
-        if (flags and 0x0200 != 0) reader.u8() // heart rate
+        val heartRate = if (flags and 0x0200 != 0) reader.u8() else null
         if (flags and 0x0400 != 0) reader.u8() // MET
         val elapsed = if (flags and 0x0800 != 0) reader.u16() else null
         if (flags and 0x1000 != 0) reader.u16() // remaining time
 
         Result.Success(
-            IndoorBikeSample(timestamp, speed, cadence, power, distance, elapsed, totalEnergy),
+            IndoorBikeSample(timestamp, speed, cadence, power, distance, elapsed, totalEnergy, heartRate),
         )
     } catch (error: IllegalArgumentException) {
         Result.Failure(error.message ?: "Malformed FTMS packet")

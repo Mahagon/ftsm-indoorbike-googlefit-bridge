@@ -422,6 +422,22 @@ class BridgeControllerTest {
         assertEquals(131.0, fixture.controller.state.value.workoutMetrics.heartRateBpm!!.average, 0.0)
     }
 
+    @Test
+    fun `heart rate of the bike is used only without a separate sensor`() = runTest {
+        val fixture = fixture(monitoringEnabled = true)
+        runCurrent()
+        val fromBike = listOf(0, 120, 121, 122)
+        fromBike.forEachIndexed { second, bpm ->
+            val at = BASE_TIME.plusSeconds(if (second == 3) 20 else second.toLong())
+            if (second == 2) fixture.heartRate.measure(131, at.toEpochMilli())
+            runCurrent()
+            fixture.client.emit(ready(sample(at, cadenceRpm = 80.0 + second).copy(heartRateBpm = bpm)))
+            runCurrent()
+        }
+
+        assertEquals(listOf(null, 120, 131, 122), fixture.dao.samples.values.map { it.heartRateBpm })
+    }
+
     private fun kotlinx.coroutines.test.TestScope.fixture(
         monitoringEnabled: Boolean = false,
         lastBikeAddress: String? = null,

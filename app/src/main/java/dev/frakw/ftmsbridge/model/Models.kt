@@ -12,7 +12,7 @@ data class IndoorBikeSample(
     val totalDistanceMeters: Long?,
     val elapsedTimeSeconds: Int?,
     val totalEnergyKcal: Int? = null,
-    /** Comes from a separate sensor, not from the bike. */
+    /** What the bike measures, where 0 means no reading. A recorded sample has the value of the separate sensor instead, if there is one. */
     val heartRateBpm: Int? = null,
 )
 

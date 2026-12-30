@@ -48,7 +48,9 @@ To be certain, use a Bluetooth scanner such as nRF Connect next to the bike:
 
 The bike decides what it sends. Speed is almost always there. Without cadence,
 power or calories, these values stay empty, and the rest works as usual. If the
-bike sends no distance, the app calculates it from the speed.
+bike sends no distance, the app calculates it from the speed. If it sends your
+heart rate, the app shows that too, although nobody has confirmed this with a
+real bike yet.
 
 If your bike should work but doesn't, see
 [Troubleshooting](troubleshooting.md).

@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.frakw.ftmsbridge.R
+import dev.frakw.ftmsbridge.model.IndoorBikeSample
 import kotlinx.coroutines.delay
 
 /** [onOpen] returns false if the setup cannot open yet, for example while a permission is missing. */
@@ -42,18 +43,19 @@ internal class HeartRateActions(
     val onForget: () -> Unit = {},
 )
 
-/** The current heart rate, which disappears by itself when the sensor falls silent. */
+/** The current heart rate from the sensor or else the [bike], which disappears by itself when they fall silent. */
 @Composable
-internal fun rememberHeartRate(state: HeartRateState): Int? {
+internal fun rememberHeartRate(state: HeartRateState, bike: IndoorBikeSample? = null): Int? {
+    val measuredAtMillis = maxOf(state.measuredAtMillis, bike?.timestamp?.toEpochMilli() ?: 0)
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(state.measuredAtMillis) {
+    LaunchedEffect(measuredAtMillis) {
         while (true) {
             now = System.currentTimeMillis()
             delay(1_000)
         }
     }
     // The clock above can lag behind a measurement that has just arrived.
-    return state.bpmAt(maxOf(now, state.measuredAtMillis))
+    return state.bpmAt(maxOf(now, measuredAtMillis), bike)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

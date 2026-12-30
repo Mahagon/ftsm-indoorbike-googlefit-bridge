@@ -1,5 +1,6 @@
 package dev.frakw.ftmsbridge.heartrate
 
+import dev.frakw.ftmsbridge.model.IndoorBikeSample
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.abs
 
@@ -20,7 +21,11 @@ data class HeartRateState(
     /** The heart rate at the given time, or null if the last measurement is too old to show. */
     fun bpmAt(millis: Long): Int? = bpm?.takeIf { abs(millis - measuredAtMillis) < STALE_MILLIS }
 
-    private companion object {
+    /** Like [bpmAt], but falls back to the bike. A separate sensor wins, because the user chose it. */
+    fun bpmAt(millis: Long, bike: IndoorBikeSample?): Int? = bpmAt(millis)
+        ?: bike?.takeIf { abs(millis - it.timestamp.toEpochMilli()) < STALE_MILLIS }?.heartRateBpm?.takeIf { it > 0 }
+
+    internal companion object {
         const val STALE_MILLIS = 5_000L
     }
 }

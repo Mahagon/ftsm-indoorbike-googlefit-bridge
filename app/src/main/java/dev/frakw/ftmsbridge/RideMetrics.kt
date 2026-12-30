@@ -122,7 +122,7 @@ internal fun RideMetricGrid(state: BridgeState, duration: Long, heartRate: Int?)
 
 @Composable
 internal fun FullscreenMetricGrid(state: BridgeState, duration: Long, modifier: Modifier = Modifier) {
-    val readings = readings(state, duration, rememberHeartRate(state.heartRate))
+    val readings = readings(state, duration, rememberHeartRate(state.heartRate, state.latest))
     if (largeText()) {
         Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) { MetricList(readings) }
         return
@@ -141,7 +141,7 @@ internal fun FullscreenMetricGrid(state: BridgeState, duration: Long, modifier: 
 /** The tiles below each other, for large text. The caller scrolls. */
 @Composable
 internal fun MetricList(state: BridgeState, duration: Long) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    MetricList(readings(state, duration, rememberHeartRate(state.heartRate)))
+    MetricList(readings(state, duration, rememberHeartRate(state.heartRate, state.latest)))
 }
 
 @Composable

@@ -103,6 +103,7 @@ class FtmsPacketParserTest {
             assertEquals(12_345L, sample.totalDistanceMeters)
             assertEquals(250, sample.powerWatts)
             assertEquals(123, sample.totalEnergyKcal)
+            assertEquals(140, sample.heartRateBpm)
             assertEquals(600, sample.elapsedTimeSeconds)
         }
     }

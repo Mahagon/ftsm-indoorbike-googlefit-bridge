@@ -151,6 +151,14 @@ class ExpressiveUiInstrumentedTest {
     }
 
     @Test
+    fun heartRateOfTheBikeNeedsNoSensor() {
+        val bike = IndoorBikeSample(Instant.now().plusSeconds(4), 24.5, 88.0, 210, null, null, heartRateBpm = 117)
+        val state = BridgeState(connection = ConnectionState.RECORDING, latest = bike, recordingId = "ride", startedAt = Instant.now())
+        compose.setContent { FtmsBridgeTheme(dynamicColor = false) { ExpressiveFullscreenMetricsScreen(state, {}, {}) } }
+        compose.onNodeWithText("117").assertIsDisplayed()
+    }
+
+    @Test
     fun heartRateSetupSelectsSensor() {
         val strap = HeartRateSensor("Strap", "AA")
         var heartRate by mutableStateOf(HeartRateState(status = HeartRateStatus.SCANNING, found = listOf(strap)))

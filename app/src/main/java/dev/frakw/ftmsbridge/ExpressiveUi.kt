@@ -285,7 +285,7 @@ internal fun ExpressiveBridgeScreen(
                 item { TargetActionCard(state.target) { targetSheet = true } }
             }
             if (state.connection in setOf(ConnectionState.READY, ConnectionState.RECORDING, ConnectionState.FINALIZING)) {
-                item { RideMetricGrid(state, duration, rememberHeartRate(state.heartRate)) }
+                item { RideMetricGrid(state, duration, rememberHeartRate(state.heartRate, state.latest)) }
             }
         }
     }
