@@ -175,7 +175,6 @@
     <string name="privacy_open_full_policy">View full policy on GitHub</string>
     <string name="privacy_contact_issues">Ask a privacy question</string>
     <string name="privacy_contact_private">Report a sensitive issue privately</string>
-    <string name="workout_in_progress">Workout in progress</string>
     <string name="exit_fullscreen">Exit fullscreen</string>
     <string name="app_update">App update</string>
     <string name="update_available">%1$s is available</string>

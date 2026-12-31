@@ -74,7 +74,7 @@ so others know before they try.
 </div>
 <div markdown>
 
-![Live data during a ride: a speed chart with tiles for cadence, power, heart rate, duration and distance](images/live-data.png)
+![Live data during a ride: charts for speed and heart rate with tiles for cadence, power, heart rate, duration and distance](images/live-data.png)
 
 </div>
 </div>

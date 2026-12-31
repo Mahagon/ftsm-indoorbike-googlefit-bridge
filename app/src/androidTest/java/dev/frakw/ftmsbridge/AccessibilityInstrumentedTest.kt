@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
@@ -30,6 +31,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.then
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -111,6 +113,12 @@ class AccessibilityInstrumentedTest {
 
     @Test
     fun liveDataSidewaysSlightlyLarger() = assertReadable(1.15f, SIDEWAYS) { LiveData() }
+
+    @Test
+    fun liveDataOnSmallPhoneInGerman() = assertReadable(1.15f, SMALL) { German { LiveData() } }
+
+    @Test
+    fun homeOnSmallPhoneInGerman() = assertReadable(1.15f, SMALL) { German { Home(ride()) } }
 
     @Test
     fun liveDataAtNormalSize() = assertReadable(1f) { LiveData() }
@@ -222,6 +230,10 @@ class AccessibilityInstrumentedTest {
         return rows.flatMap { y -> (0 until picture.width step 3).map { x -> picture[x, y].toArgb() } }.toIntArray()
     }
 
+    /** German words are longer, for example "Trittfrequenz". */
+    @Composable
+    private fun German(content: @Composable () -> Unit) = DeviceConfigurationOverride(DeviceConfigurationOverride.Locales(LocaleList("de-DE")), content)
+
     @Composable
     private fun LiveData() = ExpressiveFullscreenMetricsScreen(ride(), {}, {}, {})
 
@@ -314,6 +326,7 @@ class AccessibilityInstrumentedTest {
 
     private companion object {
         val UPRIGHT = DpSize(412.dp, 892.dp)
+        val SMALL = DpSize(360.dp, 680.dp)
         val SIDEWAYS = DpSize(892.dp, 412.dp)
         val GHOST = Ghost(2_000.0, 5.0)
         val WORKOUT = WorkoutEntity(id = "ride", startedAtMillis = 1_798_539_000_000, endedAtMillis = 1_798_539_600_000, distanceMeters = 4_640.0)

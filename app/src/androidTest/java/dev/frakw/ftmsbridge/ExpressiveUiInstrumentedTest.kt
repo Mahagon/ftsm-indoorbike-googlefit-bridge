@@ -151,6 +151,18 @@ class ExpressiveUiInstrumentedTest {
     }
 
     @Test
+    fun heartRateChartSharesTheTimeAxisUpright() {
+        assertFullscreenDashboardFits(DpSize(412.dp, 892.dp), HeartRateState(bpm = 128, measuredAtMillis = System.currentTimeMillis() + 4_000), charted = true)
+        compose.onNodeWithTag(LIVE_HEART_RATE_CHART_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun heartRateChartIsLeftOutSideways() {
+        assertFullscreenDashboardFits(DpSize(892.dp, 412.dp), HeartRateState(bpm = 128, measuredAtMillis = System.currentTimeMillis() + 4_000), charted = true)
+        compose.onNodeWithTag(LIVE_HEART_RATE_CHART_TAG).assertDoesNotExist()
+    }
+
+    @Test
     fun heartRateOfTheBikeNeedsNoSensor() {
         val bike = IndoorBikeSample(Instant.now().plusSeconds(4), 24.5, 88.0, 210, null, null, heartRateBpm = 117)
         val state = BridgeState(connection = ConnectionState.RECORDING, latest = bike, recordingId = "ride", startedAt = Instant.now())
@@ -217,7 +229,7 @@ class ExpressiveUiInstrumentedTest {
         compose.onNodeWithText(context.getString(R.string.miles)).assertIsSelected()
     }
 
-    private fun assertFullscreenDashboardFits(size: DpSize, heartRate: HeartRateState = HeartRateState()) {
+    private fun assertFullscreenDashboardFits(size: DpSize, heartRate: HeartRateState = HeartRateState(), charted: Boolean = false) {
         val now = Instant.now()
         val speed = MetricSeries(
             average = 22.0,
@@ -238,6 +250,7 @@ class ExpressiveUiInstrumentedTest {
                 speedKph = speed,
                 cadenceRpm = MetricSeries(82.0, 94.0, speed.points),
                 powerWatts = MetricSeries(195.0, 235.0, speed.points),
+                heartRateBpm = if (charted) MetricSeries(120.0, 128.0, speed.points.map { it.copy(value = it.value + 100) }) else null,
             ),
             heartRate = heartRate,
         )

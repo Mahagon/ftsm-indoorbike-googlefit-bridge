@@ -4,11 +4,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -16,35 +19,48 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.frakw.ftmsbridge.R
 import dev.frakw.ftmsbridge.accessibility.rememberSpokenUnits
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
+/** Fills the height it is given. The limits stand to the left, so charts below each other share one time axis. */
 @Composable
-fun MetricChart(
+internal fun MetricChart(
     series: MetricSeries,
     startedAtMillis: Long,
     endedAtMillis: Long,
-    chartHeight: Dp,
+    minimum: Double,
+    lineColor: Color,
     speak: (Double) -> String,
+    modifier: Modifier = Modifier,
+    showEndTime: Boolean = true,
 ) {
-    val lineColor = MaterialTheme.colorScheme.primary
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val durationMillis = (endedAtMillis - startedAtMillis).coerceAtLeast(1L)
+    val maximum = ceil(series.maximum).coerceAtLeast(minimum + 1)
     val description = chartDescription(series, startedAtMillis, startedAtMillis + durationMillis, speak)
-    Column(Modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
-        Canvas(Modifier.fillMaxWidth().height(chartHeight)) {
-            drawSeries(series.points, startedAtMillis, durationMillis, 0.0, series.maximum.coerceAtLeast(1.0), lineColor, gridColor)
+    val labelWidth = 28.dp * LocalDensity.current.fontScale
+    Column(modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
+        Row(Modifier.fillMaxWidth().weight(1f)) {
+            Column(Modifier.width(labelWidth).fillMaxHeight().padding(end = 6.dp), Arrangement.SpaceBetween, Alignment.End) {
+                Text(maximum.roundToInt().toString(), style = MaterialTheme.typography.labelSmall)
+                Text(minimum.roundToInt().toString(), style = MaterialTheme.typography.labelSmall)
+            }
+            Canvas(Modifier.weight(1f).fillMaxHeight()) {
+                drawSeries(series.points, startedAtMillis, durationMillis, minimum, maximum, lineColor, gridColor)
+            }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        if (showEndTime) {
             Text(
                 formatElapsed(durationMillis),
-                modifier = Modifier.testTag(METRIC_CHART_END_TIME_TAG),
+                modifier = Modifier.align(Alignment.End).testTag(METRIC_CHART_END_TIME_TAG),
                 style = MaterialTheme.typography.labelSmall,
             )
         }
