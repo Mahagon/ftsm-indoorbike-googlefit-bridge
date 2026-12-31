@@ -19,7 +19,7 @@ For a Fitbit Air:
 
 ## 2. Select it in the app
 
-1. In FTMS Bike Bridge, open the menu and tap **Heart rate monitor**.
+1. In Stubenrad, open the menu and tap **Heart rate monitor**.
 2. Select the sensor. If it is not listed, wear it and disconnect it from other
    apps and gym machines.
 

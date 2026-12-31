@@ -140,3 +140,6 @@ it stays open. **Check updates** in the menu checks right away.
    allow installs from this app.
 
 You cannot install an update during a ride. **Later** hides it for 24 hours.
+
+Version 0.12.0 changed the name of the app from FTMS Bike Bridge to Stubenrad.
+Your rides and settings stay as they are.

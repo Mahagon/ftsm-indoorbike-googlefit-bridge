@@ -1,6 +1,6 @@
 # Accessibility
 
-FTMS Bike Bridge should be usable by people who rely on assistive technology.
+Stubenrad should be usable by people who rely on assistive technology.
 This page says what is in place and what has not been checked.
 
 ## What is in place

@@ -2,11 +2,11 @@
 
 ## Last updated: December 31, 2026
 
-FTMS Bike Bridge is an open-source Android application that records workout data from compatible indoor bikes and can save that data to Android Health Connect. This policy explains what data the app handles, where it goes, and how you can remove it.
+Stubenrad is an open-source Android application that records workout data from compatible indoor bikes and can save that data to Android Health Connect. This policy explains what data the app handles, where it goes, and how you can remove it.
 
 ## Summary
 
-FTMS Bike Bridge has no user accounts, advertising, analytics, data sales, or developer-operated data server. The app does not automatically send workout data, Bluetooth device information, or diagnostic logs to the project maintainer. Data is handled on your device, by services you choose to use, or by an app you explicitly select when sharing a workout file or diagnostics.
+Stubenrad has no user accounts, advertising, analytics, data sales, or developer-operated data server. The app does not automatically send workout data, Bluetooth device information, or diagnostic logs to the project maintainer. Data is handled on your device, by services you choose to use, or by an app you explicitly select when sharing a workout file or diagnostics.
 
 ## Bluetooth and bike data
 
@@ -22,7 +22,7 @@ This feature is optional. If you set up a heart rate monitor, the app scans for 
 
 Recorded workouts are stored in an Android Room database in the app's private storage. A workout can contain an internal identifier, start and end times, target duration or distance, calculated distance and calories, Health Connect synchronization state or error text, average and maximum values, and timestamped samples for speed, cadence, power, distance, energy, and heart rate.
 
-Android's application sandbox protects this local data from ordinary access by other apps. The local database is not separately encrypted by FTMS Bike Bridge.
+Android's application sandbox protects this local data from ordinary access by other apps. The local database is not separately encrypted by Stubenrad.
 
 ## Spoken updates
 
@@ -40,7 +40,7 @@ When you tap **Share file** on a workout, the app writes a TCX file with its tim
 
 ## Android backup and device transfer
 
-The workout database is eligible for Android cloud backup only when the device provides the required encryption capabilities. Android stores an eligible backup in the private backup area of your Google account and controls when backup and restoration occur. The workout database is also eligible for Android's device-to-device transfer. FTMS Bike Bridge and its maintainer cannot inspect or initiate these operations.
+The workout database is eligible for Android cloud backup only when the device provides the required encryption capabilities. Android stores an eligible backup in the private backup area of your Google account and controls when backup and restoration occur. The workout database is also eligible for Android's device-to-device transfer. Stubenrad and its maintainer cannot inspect or initiate these operations.
 
 The remembered bike address, heart rate monitor, monitoring preference, pending target, retention setting, and update preferences are not included by the app's backup rules.
 
@@ -48,7 +48,7 @@ The remembered bike address, heart rate monitor, monitoring preference, pending 
 
 Signed release builds contact GitHub automatically each time the app starts and once every 24 hours while it stays open, and whenever you manually check for an update. The request asks for metadata about the latest release. If you choose to update, Android downloads the selected APK and checksum from GitHub's download infrastructure.
 
-FTMS Bike Bridge does not attach workout data, bike information, or diagnostic logs to these requests. As with any internet connection, GitHub and its infrastructure receive normal network information such as your IP address and may process it under the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+Stubenrad does not attach workout data, bike information, or diagnostic logs to these requests. As with any internet connection, GitHub and its infrastructure receive normal network information such as your IP address and may process it under the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Diagnostic sharing
 

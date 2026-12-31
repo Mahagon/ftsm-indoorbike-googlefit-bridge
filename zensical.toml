@@ -1,6 +1,6 @@
 # Website built from docs/. See docs/development.md.
 [project]
-site_name = "FTMS Bike Bridge"
+site_name = "Stubenrad"
 site_url = "https://mahagon.github.io/ftsm-indoorbike-googlefit-bridge/"
 site_description = "Record rides from a Bluetooth indoor bike and see them in Google Health."
 copyright = "Free software under the GNU GPL v3.0"

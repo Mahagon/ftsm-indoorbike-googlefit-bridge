@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FTMS Bike Bridge</string>
+    <string name="app_name">Stubenrad</string>
     <string name="indoor_bike">Exercise bike</string>
     <string name="back">Back</string>
     <string name="duration">Duration</string>
@@ -144,7 +144,7 @@
     <string name="raw_packet">Raw packet</string>
     <string name="no_packet">No packet received</string>
     <string name="share_diagnostics">Share diagnostic log</string>
-    <string name="diagnostics_report_title">FTMS Bike Bridge diagnostics</string>
+    <string name="diagnostics_report_title">Stubenrad diagnostics</string>
     <string name="diagnostics_bike">Bike: %1$s</string>
     <string name="diagnostics_state">State: %1$s</string>
     <string name="diagnostics_last_packet">Last packet: %1$s</string>
@@ -153,7 +153,7 @@
     <string name="diagnostics_share_privacy">The shared report can include the bike name, Bluetooth address, signal strength, raw bike data, timestamps, and connection log. It is sent only to the app you select.</string>
     <string name="privacy_title">Privacy and data usage</string>
     <string name="privacy_last_updated">Last updated: December 31, 2026</string>
-    <string name="privacy_summary">FTMS Bike Bridge has no accounts, advertising, analytics, data sales, or developer-operated data server. Workout data and device information are not sent to the maintainer automatically.</string>
+    <string name="privacy_summary">Stubenrad has no accounts, advertising, analytics, data sales, or developer-operated data server. Workout data and device information are not sent to the maintainer automatically.</string>
     <string name="privacy_bluetooth_title">Bluetooth and bike data</string>
     <string name="privacy_bluetooth_body">The app scans for FTMS bikes and temporarily handles their name, Bluetooth address, and signal strength. The selected bike address is kept in private app preferences for reconnection. While connected, the app handles timestamps, speed, cadence, power, distance, energy, and heart rate values supplied by the bike. If you set up a heart rate monitor, the app also keeps its name and address and receives your heart rate while the bike is connected or the setup is open. Scans are not used to determine location.</string>
     <string name="privacy_workouts_title">Workout history</string>
@@ -190,9 +190,9 @@
     <string name="downloading_update">Downloading app update</string>
     <string name="latest_version">You already have the latest version.</string>
     <string name="update_check_failed">Update check failed</string>
-    <string name="update_ready_title">FTMS Bike Bridge %1$s is ready</string>
+    <string name="update_ready_title">Stubenrad %1$s is ready</string>
     <string name="update_ready_text">Open the app to install the verified update</string>
-    <string name="update_download_title">FTMS Bike Bridge %1$s</string>
+    <string name="update_download_title">Stubenrad %1$s</string>
     <string name="update_replace_failed">Could not replace the previous download</string>
     <string name="update_download_failed">Download failed (reason %1$d)</string>
     <string name="update_download_unavailable">The update download is no longer available</string>

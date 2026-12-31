@@ -25,7 +25,7 @@ body:
     id: app-version
     attributes:
       label: App version
-      description: Shown in Android under Settings, Apps, FTMS Bike Bridge.
+      description: Shown in Android under Settings, Apps, Stubenrad.
       placeholder: "0.6.0"
     validations:
       required: true

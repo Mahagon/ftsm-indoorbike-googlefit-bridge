@@ -4,7 +4,7 @@ Use this procedure only for developer diagnosis. It reads exercise data from the
 
 ## 1. Verify the phone record
 
-Open a completed workout in FTMS Bike Bridge and tap **Verify Health Connect**. A verified result confirms that Health Connect contains the expected biking session and the complete distance written by this package.
+Open a completed workout in Stubenrad and tap **Verify Health Connect**. A verified result confirms that Health Connect contains the expected biking session and the complete distance written by this package.
 
 Google recommends its [Health Connect Toolbox](https://developer.android.com/health-and-fitness/health-connect/test/health-connect-toolbox) for independent record inspection.
 
