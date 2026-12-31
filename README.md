@@ -10,7 +10,7 @@ An Android app that records rides from a Bluetooth indoor bike, turns them into
 a pixel-art game, and saves them to Health Connect, where Google Health can read
 them. Until version 0.11 it was called FTMS Bike Bridge.
 
-*Stubenrad* is German for a bike that lives indoors.
+The name joins the German words *Stube* (living room) and *Rad* (bike).
 
 ![Night Courier in motion: a cyclist passes a pale ghost rider in a moonlit forest, delivers a letter in a cherry garden, then rides past a volcano and floating islands](docs/images/night-courier.gif)
 
