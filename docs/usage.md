@@ -71,8 +71,11 @@ has reached Health Connect:
 | Saved to Health Connect | Exported |
 | Save failed | Open the ride to see the error, then tap **Retry save** |
 
-Open a ride for its averages, maximums and charts, and for whether you reached
-the target.
+Open a ride for its duration and distance, its averages and maximums, and whether
+you reached the target. The upper chart shows power, speed or cadence, whichever
+you select, and the lower one your heart rate. Tap or drag on a chart to see all
+values at that moment. Tap the Health Connect line at the bottom to check what was
+saved.
 
 ### Progress
 
@@ -87,8 +90,9 @@ Rides you delete no longer count, and neither do rides that versions before
 
 ### Export a ride
 
-Open the ride and tap **Share file** to send it to another app, or **Save file**
-to keep it on the phone. You get a TCX file with the time, distance, speed,
+Open the ride and tap the share icon at the top right. **Share file** sends it to
+another app, and **Save file** keeps it on the phone. With large text, **Export**
+is in the menu instead. You get a TCX file with the time, distance, speed,
 cadence, power and heart rate of every second.
 
 - Strava: sign in on the website and
@@ -102,9 +106,10 @@ no longer be exported.
 
 ### Delete a ride
 
-Open the ride, tap the bin at the top right and confirm. The app removes it from
-its history and from Health Connect. If Health Connect refuses, nothing is
-deleted, and you can choose to delete the ride only in the app.
+Open the ride, choose **Delete workout** from the menu at the top right and
+confirm. The app removes it from its history and from Health Connect. If Health
+Connect refuses, nothing is deleted, and you can choose to delete the ride only
+in the app.
 
 Apps that have already read the ride from Health Connect, such as Google Health,
 may keep their own copy. The Night Courier journey keeps its distance.

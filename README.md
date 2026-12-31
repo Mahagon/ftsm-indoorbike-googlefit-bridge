@@ -31,7 +31,7 @@ them.
 
 | Live data | Game, held upright |
 | --- | --- |
-| <img src="docs/images/live-data.png" width="300" alt="Live data screen with a speed chart and tiles for cadence, power, heart rate, duration and distance"> | <img src="docs/images/game-upright.png" width="300" alt="Night Courier in the upper half of the screen with the live data tiles below it"> |
+| <img src="docs/images/live-data.png" width="300" alt="Live data screen with charts for speed and heart rate and tiles for cadence, power, heart rate, duration and distance"> | <img src="docs/images/game-upright.png" width="300" alt="Night Courier in the upper half of the screen with the live data tiles below it"> |
 
 ## Get started
 

@@ -79,8 +79,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -100,6 +101,9 @@ import dev.frakw.ftmsbridge.heartrate.HeartRateActions
 import dev.frakw.ftmsbridge.heartrate.HeartRateSheet
 import dev.frakw.ftmsbridge.heartrate.rememberHeartRate
 import dev.frakw.ftmsbridge.metrics.MetricChart
+import dev.frakw.ftmsbridge.metrics.MetricSeries
+import dev.frakw.ftmsbridge.metrics.lowerTen
+import dev.frakw.ftmsbridge.metrics.ridingMinimum
 import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.model.ConnectionState
 import dev.frakw.ftmsbridge.model.WorkoutTarget
@@ -332,21 +336,27 @@ private fun ConnectionHero(state: BridgeState, onConnectSetup: () -> Unit, onSca
         shape = MaterialTheme.shapes.extraLargeIncreased,
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
-        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // Once connected there is nothing left to do here, so the card makes room for the ride.
+        val slim = state.connection == ConnectionState.READY || state.connection == ConnectionState.RECORDING
+        val iconSize = if (slim) 36.dp else 52.dp
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = if (slim) 12.dp else 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (busy) {
-                    LoadingIndicator(Modifier.size(52.dp), color = MaterialTheme.colorScheme.primary)
+                    LoadingIndicator(Modifier.size(iconSize), color = MaterialTheme.colorScheme.primary)
                 } else {
-                    val color = MaterialTheme.colorScheme.onSurface
-                    Box(Modifier.size(52.dp).background(color.copy(alpha = 0.1f), CircleShape), contentAlignment = Alignment.Center) {
+                    val color = MaterialTheme.colorScheme.onPrimaryContainer
+                    Box(Modifier.size(iconSize).background(color.copy(alpha = 0.1f), CircleShape), contentAlignment = Alignment.Center) {
                         Icon(
                             if (state.connection == ConnectionState.ERROR) Icons.Rounded.Warning else Icons.Rounded.Bluetooth,
                             contentDescription = null,
-                            tint = color.copy(alpha = 0.38f),
+                            tint = if (slim) color else color.copy(alpha = 0.38f),
                         )
                     }
                 }
@@ -355,10 +365,11 @@ private fun ConnectionHero(state: BridgeState, onConnectSetup: () -> Unit, onSca
                     Text(
                         expressiveStateLabel(state),
                         modifier = Modifier.semantics { if (announce) liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = if (slim) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    state.bike?.let { Text(it.name, style = MaterialTheme.typography.bodyLarge) }
+                    // The line above already names a connected bike.
+                    state.bike?.takeUnless { slim }?.let { Text(it.name, style = MaterialTheme.typography.bodyLarge) }
                 }
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -599,16 +610,12 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
         val landscape = maxWidth > maxHeight
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    if (!largeText()) {
-                        Text(
-                            stringResource(R.string.workout_in_progress),
-                            modifier = Modifier.semantics { heading() },
-                            style = MaterialTheme.typography.headlineSmall,
-                        )
-                    }
-                    Text(expressiveStateLabel(state), color = MaterialTheme.colorScheme.primary)
-                }
+                Text(
+                    expressiveStateLabel(state),
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                    color = MaterialTheme.colorScheme.primary,
+                    style = if (largeText()) LocalTextStyle.current else MaterialTheme.typography.titleMedium,
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (onShowGame != null) {
                         FilledTonalIconButton(onClick = onShowGame) {
@@ -652,7 +659,8 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
                     FullscreenSpeedGraphCard(
                         state = state,
                         now = now,
-                        modifier = Modifier.fillMaxWidth().weight(1.25f),
+                        modifier = Modifier.fillMaxWidth().weight(2f),
+                        showHeartRate = true,
                     )
                     FullscreenMetricGrid(
                         state = state,
@@ -680,26 +688,25 @@ internal fun ExpressiveFullscreenMetricsScreen(state: BridgeState, onExit: () ->
 }
 
 @Composable
-private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Modifier = Modifier, chartHeight: Dp? = null) {
+private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Modifier = Modifier, chartHeight: Dp? = null, showHeartRate: Boolean = false) {
     val spoken = rememberSpokenUnits()
-    val spokenSpeed = state.latest?.speedKph?.let(spoken::speed) ?: stringResource(R.string.no_data)
-    val description = "${stringResource(R.string.speed)}: $spokenSpeed"
     val units = LocalUnits.current
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
-    val currentSpeed = state.latest?.speedKph?.let { String.format(locale, "%.1f", units.speed(it)) } ?: "—"
     val series = state.workoutMetrics.speedKph
     Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-        Column(Modifier.fillMaxSize().padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val chartModifier = Modifier.fillMaxWidth().then(chartHeight?.let(Modifier::height) ?: Modifier.weight(1f))
             FlowRow(
-                modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = description },
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.speed), style = MaterialTheme.typography.titleLarge)
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(currentSpeed, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
-                    Text(units.speedUnit, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 4.dp))
+                CurrentSpeed(state.latest?.speedKph)
+                if (series != null) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        FullscreenGraphStatistic(stringResource(R.string.average), units.formatSpeed(series.average, locale), spoken.speed(series.average))
+                        FullscreenGraphStatistic(stringResource(R.string.maximum), units.formatSpeed(series.maximum, locale), spoken.speed(series.maximum))
+                    }
                 }
             }
             if (series == null) {
@@ -707,47 +714,78 @@ private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Mo
                     Text(stringResource(R.string.no_data))
                 }
             } else {
-                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    FullscreenGraphStatistic(
-                        label = stringResource(R.string.average),
-                        value = units.formatSpeed(series.average, locale),
-                        spoken = spoken.speed(series.average),
-                        horizontalAlignment = Alignment.Start,
-                    )
-                    FullscreenGraphStatistic(
-                        label = stringResource(R.string.maximum),
-                        value = units.formatSpeed(series.maximum, locale),
-                        spoken = spoken.speed(series.maximum),
-                        horizontalAlignment = Alignment.End,
-                    )
-                }
-                BoxWithConstraints(chartModifier) {
-                    MetricChart(
-                        series = remember(series, units) { units.speed(series) },
-                        unit = units.speedUnit,
-                        startedAtMillis = state.startedAt?.toEpochMilli() ?: now,
-                        endedAtMillis = now,
-                        chartHeight = maxOf(maxHeight - 20.dp * LocalDensity.current.fontScale, 24.dp),
-                        showOriginLabels = false,
-                        speak = { spoken.speed(units.toKph(it)) },
-                    )
-                }
+                LiveCharts(series, state.workoutMetrics.heartRateBpm.takeIf { showHeartRate }, state.startedAt?.toEpochMilli() ?: now, now, chartModifier)
             }
         }
     }
 }
 
 @Composable
+private fun CurrentSpeed(speedKph: Double?) {
+    val units = LocalUnits.current
+    val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
+    val label = stringResource(R.string.speed)
+    val description = "$label: ${speedKph?.let(rememberSpokenUnits()::speed) ?: stringResource(R.string.no_data)}"
+    Column(Modifier.semantics(mergeDescendants = true) { contentDescription = description }) {
+        Text(label, style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                speedKph?.let { String.format(locale, "%.1f", units.speed(it)) } ?: "—",
+                modifier = Modifier.alignByBaseline(),
+                style = if (largeText()) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayLarge,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(units.speedUnit, style = MaterialTheme.typography.labelLarge, modifier = Modifier.alignByBaseline())
+        }
+    }
+}
+
+/** The heart rate goes below the speed if there is one and enough height for both. */
+@Composable
+private fun LiveCharts(speedKph: MetricSeries, heartRateBpm: MetricSeries?, startedAtMillis: Long, now: Long, modifier: Modifier) {
+    val spoken = rememberSpokenUnits()
+    val units = LocalUnits.current
+    val resources = LocalResources.current
+    val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
+    val speed = remember(speedKph, units) { units.speed(speedKph) }
+    BoxWithConstraints(modifier) {
+        val heartRate = heartRateBpm?.takeIf { maxHeight >= 180.dp }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            MetricChart(
+                series = speed,
+                startedAtMillis = startedAtMillis,
+                endedAtMillis = now,
+                minimum = remember(speed) { speed.ridingMinimum() },
+                lineColor = MaterialTheme.colorScheme.primary,
+                speak = { spoken.speed(units.toKph(it)) },
+                modifier = Modifier.weight(1.6f),
+                showEndTime = heartRate == null,
+            )
+            if (heartRate != null) {
+                Text(stringResource(R.string.heart_rate), style = MaterialTheme.typography.labelMedium)
+                MetricChart(
+                    series = heartRate,
+                    startedAtMillis = startedAtMillis,
+                    endedAtMillis = now,
+                    minimum = heartRate.lowerTen(),
+                    lineColor = MaterialTheme.colorScheme.tertiary,
+                    speak = { resources.getString(R.string.spoken_heart_rate, "%.0f".format(locale, it)) },
+                    modifier = Modifier.weight(1f).testTag(LIVE_HEART_RATE_CHART_TAG),
+                )
+            }
+        }
+    }
+}
+
+internal const val LIVE_HEART_RATE_CHART_TAG = "live_heart_rate_chart"
+
+@Composable
 private fun FullscreenGraphStatistic(
     label: String,
     value: String,
     spoken: String,
-    horizontalAlignment: Alignment.Horizontal,
 ) {
-    Column(
-        Modifier.semantics(mergeDescendants = true) { contentDescription = "$label: $spoken" },
-        horizontalAlignment = horizontalAlignment,
-    ) {
+    Column(Modifier.semantics(mergeDescendants = true) { contentDescription = "$label: $spoken" }) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
     }
