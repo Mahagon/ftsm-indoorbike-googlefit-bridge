@@ -1,6 +1,6 @@
 # Privacy Policy
 
-## Last updated: December 30, 2026
+## Last updated: December 31, 2026
 
 FTMS Bike Bridge is an open-source Android application that records workout data from compatible indoor bikes and can save that data to Android Health Connect. This policy explains what data the app handles, where it goes, and how you can remove it.
 
@@ -46,7 +46,7 @@ The remembered bike address, heart rate monitor, monitoring preference, pending 
 
 ## GitHub update requests
 
-Signed release builds contact GitHub automatically at most once every 24 hours while the app is used, and whenever you manually check for an update. The request asks for metadata about the latest release. If you choose to update, Android downloads the selected APK and checksum from GitHub's download infrastructure.
+Signed release builds contact GitHub automatically each time the app starts and once every 24 hours while it stays open, and whenever you manually check for an update. The request asks for metadata about the latest release. If you choose to update, Android downloads the selected APK and checksum from GitHub's download infrastructure.
 
 FTMS Bike Bridge does not attach workout data, bike information, or diagnostic logs to these requests. As with any internet connection, GitHub and its infrastructure receive normal network information such as your IP address and may process it under the [GitHub General Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 

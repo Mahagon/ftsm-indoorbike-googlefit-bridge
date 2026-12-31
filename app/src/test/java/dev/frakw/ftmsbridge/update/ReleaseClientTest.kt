@@ -68,12 +68,20 @@ class ReleaseClientTest {
     }
 
     @Test
-    fun `automatic checks honor build state and daily interval`() {
+    fun `every start of the app checks for updates`() {
+        val now = UpdatePreferences.CHECK_INTERVAL
+        assertTrue(shouldAutomaticCheck(debug = false, UpdateStatus.IDLE, lastCheck = now - 1, now = now, starting = true))
+        assertFalse(shouldAutomaticCheck(debug = true, UpdateStatus.IDLE, lastCheck = 0, now = now, starting = true))
+        assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.DOWNLOADING, lastCheck = 0, now = now, starting = true))
+    }
+
+    @Test
+    fun `an app that stays open checks once a day`() {
         val day = UpdatePreferences.CHECK_INTERVAL
-        assertTrue(shouldAutomaticCheck(debug = false, UpdateStatus.IDLE, lastCheck = day, now = day * 2))
-        assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.IDLE, lastCheck = day, now = day * 2 - 1))
-        assertFalse(shouldAutomaticCheck(debug = true, UpdateStatus.IDLE, lastCheck = 0, now = day))
-        assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.READY, lastCheck = 0, now = day))
+        assertTrue(shouldAutomaticCheck(debug = false, UpdateStatus.IDLE, lastCheck = day, now = day * 2, starting = false))
+        assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.IDLE, lastCheck = day, now = day * 2 - 1, starting = false))
+        assertFalse(shouldAutomaticCheck(debug = true, UpdateStatus.IDLE, lastCheck = 0, now = day, starting = false))
+        assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.READY, lastCheck = 0, now = day, starting = false))
     }
 
     private fun releaseJson() = """

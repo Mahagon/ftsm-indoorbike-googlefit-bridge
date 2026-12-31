@@ -131,8 +131,8 @@ app, so the app warns you above 20 MiB.
 
 ## Updates
 
-The app checks GitHub for a new release at most once a day. **Check updates** in
-the menu checks right away.
+The app checks GitHub for a new release each time it starts, and once a day while
+it stays open. **Check updates** in the menu checks right away.
 
 1. Tap **Update** to download the release.
 2. The app verifies the checksum, package, version and signing certificate.
