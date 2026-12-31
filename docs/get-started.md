@@ -19,7 +19,7 @@ about new versions itself.
    and download the file that ends in `.apk`.
 2. Open the download. The first time, Android asks you to allow installs from
    your browser. Allow it and go back.
-3. Tap **Install**, then open FTMS Bike Bridge.
+3. Tap **Install**, then open Stubenrad.
 
 ## 2. Connect your bike
 

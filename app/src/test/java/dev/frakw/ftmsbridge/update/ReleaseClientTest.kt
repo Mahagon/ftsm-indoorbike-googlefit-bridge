@@ -27,7 +27,27 @@ class ReleaseClientTest {
         assertThrows(UpdateException::class.java) { parseRelease(releaseJson().replace(".apk.sha256", ".txt")) }
         assertThrows(UpdateException::class.java) { parseRelease(releaseJson().replace("https://github.com", "http://github.com")) }
         assertThrows(UpdateException::class.java) { requireTrustedReleaseUrl("https://example.test/update") }
-        requireTrustedReleaseUrl("https://api.github.com/repos/Mahagon/ftsm-indoorbike-googlefit-bridge/releases/latest")
+        requireTrustedReleaseUrl(GithubReleaseClient.LATEST_RELEASE_URL)
+    }
+
+    @Test
+    fun `accepts releases after the repository was renamed`() {
+        val renamed = parseRelease(releaseJson().replace("ftsm-indoorbike-googlefit-bridge", "new-name"))
+        assertEquals("https://github.com/Mahagon/new-name/releases/download/v1.2.3/ftms-bridge-v1.2.3.apk", renamed.apkUrl)
+    }
+
+    @Test
+    fun `rejects assets outside the releases of the owner`() {
+        for (path in listOf(
+            "Someone/ftsm-indoorbike-googlefit-bridge/releases/download",
+            "Mahagon/../Someone/releases/download",
+            "Mahagon/%2e%2e/Someone/releases/download",
+            "Mahagon/new-name/raw/main",
+            "Mahagon/new-name/releases/download/../../../../Someone/app/releases/download",
+        )) {
+            val json = releaseJson().replace("Mahagon/ftsm-indoorbike-googlefit-bridge/releases/download", path)
+            assertThrows(path, UpdateException::class.java) { parseRelease(json) }
+        }
     }
 
     @Test
@@ -48,12 +68,20 @@ class ReleaseClientTest {
     }
 
     @Test
-    fun `automatic checks honor build state and daily interval`() {
+    fun `every start of the app checks for updates`() {
+        val now = UpdatePreferences.CHECK_INTERVAL
+        assertTrue(shouldAutomaticCheck(debug = false, UpdateStatus.IDLE, lastCheck = now - 1, now = now, starting = true))
+        assertFalse(shouldAutomaticCheck(debug = true, UpdateStatus.IDLE, lastCheck = 0, now = now, starting = true))
+        assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.DOWNLOADING, lastCheck = 0, now = now, starting = true))
+    }
+
+    @Test
+    fun `an app that stays open checks once a day`() {
         val day = UpdatePreferences.CHECK_INTERVAL
-        assertTrue(shouldAutomaticCheck(debug = false, UpdateStatus.IDLE, lastCheck = day, now = day * 2))
-        assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.IDLE, lastCheck = day, now = day * 2 - 1))
-        assertFalse(shouldAutomaticCheck(debug = true, UpdateStatus.IDLE, lastCheck = 0, now = day))
-        assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.READY, lastCheck = 0, now = day))
+        assertTrue(shouldAutomaticCheck(debug = false, UpdateStatus.IDLE, lastCheck = day, now = day * 2, starting = false))
+        assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.IDLE, lastCheck = day, now = day * 2 - 1, starting = false))
+        assertFalse(shouldAutomaticCheck(debug = true, UpdateStatus.IDLE, lastCheck = 0, now = day, starting = false))
+        assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.READY, lastCheck = 0, now = day, starting = false))
     }
 
     private fun releaseJson() = """

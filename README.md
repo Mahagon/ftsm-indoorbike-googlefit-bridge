@@ -1,6 +1,6 @@
 <img src="docs/images/icon.png" width="96" height="96" align="right" alt="">
 
-# FTMS Bike Bridge
+# Stubenrad
 
 [![CodeQL](https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge/actions/workflows/codeql.yml)
 [![Latest release](https://img.shields.io/github/v/release/Mahagon/ftsm-indoorbike-googlefit-bridge)](https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge/releases/latest)
@@ -8,7 +8,9 @@
 
 An Android app that records rides from a Bluetooth indoor bike, turns them into
 a pixel-art game, and saves them to Health Connect, where Google Health can read
-them.
+them. Until version 0.11 it was called FTMS Bike Bridge.
+
+*Stubenrad* is German for a bike that lives indoors.
 
 ![Night Courier in motion: a cyclist passes a pale ghost rider in a moonlit forest, delivers a letter in a cherry garden, then rides past a volcano and floating islands](docs/images/night-courier.gif)
 

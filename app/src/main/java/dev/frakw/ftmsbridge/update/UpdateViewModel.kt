@@ -45,14 +45,17 @@ class UpdateViewModel(
     private val mutableState = MutableStateFlow(UpdateUiState())
     val state: StateFlow<UpdateUiState> = mutableState.asStateFlow()
     private var polling: Job? = null
+    private var starting = true
 
     init {
         restoreDownload()
     }
 
+    /** Checks once whenever the app starts, and after that once a day while it stays open. */
     fun automaticCheck() {
         val now = clock.millis()
-        if (!shouldAutomaticCheck(BuildConfig.DEBUG, mutableState.value.status, preferences.lastCheck, now)) return
+        if (!shouldAutomaticCheck(BuildConfig.DEBUG, mutableState.value.status, preferences.lastCheck, now, starting)) return
+        starting = false
         check(manual = false)
     }
 
@@ -252,7 +255,8 @@ internal fun shouldAutomaticCheck(
     status: UpdateStatus,
     lastCheck: Long,
     now: Long,
-): Boolean = !debug && status == UpdateStatus.IDLE && !isRecent(lastCheck, now)
+    starting: Boolean,
+): Boolean = !debug && status == UpdateStatus.IDLE && (starting || !isRecent(lastCheck, now))
 
 internal fun parseChecksum(value: String, apkName: String): String {
     val match = Regex("^([0-9a-fA-F]{64})(?:\\s+\\*?(.+))?$").matchEntire(value.trim())

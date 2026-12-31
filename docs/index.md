@@ -1,5 +1,5 @@
 ---
-title: FTMS Bike Bridge
+title: Stubenrad
 description: Record rides from a Bluetooth indoor bike, play them as a pixel-art game and see them in Google Health.
 hide:
   - navigation
@@ -22,9 +22,9 @@ hide:
 </div>
 <div markdown>
 
-FTMS Bike Bridge is a free Android app. It records rides from a Bluetooth indoor
-bike, turns them into a night-time delivery game and saves them to Health
-Connect, where Google Health can read them.
+Stubenrad, formerly FTMS Bike Bridge, is a free Android app. It records rides
+from a Bluetooth indoor bike, turns them into a night-time delivery game and
+saves them to Health Connect, where Google Health can read them.
 
 [Get started](get-started.md){ .md-button .md-button--primary }
 [Download the app](https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge/releases/latest){ .md-button }

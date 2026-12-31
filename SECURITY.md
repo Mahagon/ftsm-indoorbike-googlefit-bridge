@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Only the latest published release of FTMS Bike Bridge receives security fixes. Please update to the [latest release](https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge/releases/latest) before reporting an issue that may already be resolved.
+Only the latest published release of Stubenrad receives security fixes. Please update to the [latest release](https://github.com/Mahagon/ftsm-indoorbike-googlefit-bridge/releases/latest) before reporting an issue that may already be resolved.
 
 ## Reporting a vulnerability
 

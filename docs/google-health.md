@@ -6,7 +6,7 @@ never needs your Google password.
 
 ## 1. Let the app write to Health Connect
 
-1. In FTMS Bike Bridge, open the menu at the top right and tap **Health
+1. In Stubenrad, open the menu at the top right and tap **Health
    permissions**.
 2. Turn on **Allow all**, then tap **Allow**.
 
@@ -42,7 +42,7 @@ Google changes these screens now and then. The current steps are in
 ## 3. Check that it works
 
 1. Record a short ride of at least ten seconds and save it.
-2. In FTMS Bike Bridge, tap **History** and open the ride. It should say **Saved
+2. In Stubenrad, tap **History** and open the ride. It should say **Saved
    to Health Connect**. Tap that line, then **Verify Health Connect** to compare
    the saved data with the ride.
 3. In Google Health, open **Connections → Partner apps → Manage Health Connect**
@@ -71,8 +71,8 @@ Google Health has two separate distances:
   app's history got it with that update; rides already removed did not.
 - The daily total can leave rides out. If a tracker also reports distance,
   Google Health may use only the tracker's. To see the bike alone, open the
-  **Distance** chart, choose **Show sources** from its menu and select **FTMS
-  Bike Bridge**.
+  **Distance** chart, choose **Show sources** from its menu and select
+  **Stubenrad**.
 
 If a ride is missing altogether, see [Troubleshooting](troubleshooting.md).
 Developers can compare the data at each step with the

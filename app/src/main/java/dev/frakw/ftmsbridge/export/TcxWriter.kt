@@ -33,7 +33,7 @@ internal fun WorkoutWithSamples.writeTcx(out: Appendable) {
         points.forEach { out.line(trackpoint(it, workout.distanceMeters)) }
         out.line("</Track>")
     }
-    out.line("</Lap><Notes>Indoor ride recorded with FTMS Bike Bridge</Notes></Activity></Activities>")
+    out.line("</Lap><Notes>Indoor ride recorded with Stubenrad</Notes></Activity></Activities>")
     out.line("</TrainingCenterDatabase>")
 }
 

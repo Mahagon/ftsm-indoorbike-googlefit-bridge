@@ -1,5 +1,5 @@
 ---
-description: Which indoor bikes work with FTMS Bike Bridge, and how to check yours.
+description: Which indoor bikes work with Stubenrad, and how to check yours.
 ---
 
 # Does my bike work?
