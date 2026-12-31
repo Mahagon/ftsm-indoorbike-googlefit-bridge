@@ -59,14 +59,10 @@ private class MetricAccumulator {
         } else {
             points[insertion] = MetricPoint(timestampMillis, value)
         }
-        if (points.size > MAX_CHART_POINTS) {
-            val reduced = points.downsample(MAX_CHART_POINTS)
-            points.clear()
-            points.addAll(reduced)
-        }
     }
 
-    fun series() = if (count == 0L) null else MetricSeries(sum / count, maximum, points.toList())
+    /** Always reduces the complete ride. Reducing it bit by bit would cost its start more and more detail. */
+    fun series() = if (count == 0L) null else MetricSeries(sum / count, maximum, points.toList().downsample(MAX_CHART_POINTS))
 
     fun clear() {
         sum = 0.0

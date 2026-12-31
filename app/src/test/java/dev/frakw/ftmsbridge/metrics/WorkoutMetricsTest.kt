@@ -56,6 +56,17 @@ class WorkoutMetricsTest {
     }
 
     @Test
+    fun `the start of a long ride keeps as much detail as its end`() {
+        val accumulator = LiveWorkoutMetricsAccumulator()
+        (0..3_600).forEach { accumulator.add(sample(it.toLong(), speed = it.toDouble())) }
+
+        val points = accumulator.snapshot().speedKph!!.points
+        assertTrue(points.size <= MAX_CHART_POINTS)
+        val widestGap = points.zipWithNext { first, second -> second.timestampMillis - first.timestampMillis }.max()
+        assertTrue("Widest gap: $widestGap s", widestGap <= 26)
+    }
+
+    @Test
     fun `clear removes all live data`() {
         val accumulator = LiveWorkoutMetricsAccumulator()
         accumulator.add(sample(1, speed = 20.0))
