@@ -163,6 +163,27 @@ class ExpressiveUiInstrumentedTest {
     }
 
     @Test
+    fun rideTilesFitTheStartScreen() {
+        val now = Instant.now()
+        val state = BridgeState(
+            connection = ConnectionState.RECORDING,
+            bike = DiscoveredBike("Studio Bike", "00:11:22:33:44:55", -48),
+            latest = IndoorBikeSample(now, 24.5, 88.0, 210, null, null, heartRateBpm = 117),
+            recordingId = "ride",
+            startedAt = now.minusSeconds(60),
+            distanceMeters = 1_230.0,
+        )
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(412.dp, 892.dp))) {
+                FtmsBridgeTheme(dynamicColor = false) { TestHome(state) }
+            }
+        }
+        for (label in listOf(R.string.speed, R.string.cadence, R.string.power, R.string.heart_rate, R.string.duration, R.string.distance)) {
+            compose.onNodeWithText(context.getString(label)).assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun heartRateOfTheBikeNeedsNoSensor() {
         val bike = IndoorBikeSample(Instant.now().plusSeconds(4), 24.5, 88.0, 210, null, null, heartRateBpm = 117)
         val state = BridgeState(connection = ConnectionState.RECORDING, latest = bike, recordingId = "ride", startedAt = Instant.now())

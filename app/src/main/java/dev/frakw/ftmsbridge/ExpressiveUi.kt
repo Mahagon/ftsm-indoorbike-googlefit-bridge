@@ -336,17 +336,23 @@ private fun ConnectionHero(state: BridgeState, onConnectSetup: () -> Unit, onSca
         shape = MaterialTheme.shapes.extraLargeIncreased,
         colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
-        Column(Modifier.fillMaxWidth().padding(24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // Once connected there is nothing left to do here, so the card makes room for the ride.
+        val slim = state.connection == ConnectionState.READY || state.connection == ConnectionState.RECORDING
+        val iconSize = if (slim) 36.dp else 52.dp
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = if (slim) 12.dp else 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (busy) {
-                    LoadingIndicator(Modifier.size(52.dp), color = MaterialTheme.colorScheme.primary)
+                    LoadingIndicator(Modifier.size(iconSize), color = MaterialTheme.colorScheme.primary)
                 } else {
                     val color = MaterialTheme.colorScheme.onSurface
-                    Box(Modifier.size(52.dp).background(color.copy(alpha = 0.1f), CircleShape), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(iconSize).background(color.copy(alpha = 0.1f), CircleShape), contentAlignment = Alignment.Center) {
                         Icon(
                             if (state.connection == ConnectionState.ERROR) Icons.Rounded.Warning else Icons.Rounded.Bluetooth,
                             contentDescription = null,
@@ -359,10 +365,11 @@ private fun ConnectionHero(state: BridgeState, onConnectSetup: () -> Unit, onSca
                     Text(
                         expressiveStateLabel(state),
                         modifier = Modifier.semantics { if (announce) liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = if (slim) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Bold,
                     )
-                    state.bike?.let { Text(it.name, style = MaterialTheme.typography.bodyLarge) }
+                    // The line above already names a connected bike.
+                    state.bike?.takeUnless { slim }?.let { Text(it.name, style = MaterialTheme.typography.bodyLarge) }
                 }
             }
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
