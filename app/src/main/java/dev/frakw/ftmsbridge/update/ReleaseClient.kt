@@ -42,8 +42,8 @@ class GithubReleaseClient : ReleaseClient {
     }
 
     companion object {
-        const val LATEST_RELEASE_URL =
-            "https://api.github.com/repos/Mahagon/ftsm-indoorbike-googlefit-bridge/releases/latest"
+        /** Names the repository by its number, which stays the same when it is renamed. */
+        const val LATEST_RELEASE_URL = "https://api.github.com/repositories/1338635073/releases/latest"
     }
 }
 
@@ -83,7 +83,7 @@ internal fun requireTrustedReleaseUrl(value: String) {
 
 private fun requireTrustedReleaseAssetUrl(value: String) {
     val uri = trustedHttpsUri(value)
-    if (uri.host != "github.com" || !uri.path.startsWith(RELEASE_ASSET_PATH)) {
+    if (uri.host != "github.com" || !RELEASE_ASSET_PATH.matches(uri.rawPath)) {
         throw UpdateException("Release asset URL is outside the project releases")
     }
 }
@@ -106,7 +106,9 @@ private val TRUSTED_GITHUB_HOSTS = setOf(
     "objects.githubusercontent.com",
     "release-assets.githubusercontent.com",
 )
-private const val RELEASE_ASSET_PATH = "/Mahagon/ftsm-indoorbike-googlefit-bridge/releases/download/"
+
+/** Any repository of the owner, so that installed apps still update after it is renamed. The signature decides in the end. */
+private val RELEASE_ASSET_PATH = Regex("/Mahagon/[A-Za-z0-9_-][A-Za-z0-9._-]*/releases/download/v[0-9.]+/[A-Za-z0-9][A-Za-z0-9._-]*")
 
 internal fun versionCode(tag: String): Long {
     val match = Regex("^v(\\d+)\\.(\\d+)\\.(\\d+)$").matchEntire(tag)

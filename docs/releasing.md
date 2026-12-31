@@ -21,6 +21,15 @@ If the release fails because of a download error, such as "429 Too Many
 Requests", open the run on GitHub and choose **Re-run failed jobs**. This should
 be rare, because the build tries Google's mirror before Maven Central.
 
+## Renaming the repository
+
+Versions up to 0.11.0 only accept downloads from the old repository name and
+cannot update once it changes. Later versions accept any repository of the owner.
+Rename it only after a release with that change has been out for a while.
+
+Keep the file name `ftms-bridge-<tag>.apk` and its `.sha256`, even if the app gets
+a new name, because installed apps look for exactly these files.
+
 ## Signing key
 
 Gradle plugins and other dependencies run during the build, and one of them could
