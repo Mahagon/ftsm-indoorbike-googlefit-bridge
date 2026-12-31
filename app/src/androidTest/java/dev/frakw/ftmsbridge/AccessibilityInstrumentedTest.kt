@@ -154,6 +154,12 @@ class AccessibilityInstrumentedTest {
     }
 
     @Test
+    fun workoutDetailsOnSmallPhoneInGerman() = assertReadable(1.15f, SMALL) {
+        val series = requireNotNull(ride().workoutMetrics.speedKph)
+        German { WorkoutDetailScreen(WorkoutDetails(WORKOUT, true, series, series, series, series), HealthVerificationState.Idle, {}, {}, {}) }
+    }
+
+    @Test
     fun workoutDetailsWithoutSamples() = assertReadable(2f) {
         val summary = MetricSeries(150.0, 200.0, emptyList())
         val failed = WORKOUT.copy(syncError = "Permission denied", caloriesKcal = 245.0)

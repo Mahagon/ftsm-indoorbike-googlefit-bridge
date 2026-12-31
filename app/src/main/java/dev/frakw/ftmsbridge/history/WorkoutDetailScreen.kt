@@ -3,6 +3,7 @@ package dev.frakw.ftmsbridge.history
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
@@ -299,36 +301,42 @@ private fun rememberReadings(details: WorkoutDetails): Map<RideMetric, MetricRea
     }
 }
 
+/** A table where it fits, otherwise the values stand below each other. */
 @Composable
 private fun StatisticsCard(readings: Collection<MetricReading>) {
     val average = stringResource(R.string.average)
     val maximum = stringResource(R.string.maximum)
-    val stacked = largeText()
     Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (!stacked) StatisticsRow("", average, maximum, MaterialTheme.typography.labelMedium, Modifier.clearAndSetSemantics {})
-            for (reading in readings) {
-                val series = reading.series
-                val description = "${reading.label}: $average ${reading.speak(series.average)}, $maximum ${reading.speak(series.maximum)}"
-                val modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description }
-                if (stacked) {
-                    Column(modifier.fillMaxWidth()) {
-                        Text(reading.label, style = MaterialTheme.typography.titleMedium)
-                        Text("$average: ${reading.format(series.average)}")
-                        Text("$maximum: ${reading.format(series.maximum)}")
+        BoxWithConstraints(Modifier.padding(16.dp)) {
+            val stacked = maxWidth < TABLE_WIDTH * LocalDensity.current.fontScale
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (!stacked) StatisticsRow("", average, maximum, MaterialTheme.typography.labelMedium, Modifier.clearAndSetSemantics {})
+                for (reading in readings) {
+                    val series = reading.series
+                    val description = "${reading.label}: $average ${reading.speak(series.average)}, $maximum ${reading.speak(series.maximum)}"
+                    val modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = description }
+                    if (stacked) {
+                        Column(modifier.fillMaxWidth()) {
+                            Text(reading.label, style = MaterialTheme.typography.titleMedium)
+                            Text("$average: ${reading.format(series.average)}")
+                            Text("$maximum: ${reading.format(series.maximum)}")
+                        }
+                    } else {
+                        StatisticsRow(reading.label, reading.format(series.average), reading.format(series.maximum), MaterialTheme.typography.bodyLarge, modifier)
                     }
-                } else {
-                    StatisticsRow(reading.label, reading.format(series.average), reading.format(series.maximum), MaterialTheme.typography.bodyLarge, modifier)
                 }
             }
         }
     }
 }
 
+/** Room for "Geschwindigkeit" and two values at the normal text size. */
+private val TABLE_WIDTH = 320.dp
+
 @Composable
 private fun StatisticsRow(label: String, average: String, maximum: String, style: TextStyle, modifier: Modifier) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, Modifier.weight(1.2f))
+        Text(label, Modifier.weight(1.5f))
         Text(average, Modifier.weight(1f), textAlign = TextAlign.End, style = style)
         Text(maximum, Modifier.weight(1f), textAlign = TextAlign.End, style = style)
     }
