@@ -43,8 +43,8 @@ Google changes these screens now and then. The current steps are in
 
 1. Record a short ride of at least ten seconds and save it.
 2. In FTMS Bike Bridge, tap **History** and open the ride. It should say **Saved
-   to Health Connect**. **Verify Health Connect** compares the saved data with
-   the ride.
+   to Health Connect**. Tap that line, then **Verify Health Connect** to compare
+   the saved data with the ride.
 3. In Google Health, open **Connections → Partner apps → Manage Health Connect**
    and tap the sync icon at the top right.
 4. Look for the ride in Google Health. If you don't see it yet, close the app and

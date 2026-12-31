@@ -140,6 +140,19 @@ class AccessibilityInstrumentedTest {
     }
 
     @Test
+    fun workoutDetailsAtNormalSize() = assertReadable(1f) {
+        val series = requireNotNull(ride().workoutMetrics.speedKph)
+        WorkoutDetailScreen(WorkoutDetails(WORKOUT, true, series, series, series, series), HealthVerificationState.Idle, {}, {}, {})
+    }
+
+    @Test
+    fun workoutDetailsWithoutSamples() = assertReadable(2f) {
+        val summary = MetricSeries(150.0, 200.0, emptyList())
+        val failed = WORKOUT.copy(syncError = "Permission denied", caloriesKcal = 245.0)
+        WorkoutDetailScreen(WorkoutDetails(failed, false, summary, summary, summary, summary), HealthVerificationState.Idle, {}, {}, {})
+    }
+
+    @Test
     fun deleteWorkout() = assertReadable(2f) { DeleteWorkoutDialog({}, {}) }
 
     @Test

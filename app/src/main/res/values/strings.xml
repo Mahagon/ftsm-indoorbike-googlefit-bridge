@@ -17,7 +17,6 @@
     <string name="heart_rate_forget">Remove</string>
     <string name="heart_rate_not_shared">This device is not sharing its heart rate</string>
     <string name="heart_rate_connection_failed">Could not connect to the heart rate monitor (%1$d)</string>
-    <string name="calories">Calories</string>
     <string name="average">Average</string>
     <string name="maximum">Maximum</string>
     <string name="no_data">No data</string>
@@ -58,12 +57,6 @@
     <string name="best_power">Highest average power</string>
     <string name="workout_details">Workout details</string>
     <string name="loading_workout">Loading workout…</string>
-    <string name="started">Started</string>
-    <string name="ended">Ended</string>
-    <string name="target">Target</string>
-    <string name="target_result">Target result</string>
-    <string name="reached">Reached</string>
-    <string name="not_reached">Not reached</string>
     <string name="detailed_metrics_unavailable">Detailed metrics are unavailable for this workout.</string>
     <string name="charts_removed">The charts of this workout were removed to save space. You can change how long they are kept under Storage.</string>
     <string name="export_title">Export</string>
@@ -80,7 +73,6 @@
     <string name="delete_failed_title">Still in Health Connect</string>
     <string name="delete_failed_text">The workout could not be removed from Health Connect, so nothing was deleted. Check the Health permissions and try again, or delete it only in this app.</string>
     <string name="delete_only_in_app">Only in this app</string>
-    <string name="health_connect">Health Connect</string>
     <string name="saved_health_connect">Saved to Health Connect</string>
     <string name="save_failed">Save failed</string>
     <string name="save_pending">Waiting to save</string>
@@ -256,4 +248,9 @@
         <item quantity="one">%1$d ride</item>
         <item quantity="other">%1$d rides</item>
     </plurals>
+    <string name="target_was_reached">Target %1$s reached</string>
+    <string name="target_was_missed">Target %1$s not reached</string>
+    <string name="chart_touch_hint">Tap or drag on the chart for exact values</string>
+    <string name="show_details">Show details</string>
+    <string name="hide_details">Hide details</string>
 </resources>

@@ -724,11 +724,9 @@ private fun FullscreenSpeedGraphCard(state: BridgeState, now: Long, modifier: Mo
                 BoxWithConstraints(chartModifier) {
                     MetricChart(
                         series = remember(series, units) { units.speed(series) },
-                        unit = units.speedUnit,
                         startedAtMillis = state.startedAt?.toEpochMilli() ?: now,
                         endedAtMillis = now,
                         chartHeight = maxOf(maxHeight - 20.dp * LocalDensity.current.fontScale, 24.dp),
-                        showOriginLabels = false,
                         speak = { spoken.speed(units.toKph(it)) },
                     )
                 }
