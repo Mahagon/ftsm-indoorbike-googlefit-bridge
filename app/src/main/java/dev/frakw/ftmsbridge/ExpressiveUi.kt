@@ -351,12 +351,12 @@ private fun ConnectionHero(state: BridgeState, onConnectSetup: () -> Unit, onSca
                 if (busy) {
                     LoadingIndicator(Modifier.size(iconSize), color = MaterialTheme.colorScheme.primary)
                 } else {
-                    val color = MaterialTheme.colorScheme.onSurface
+                    val color = MaterialTheme.colorScheme.onPrimaryContainer
                     Box(Modifier.size(iconSize).background(color.copy(alpha = 0.1f), CircleShape), contentAlignment = Alignment.Center) {
                         Icon(
                             if (state.connection == ConnectionState.ERROR) Icons.Rounded.Warning else Icons.Rounded.Bluetooth,
                             contentDescription = null,
-                            tint = color.copy(alpha = 0.38f),
+                            tint = if (slim) color else color.copy(alpha = 0.38f),
                         )
                     }
                 }
