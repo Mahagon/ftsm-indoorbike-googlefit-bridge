@@ -234,6 +234,17 @@
     <string name="courier_delivered">Delivered</string>
     <string name="courier_goal">Ghost stops at %1$s</string>
     <string name="courier_game_description">Night Courier, a game controlled by your ride</string>
+    <string name="rider_title">Game character</string>
+    <string name="rider_courier">Courier</string>
+    <string name="rider_courier_woman">Female courier</string>
+    <string name="rider_astronaut">Astronaut</string>
+    <string name="rider_bear">Bear</string>
+    <string name="rider_ninja">Ninja</string>
+    <string name="rider_crocodile">Crocodile</string>
+    <string name="rider_fox">Fox</string>
+    <string name="rider_robot">Robot</string>
+    <string name="rider_wizard">Wizard</string>
+    <string name="rider_pirate">Pirate</string>
     <string name="courier_show_controls">Show or hide controls</string>
     <string name="courier_show_metrics">Show live data</string>
     <string name="courier_show_game">Show game</string>

@@ -27,7 +27,13 @@ internal class CourierText(
 internal class CourierHud(val clock: String, val distance: String, val stats: String, val gap: String, val heartRate: String = "")
 
 /** Draws one frame of the game. [cropTop] is the number of rows hidden above the display edge. */
-internal class CourierRenderer(val screen: PixelScreen, private val text: CourierText, private val margin: Int, private val cropTop: Int) {
+internal class CourierRenderer(
+    val screen: PixelScreen,
+    private val text: CourierText,
+    private val margin: Int,
+    private val cropTop: Int,
+    private val rider: Rider = Rider.COURIER,
+) {
     private val width = screen.width
     private val riderX = snap(width * 0.31)
     private val savedColors = IntArray(screen.colors.size)
@@ -215,7 +221,7 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         val y = groundY(world) - 1
         val angle = if (game.ghostWaiting) 1.0 else world / 9.5
         val speed = if (game.ghostWaiting) 0.0 else game.ride.ghost.speedMps * PIXELS_PER_METER
-        screen.cyclist(x, y, Pose(slopeAt(world), angle, 0.0, scene.time, speed), ghost = true)
+        screen.cyclist(rider, x, y, Pose(slopeAt(world), angle, 0.0, scene.time, speed), ghost = true)
         if (game.ghostWaiting) {
             screen.line(x + 3, y - 27, x + 9 + sin(scene.time * 7) * 3, y - 37, Paint.GHOST, GLOW, 2)
         }
@@ -237,7 +243,7 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         saveScreen()
         screen.materials.fill(UNTOUCHED)
         val pose = Pose(slopeAt(scene.riderWorld), game.pedalAngle, scene.riderWorld / 6 % (2 * PI), scene.time, speed)
-        val lantern = screen.cyclist(riderX.toDouble(), ground, pose, ghost = false)
+        val lantern = screen.cyclist(rider, riderX.toDouble(), ground, pose, ghost = false)
         outline(snap(ground))
         val flicker = 1 + 0.03 * sin(scene.time * 17)
         screen.light(lantern.first + 5, lantern.second, (26 + 74 * game.lamp) * flicker, Paint.LAMP, 1.15)

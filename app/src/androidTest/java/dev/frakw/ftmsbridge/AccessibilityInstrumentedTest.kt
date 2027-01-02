@@ -46,6 +46,8 @@ import dev.frakw.ftmsbridge.game.CourierSummary
 import dev.frakw.ftmsbridge.game.CourierSummaryScreen
 import dev.frakw.ftmsbridge.game.Ghost
 import dev.frakw.ftmsbridge.game.NightCourierScreen
+import dev.frakw.ftmsbridge.game.RiderDialog
+import dev.frakw.ftmsbridge.game.RiderSetting
 import dev.frakw.ftmsbridge.heartrate.HeartRateState
 import dev.frakw.ftmsbridge.history.DeleteWorkoutDialog
 import dev.frakw.ftmsbridge.history.DeletionActions
@@ -200,6 +202,9 @@ class AccessibilityInstrumentedTest {
 
     @Test
     fun units() = assertReadable(2f) { UnitsDialog(UnitPreference.AUTOMATIC, {}, {}) }
+
+    @Test
+    fun riders() = assertReadable(2f) { RiderDialog(RiderSetting()) {} }
 
     @Test
     fun spokenUpdates() = assertReadable(2f) { SpokenUpdatesDialog(SpokenUpdateSetting(enabled = true), FakeVoice(VoiceStatus.UNAVAILABLE)) {} }

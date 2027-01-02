@@ -6,10 +6,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,6 +21,7 @@ import dev.frakw.ftmsbridge.R
 import dev.frakw.ftmsbridge.model.BridgeState
 import dev.frakw.ftmsbridge.model.ConnectionState
 import dev.frakw.ftmsbridge.model.IndoorBikeSample
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -51,6 +54,19 @@ class NightCourierInstrumentedTest {
     }
 
     @Test
+    fun riderCanBeChangedDuringTheRide() {
+        var rider by mutableStateOf(Rider.COURIER)
+        showGame(DpSize(412.dp, 892.dp), { RiderSetting(rider) { rider = it } }) {}
+        compose.onNodeWithContentDescription(context.getString(R.string.rider_title)).performClick()
+        compose.onNodeWithText(context.getString(R.string.rider_courier)).assertIsSelected()
+        compose.onNodeWithText(context.getString(R.string.rider_pirate)).performScrollTo().performClick().assertIsSelected()
+        assertEquals(Rider.PIRATE, rider)
+        compose.onNodeWithText(context.getString(R.string.close)).performClick()
+        compose.onNodeWithText(context.getString(R.string.rider_pirate)).assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.stop_save)).assertIsDisplayed()
+    }
+
+    @Test
     fun summaryShowsResultAndCloses() {
         var summary by mutableStateOf<CourierSummary?>(CourierSummary(800.0, 1_900.0, 3, Ghost(600.0, 5.0)))
         compose.setContent {
@@ -64,7 +80,7 @@ class NightCourierInstrumentedTest {
         compose.onNodeWithText(context.getString(R.string.courier_summary_beaten)).assertDoesNotExist()
     }
 
-    private fun showGame(size: DpSize, onStop: () -> Unit) {
+    private fun showGame(size: DpSize, rider: () -> RiderSetting = { RiderSetting() }, onStop: () -> Unit) {
         val now = Instant.now()
         val state = BridgeState(
             connection = ConnectionState.RECORDING,
@@ -76,7 +92,7 @@ class NightCourierInstrumentedTest {
         compose.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
                 FtmsBridgeTheme(dynamicColor = false) {
-                    NightCourierScreen(state, CourierRide("ride", 0.0, Ghost(600.0, 5.0)), {}, {}, onStop)
+                    NightCourierScreen(state, CourierRide("ride", 0.0, Ghost(600.0, 5.0)), {}, {}, onStop, rider())
                 }
             }
         }
