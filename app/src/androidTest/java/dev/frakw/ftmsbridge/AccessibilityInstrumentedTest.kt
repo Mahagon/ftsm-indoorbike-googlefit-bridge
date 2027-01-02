@@ -73,6 +73,8 @@ import dev.frakw.ftmsbridge.speech.VoiceStatus
 import dev.frakw.ftmsbridge.units.UnitPreference
 import dev.frakw.ftmsbridge.units.UnitSystem
 import dev.frakw.ftmsbridge.units.UnitsDialog
+import dev.frakw.ftmsbridge.update.ReleaseInfo
+import dev.frakw.ftmsbridge.update.UpdateStatus
 import dev.frakw.ftmsbridge.update.UpdateUiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertArrayEquals
@@ -101,6 +103,16 @@ class AccessibilityInstrumentedTest {
 
     @Test
     fun homeAtNormalSize() = assertReadable(1f) { Home(ride()) }
+
+    @Test
+    fun updateCard() = assertReadable(2f) { Home(BridgeState(), UPDATE) }
+
+    @Test
+    fun updateCardOnSmallPhoneInGerman() {
+        assertReadable(1.15f, SMALL) { German { Home(BridgeState(), UPDATE) } }
+        compose.onNodeWithText("Zweiter Punkt mit etwas mehr Text, damit er über mehrere Zeilen geht").assertIsDisplayed()
+        compose.onNodeWithText("First point").assertDoesNotExist()
+    }
 
     @Test
     fun liveDataUpright() = assertReadable(2f) { LiveData() }
@@ -247,7 +259,7 @@ class AccessibilityInstrumentedTest {
     private fun Game() = NightCourierScreen(ride(), CourierRide("ride", 0.0, GHOST), {}, {}, {})
 
     @Composable
-    private fun Home(state: BridgeState) = ExpressiveBridgeScreen(
+    private fun Home(state: BridgeState, update: UpdateUiState = UpdateUiState()) = ExpressiveBridgeScreen(
         state = state,
         onConnectSetup = {},
         onScan = {},
@@ -261,8 +273,8 @@ class AccessibilityInstrumentedTest {
         onHistory = {},
         retentionStatus = RetentionStatus(loading = false),
         onRetention = {},
-        updateState = UpdateUiState(),
-        updatesEnabled = false,
+        updateState = update,
+        updatesEnabled = true,
         updateInstallAllowed = true,
         onCheckUpdates = {},
         onStartUpdate = {},
@@ -335,6 +347,19 @@ class AccessibilityInstrumentedTest {
         val SMALL = DpSize(360.dp, 680.dp)
         val SIDEWAYS = DpSize(892.dp, 412.dp)
         val GHOST = Ghost(2_000.0, 5.0)
+        val NOTES = """
+            - First point
+            - Second point with a little more text, so that it takes more than one line
+
+            <details>
+            <summary>Deutsch</summary>
+
+            - Erster Punkt
+            - Zweiter Punkt mit etwas mehr Text, damit er über mehrere Zeilen geht
+
+            </details>
+        """.trimIndent()
+        val UPDATE = UpdateUiState(UpdateStatus.AVAILABLE, ReleaseInfo("v1.2.3", 1_002_003, "v1.2.3", NOTES, "app.apk", "", ""))
         val WORKOUT = WorkoutEntity(id = "ride", startedAtMillis = 1_798_539_000_000, endedAtMillis = 1_798_539_600_000, distanceMeters = 4_640.0)
     }
 }

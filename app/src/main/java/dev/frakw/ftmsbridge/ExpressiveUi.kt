@@ -85,6 +85,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -116,6 +117,7 @@ import dev.frakw.ftmsbridge.units.UnitPreference
 import dev.frakw.ftmsbridge.units.UnitsDialog
 import dev.frakw.ftmsbridge.update.UpdateStatus
 import dev.frakw.ftmsbridge.update.UpdateUiState
+import dev.frakw.ftmsbridge.update.releaseNotePoints
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
@@ -507,7 +509,8 @@ private fun ExpressiveUpdateCard(
             }
             state.release?.let { release ->
                 Text(stringResource(R.string.update_available, release.title), style = MaterialTheme.typography.titleMedium)
-                if (release.notes.isNotBlank()) Text(release.notes, style = MaterialTheme.typography.bodySmall, maxLines = 4)
+                val language = LocalLocale.current.language
+                ReleaseNotes(remember(release.notes, language) { releaseNotePoints(release.notes, language) })
             }
             state.message?.let {
                 Text(it, color = if (state.status == UpdateStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
@@ -542,6 +545,18 @@ private fun ExpressiveUpdateCard(
                 }
 
                 UpdateStatus.IDLE -> Unit
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReleaseNotes(points: List<String>) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        points.forEach { point ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("•", modifier = Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodyMedium)
+                Text(point, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }

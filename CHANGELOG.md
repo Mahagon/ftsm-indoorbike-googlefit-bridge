@@ -3,6 +3,10 @@
 What changed in each version of Stubenrad. The app was called FTMS Bike Bridge
 up to 0.11.0.
 
+## 0.13.1
+
+- Before an update, the app now shows the complete list of what is new, in English or German.
+
 ## 0.13.0
 
 - Google Health now shows a cardio load for rides with heart rate.
