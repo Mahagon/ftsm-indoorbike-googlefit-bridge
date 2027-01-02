@@ -3,7 +3,7 @@
 The game opens when recording starts. You are a courier delivering letters by
 bike at night: your speed moves the world, and your power brightens the lantern.
 
-![Twelve night landscapes in pixel art, among them a forest, a lake, a snowy pass, a canyon, a lantern-lit city, a volcano and floating islands](images/landscapes.png)
+![All 24 night landscapes in pixel art, among them a forest, a snowy pass, a volcano, a coral reef, a fairground, a dragon castle and a star port](images/landscapes.png)
 
 ## Controls
 
@@ -19,7 +19,8 @@ heart beats at your pulse. Sideways, it takes the place of the cadence.
 ## The ghost
 
 The pale rider keeps the pace of your usual ride and stops where you usually
-stop. Ride past that point and glowing scenery begins.
+stop. Ride past that point and you have beaten it: the game says so, and glowing
+scenery begins.
 
 The ghost is based on the median of your last ten rides that lasted at least 30
 seconds and 50 metres, so one very good or bad day hardly changes it. From there
@@ -29,7 +30,7 @@ without a ride it gets easier.
 ## The journey
 
 You deliver a letter every 250 metres and enter a new landscape every kilometre.
-After the twelfth, the route starts over. If the app shows miles, the signs
+After the last one, the route starts over. If the app shows miles, the signs
 between landscapes carry these numbers instead of kilometres:
 
 1. Moonlit forest
@@ -44,6 +45,18 @@ between landscapes carry these numbers instead of kilometres:
 10. Rune moor
 11. Crystal cave
 12. Cloud islands
+13. Mushroom hollow
+14. Savanna
+15. Coral reef
+16. Pumpkin field
+17. Bamboo grove
+18. Fairground
+19. Pyramid desert
+20. Jungle temple
+21. Clockwork town
+22. Candy land
+23. Dragon castle
+24. Star port
 
 Your journey continues from ride to ride. Removing old rides from the history
 does not shorten it.

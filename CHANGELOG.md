@@ -3,6 +3,12 @@
 What changed in each version of Stubenrad. The app was called FTMS Bike Bridge
 up to 0.11.0.
 
+## 0.14.0
+
+- Night Courier has twelve new landscapes, among them a coral reef, a fairground, a dragon castle and a star port. The route is now 24 km long.
+- If you have already ridden more than 12 km in total, your journey may continue in a different landscape.
+- When you pass your ghost, the game now says "Ghost beaten!" instead of "New ground!".
+
 ## 0.13.1
 
 - Before an update, the app now shows the complete list of what is new, in English or German.

@@ -3,6 +3,12 @@
 Was sich in den Versionen von Stubenrad geändert hat. Ältere Versionen stehen nur
 im englischen [Changelog](CHANGELOG.md).
 
+## 0.14.0
+
+- Der Nachtkurier hat zwölf neue Landschaften, darunter Korallenriff, Jahrmarkt, Drachenburg und Sternenhafen. Die Strecke ist jetzt 24 km lang.
+- Wenn du insgesamt schon mehr als 12 km gefahren bist, geht deine Reise eventuell in einer anderen Landschaft weiter.
+- Wenn du deinen Geist überholst, meldet das Spiel jetzt „Geist besiegt!“ statt „Neuland!“.
+
 ## 0.13.1
 
 - Vor einem Update zeigt die App jetzt vollständig und auf Deutsch, was neu ist.

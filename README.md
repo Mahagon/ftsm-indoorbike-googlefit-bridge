@@ -25,7 +25,7 @@ The name joins the German words *Stube* (living room) and *Rad* (bike).
 - Starts recording by itself when you pedal and stops when you are done, even
   with the screen off.
 - Turns every ride into [Night Courier](docs/night-courier.md), a race against
-  your own usual ride through twelve landscapes.
+  your own usual ride through 24 landscapes.
 - Can speak your distance, time and average speed at every kilometre or mile.
 - Shows kilometres or miles, depending on your phone's region or your choice.
 - Keeps your history on the phone. It has no account, no ads and no tracking;
