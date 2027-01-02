@@ -62,6 +62,7 @@ rides in Google Health, [connect it to Health Connect](docs/google-health.md).
 | [Night Courier](docs/night-courier.md) | How the game, the ghost and the landscapes work |
 | [Google Health](docs/google-health.md) | Setup, and what Google Health does and does not show |
 | [Troubleshooting](docs/troubleshooting.md) | Bike not found, missing data, failed updates |
+| [Changelog](CHANGELOG.md) | What changed in each version |
 | [Development](docs/development.md) | Building from source, tests and checks |
 | [Releasing](docs/releasing.md) | Versions, signing and the release workflow |
 

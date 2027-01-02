@@ -5,6 +5,7 @@ on:
     paths: &website
       - "docs/**"
       - "PRIVACY.md"
+      - "CHANGELOG.md"
       - "zensical.toml"
       - ".github/docs/**"
       - ".github/workflows/docs.yml"
