@@ -142,7 +142,7 @@
     <string name="courier_delivered">Zugestellt</string>
     <string name="courier_goal">Geist stoppt bei %1$s</string>
     <string name="courier_game_description">Nachtkurier, ein Spiel, das du mit deiner Fahrt steuerst</string>
-    <string name="rider_title">Spielfigur</string>
+    <string name="rider_title">Avatar</string>
     <string name="rider_courier">Kurier</string>
     <string name="rider_courier_woman">Kurierin</string>
     <string name="rider_astronaut">Astronaut</string>

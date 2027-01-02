@@ -6,7 +6,7 @@ im englischen [Changelog](CHANGELOG.md).
 ## 0.16.0
 
 - Wähle, wer im Nachtkurier fährt: Kurier, Kurierin, Astronaut, Bär, Ninja, Krokodil, Fuchs, Roboter, Zauberer oder Pirat.
-- Tippe im Spiel auf das Gesicht oder im Menü auf „Spielfigur“. Du kannst auch während der Fahrt wechseln.
+- Tippe im Spiel auf das Gesicht oder im Menü auf „Avatar“. Du kannst auch während der Fahrt wechseln.
 
 ## 0.15.0
 
