@@ -7,6 +7,7 @@ im englischen [Changelog](CHANGELOG.md).
 
 - Der Ninja im Nachtkurier trägt sein Schwert jetzt in einer Scheide auf dem Rücken. Vorher sah es aus, als würde es in ihm stecken.
 - Die Schwänze von Krokodil und Fuchs verdecken die Briefkiste nicht mehr.
+- Der Papagei des Piraten sitzt jetzt auf seiner Schulter, statt hinter ihm zu schweben.
 
 ## 0.16.0
 

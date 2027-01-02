@@ -7,6 +7,7 @@ up to 0.11.0.
 
 - The ninja in Night Courier now carries his sword in a sheath on his back. Before, it looked as if it went through him.
 - The tails of the crocodile and the fox no longer cover the letter box.
+- The pirate's parrot now sits on his shoulder instead of floating behind him.
 
 ## 0.16.0
 

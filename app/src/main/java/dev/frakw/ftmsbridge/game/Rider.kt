@@ -385,7 +385,7 @@ internal enum class Rider(@param:StringRes val nameRes: Int, val outfit: Outfit,
             ),
         ),
         behind = {
-            sprite(PARROT, shoulder, -11, -9, mapOf('G' to 0x48b858, 'g' to 0x88e070, 'Y' to 0xf8c848, 'B' to 0x3c80c8, 'R' to 0xe85048, 'e' to Paint.OUTLINE))
+            sprite(PARROT, shoulder, -7, -7, mapOf('G' to 0x48b858, 'g' to 0x88e070, 'Y' to 0xf8c848, 'B' to 0x3c80c8, 'R' to 0xe85048, 'e' to Paint.OUTLINE))
         },
     ),
     ;
@@ -403,11 +403,12 @@ private const val SKIN = 0xf0b88c
 private val PARROT = arrayOf(
     "..RRR..",
     ".RReRY.",
-    ".GGGRY.",
-    "GGGGg..",
+    ".RRRRY.",
+    ".GGGg..",
     "BGGGg..",
     "BBGGg..",
-    "BBGg...",
+    "BBGGg..",
+    "BB.YY..",
     "B......",
 )
 
