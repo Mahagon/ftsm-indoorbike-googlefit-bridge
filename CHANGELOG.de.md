@@ -3,6 +3,10 @@
 Was sich in den Versionen von Stubenrad geändert hat. Ältere Versionen stehen nur
 im englischen [Changelog](CHANGELOG.md).
 
+## 0.15.0
+
+- Wenn du Versionen übersprungen hast, zeigt die App vor dem Update jetzt die Änderungen aller dieser Versionen, nicht nur die der neuesten.
+
 ## 0.14.0
 
 - Der Nachtkurier hat zwölf neue Landschaften, darunter Korallenriff, Jahrmarkt, Drachenburg und Sternenhafen. Die Strecke ist jetzt 24 km lang.

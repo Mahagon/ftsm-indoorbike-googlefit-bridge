@@ -19,7 +19,8 @@ class UpdatePreferencesTest {
 
     @Test
     fun `download survives a restart until it is cleared`() {
-        val release = ReleaseInfo("v1.2.3", 1_002_003, "Title", "Notes", "app.apk", "https://example.com/apk", "https://example.com/sum")
+        val changes = listOf(VersionNotes("v1.2.3", "- \"New\"\n- Äpfel"), VersionNotes("v1.2.2", "- Old"))
+        val release = ReleaseInfo("v1.2.3", 1_002_003, "Title", changes, "app.apk", "https://example.com/apk", "https://example.com/sum")
         preferences.saveDownload(7, release, "abc")
         assertEquals(SavedDownload(7, release, "abc"), UpdatePreferences(context).download())
         preferences.clearDownload()

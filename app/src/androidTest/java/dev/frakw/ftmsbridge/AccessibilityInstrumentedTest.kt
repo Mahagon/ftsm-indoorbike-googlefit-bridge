@@ -76,6 +76,7 @@ import dev.frakw.ftmsbridge.units.UnitsDialog
 import dev.frakw.ftmsbridge.update.ReleaseInfo
 import dev.frakw.ftmsbridge.update.UpdateStatus
 import dev.frakw.ftmsbridge.update.UpdateUiState
+import dev.frakw.ftmsbridge.update.VersionNotes
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -112,6 +113,19 @@ class AccessibilityInstrumentedTest {
         assertReadable(1.15f, SMALL) { German { Home(BridgeState(), UPDATE) } }
         compose.onNodeWithText("Zweiter Punkt mit etwas mehr Text, damit er über mehrere Zeilen geht").assertIsDisplayed()
         compose.onNodeWithText("First point").assertDoesNotExist()
+    }
+
+    @Test
+    fun updateCardListsSkippedVersions() {
+        val changes = (5 downTo 1).map { VersionNotes("v1.2.$it", "- Point of $it") }
+        val update = UPDATE.copy(release = UPDATE.release?.copy(changes = changes))
+        assertReadable(1f) { Home(BridgeState(), update) }
+        compose.onNodeWithText(context.getString(R.string.update)).assertIsDisplayed()
+        for (version in 3..5) compose.onNodeWithText("Point of $version").assertIsDisplayed()
+        compose.onNodeWithText("Point of 2").assertDoesNotExist()
+        compose.onNodeWithText(context.resources.getQuantityString(R.plurals.show_older_versions, 2, 2)).performClick()
+        for (version in 1..5) compose.onNodeWithText("1.2.$version").assertIsDisplayed()
+        compose.onNodeWithText("Point of 1").assertIsDisplayed()
     }
 
     @Test
@@ -359,7 +373,7 @@ class AccessibilityInstrumentedTest {
 
             </details>
         """.trimIndent()
-        val UPDATE = UpdateUiState(UpdateStatus.AVAILABLE, ReleaseInfo("v1.2.3", 1_002_003, "v1.2.3", NOTES, "app.apk", "", ""))
+        val UPDATE = UpdateUiState(UpdateStatus.AVAILABLE, ReleaseInfo("v1.2.3", 1_002_003, "v1.2.3", listOf(VersionNotes("v1.2.3", NOTES)), "app.apk", "", ""))
         val WORKOUT = WorkoutEntity(id = "ride", startedAtMillis = 1_798_539_000_000, endedAtMillis = 1_798_539_600_000, distanceMeters = 4_640.0)
     }
 }

@@ -2,6 +2,8 @@ package dev.frakw.ftmsbridge.update
 
 import android.content.Context
 import androidx.core.content.edit
+import org.json.JSONArray
+import org.json.JSONObject
 
 internal class UpdatePreferences(context: Context) {
     private val values = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
@@ -22,7 +24,7 @@ internal class UpdatePreferences(context: Context) {
         putString("download_tag", release.tag)
         putLong("download_version", release.versionCode)
         putString("download_title", release.title)
-        putString("download_notes", release.notes)
+        putString("download_changes", release.changes.toJson())
         putString("download_name", release.apkName)
         putString("download_apk_url", release.apkUrl)
         putString("download_checksum_url", release.checksumUrl)
@@ -39,7 +41,7 @@ internal class UpdatePreferences(context: Context) {
                 tag,
                 values.getLong("download_version", 0),
                 values.getString("download_title", tag).orEmpty(),
-                values.getString("download_notes", "").orEmpty(),
+                parseSavedChanges(values.getString("download_changes", null)),
                 values.getString("download_name", null) ?: return null,
                 values.getString("download_apk_url", "").orEmpty(),
                 values.getString("download_checksum_url", "").orEmpty(),
@@ -53,7 +55,7 @@ internal class UpdatePreferences(context: Context) {
         remove("download_tag")
         remove("download_version")
         remove("download_title")
-        remove("download_notes")
+        remove("download_changes")
         remove("download_name")
         remove("download_apk_url")
         remove("download_checksum_url")
@@ -63,6 +65,13 @@ internal class UpdatePreferences(context: Context) {
     companion object {
         const val CHECK_INTERVAL = 24 * 60 * 60 * 1_000L
     }
+}
+
+private fun List<VersionNotes>.toJson(): String = JSONArray(map { JSONObject().put("tag", it.tag).put("text", it.text) }).toString()
+
+private fun parseSavedChanges(json: String?): List<VersionNotes> {
+    val saved = JSONArray(json ?: return emptyList())
+    return (0 until saved.length()).map { saved.getJSONObject(it) }.map { VersionNotes(it.getString("tag"), it.getString("text")) }
 }
 
 internal data class SavedDownload(val id: Long, val release: ReleaseInfo, val checksum: String)

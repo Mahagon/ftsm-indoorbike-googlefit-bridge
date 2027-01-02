@@ -26,7 +26,8 @@ be rare, because the build tries Google's mirror before Maven Central.
 ## Write the changelog
 
 The release notes come from `CHANGELOG.md` and `CHANGELOG.de.md`. People read them
-in the app before they install an update, in German if their app is in German.
+in the app before they install an update, in German if their app is in German. If
+they skipped versions, the app lists the notes of each.
 Add the new version at the top of both files:
 
 ```markdown

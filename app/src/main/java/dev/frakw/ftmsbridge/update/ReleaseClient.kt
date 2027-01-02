@@ -1,5 +1,6 @@
 package dev.frakw.ftmsbridge.update
 
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URI
@@ -9,11 +10,14 @@ data class ReleaseInfo(
     val tag: String,
     val versionCode: Long,
     val title: String,
-    val notes: String,
+    val changes: List<VersionNotes>,
     val apkName: String,
     val apkUrl: String,
     val checksumUrl: String,
 )
+
+/** The release notes of one version as written on GitHub. */
+data class VersionNotes(val tag: String, val text: String)
 
 interface ReleaseClient {
     fun latest(): ReleaseInfo
@@ -44,7 +48,33 @@ class GithubReleaseClient : ReleaseClient {
     companion object {
         /** Names the repository by its number, which stays the same when it is renamed. */
         const val LATEST_RELEASE_URL = "https://api.github.com/repositories/1338635073/releases/latest"
+        const val RELEASES_URL = "https://api.github.com/repositories/1338635073/releases?per_page=100"
     }
+}
+
+/**
+ * Adds the notes of all versions after the [installed] one, newest first. They are only for reading, so the update goes
+ * ahead with the notes of the latest version if the list cannot be loaded.
+ */
+internal fun ReleaseClient.withChangesSince(installed: Long, release: ReleaseInfo): ReleaseInfo = try {
+    val changes = parseChanges(text(GithubReleaseClient.RELEASES_URL), installed, release.versionCode)
+    if (changes.any { it.tag == release.tag }) release.copy(changes = changes) else release
+} catch (_: Exception) {
+    release
+}
+
+internal fun parseChanges(json: String, installed: Long, latest: Long): List<VersionNotes> {
+    val releases = JSONArray(json)
+    return (0 until releases.length())
+        .map { releases.getJSONObject(it) }
+        .filterNot { it.optBoolean("draft") || it.optBoolean("prerelease") }
+        .mapNotNull { release ->
+            val tag = release.getString("tag_name")
+            val version = versionCodeOrNull(tag)
+            if (version != null && version > installed && version <= latest) version to VersionNotes(tag, release.optString("body")) else null
+        }
+        .sortedByDescending { it.first }
+        .map { it.second }
 }
 
 internal fun parseRelease(json: String): ReleaseInfo {
@@ -69,7 +99,7 @@ internal fun parseRelease(json: String): ReleaseInfo {
         tag = tag,
         versionCode = versionCode,
         title = value.optString("name").ifBlank { tag },
-        notes = value.optString("body"),
+        changes = listOf(VersionNotes(tag, value.optString("body"))),
         apkName = apkName,
         apkUrl = apkUrl,
         checksumUrl = checksumUrl,
@@ -116,6 +146,12 @@ internal fun versionCode(tag: String): Long {
     val (major, minor, patch) = match.destructured.toList().map(String::toLong)
     if (major > 2_100 || minor > 999 || patch > 999) throw UpdateException("Release version is outside Android limits")
     return major * 1_000_000 + minor * 1_000 + patch
+}
+
+private fun versionCodeOrNull(tag: String): Long? = try {
+    versionCode(tag)
+} catch (_: UpdateException) {
+    null
 }
 
 class UpdateException(message: String) : Exception(message)

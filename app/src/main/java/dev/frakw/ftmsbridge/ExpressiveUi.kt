@@ -76,12 +76,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -509,8 +511,6 @@ private fun ExpressiveUpdateCard(
             }
             state.release?.let { release ->
                 Text(stringResource(R.string.update_available, release.title), style = MaterialTheme.typography.titleMedium)
-                val language = LocalLocale.current.language
-                ReleaseNotes(remember(release.notes, language) { releaseNotePoints(release.notes, language) })
             }
             state.message?.let {
                 Text(it, color = if (state.status == UpdateStatus.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
@@ -546,9 +546,35 @@ private fun ExpressiveUpdateCard(
 
                 UpdateStatus.IDLE -> Unit
             }
+            // Below the buttons, which stay in reach however many versions there are.
+            state.release?.let { release ->
+                val language = LocalLocale.current.language
+                val changes = remember(release.changes, language) {
+                    release.changes.map { it.tag.removePrefix("v") to releaseNotePoints(it.text, language) }.filter { it.second.isNotEmpty() }
+                }
+                ReleaseChanges(changes)
+            }
         }
     }
 }
+
+/** Lists the points of each version, newest first. After a long break the older versions stay folded, so the rest of the screen is not pushed too far down. */
+@Composable
+private fun ReleaseChanges(changes: List<Pair<String, List<String>>>) {
+    var showAll by rememberSaveable { mutableStateOf(false) }
+    val shown = if (showAll) changes else changes.take(VERSIONS_SHOWN)
+    for ((version, points) in shown) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // The line above already names a single version.
+            if (changes.size > 1) Text(version, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+            ReleaseNotes(points)
+        }
+    }
+    val hidden = changes.size - shown.size
+    if (hidden > 0) TextButton(onClick = { showAll = true }) { Text(pluralStringResource(R.plurals.show_older_versions, hidden, hidden)) }
+}
+
+private const val VERSIONS_SHOWN = 3
 
 @Composable
 private fun ReleaseNotes(points: List<String>) {

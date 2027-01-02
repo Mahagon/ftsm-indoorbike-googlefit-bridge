@@ -3,6 +3,10 @@
 What changed in each version of Stubenrad. The app was called FTMS Bike Bridge
 up to 0.11.0.
 
+## 0.15.0
+
+- If you skipped versions, the app now lists the changes of all of them before you update, not only those of the latest.
+
 ## 0.14.0
 
 - Night Courier has twelve new landscapes, among them a coral reef, a fairground, a dragon castle and a star port. The route is now 24 km long.
