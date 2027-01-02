@@ -6,6 +6,7 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.PowerRecord
 import androidx.health.connect.client.records.SpeedRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
@@ -35,14 +36,26 @@ class HealthConnectWorkoutWriter(
             HealthPermission.getWritePermission(TotalCaloriesBurnedRecord::class),
         )
 
+    private val heartRatePermission = HealthPermission.getWritePermission(HeartRateRecord::class)
+
+    /** Heart rate is optional, so that rides are still saved for everyone who does not allow it. */
+    val requestedPermissions: Set<String> = permissions + heartRatePermission
+
     override suspend fun hasPermissions(): Boolean = client.permissionController.getGrantedPermissions().containsAll(permissions)
 
+    suspend fun canWriteHeartRate(): Boolean = heartRatePermission in client.permissionController.getGrantedPermissions()
+
     suspend fun write(value: WorkoutWithSamples) {
-        mapper.map(value, appContext.getString(R.string.indoor_bike)).chunked(1000).forEach { client.insertRecords(it) }
+        val heartRateAllowed = canWriteHeartRate()
+        mapper.map(value, appContext.getString(R.string.indoor_bike))
+            .filter { heartRateAllowed || it !is HeartRateRecord }
+            .chunked(1000)
+            .forEach { client.insertRecords(it) }
     }
 
     override suspend fun remove(workout: WorkoutEntity) {
-        mapper.clientRecordIds(workout).forEach { (type, ids) ->
+        val heartRateAllowed = canWriteHeartRate()
+        mapper.clientRecordIds(workout).filterKeys { heartRateAllowed || it != HeartRateRecord::class }.forEach { (type, ids) ->
             ids.chunked(1000).forEach { client.deleteRecords(type, recordIdsList = emptyList(), clientRecordIdsList = it) }
         }
     }

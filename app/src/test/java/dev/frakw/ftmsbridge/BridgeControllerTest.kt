@@ -621,6 +621,8 @@ class BridgeControllerTest {
 
         override suspend fun pendingSync() = workouts.values.filter { it.state == WorkoutEntity.STATE_COMPLETE && !it.synced }
 
+        override suspend fun queueRidesWithHeartRate() = Unit
+
         override suspend fun markSynced(id: String) {
             workouts[id]?.let { workouts[id] = it.copy(synced = true) }
         }

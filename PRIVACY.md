@@ -30,7 +30,7 @@ This feature is optional and off by default. If you turn it on, the app passes t
 
 ## Health Connect
 
-With your permission, completed workouts are written to the on-device Health Connect store as stationary cycling exercise sessions. Available data can include exercise time, distance, speed, cycling cadence, power, and total calories. The app also reads its own exercise-session and distance records from Health Connect when you ask it to verify a saved workout.
+With your permission, completed workouts are written to the on-device Health Connect store as stationary cycling exercise sessions. Available data can include exercise time, distance, speed, cycling cadence, power, total calories, and heart rate. Heart rate has its own permission; without it, workouts are saved without heart rate. The app also reads its own exercise-session and distance records from Health Connect when you ask it to verify a saved workout.
 
 You can grant or revoke access in Android's Health Connect settings. Revoking access stops future access but does not automatically remove records already written to Health Connect. Delete the workout in the app's history, or the records in Health Connect, if you no longer want them there. Other apps can access these records only when you grant those apps the corresponding Health Connect permissions.
 

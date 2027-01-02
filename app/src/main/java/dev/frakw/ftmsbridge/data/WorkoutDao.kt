@@ -97,6 +97,16 @@ interface WorkoutDao {
     @Query("SELECT * FROM workouts WHERE state = 'COMPLETE' AND synced = 0 ORDER BY startedAtMillis")
     suspend fun pendingSync(): List<WorkoutEntity>
 
+    /** Exports finished rides again whose heart rate is still there. Rides without their samples must stay as they are. */
+    @Query(
+        """
+        UPDATE workouts SET synced = 0, syncError = NULL
+        WHERE state = 'COMPLETE'
+            AND EXISTS (SELECT 1 FROM samples WHERE workoutId = workouts.id AND heartRateBpm IS NOT NULL)
+        """,
+    )
+    suspend fun queueRidesWithHeartRate()
+
     @Query("UPDATE workouts SET synced = 1, syncError = NULL WHERE id = :id")
     suspend fun markSynced(id: String)
 

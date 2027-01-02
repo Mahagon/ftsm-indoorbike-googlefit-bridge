@@ -17,6 +17,7 @@ class HealthSyncWorker(
             app.retention.enforce()
             return Result.failure()
         }
+        app.healthExportLock.withLock { app.heartRateBackfill.update(app.healthWriter.canWriteHeartRate()) }
         var retry = false
         app.database.workouts().pendingSync().forEach { workout ->
             try {

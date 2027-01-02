@@ -29,5 +29,8 @@ is open. That saves the tracker's battery and leaves it free for other devices.
 ## Where you see it
 
 Your heart rate appears in the live data, in Night Courier and in the workout
-details. It is not written to Health Connect, because the tracker's own app
-usually does that already. This also goes for the heart rate from a bike.
+details.
+
+The app also saves it to Health Connect together with the ride, if you allow it.
+Google Health needs it there to [calculate the cardio load](google-health.md#get-the-cardio-load)
+of the ride. This also goes for the heart rate from a bike.
