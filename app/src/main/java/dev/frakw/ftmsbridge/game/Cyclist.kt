@@ -47,6 +47,9 @@ internal fun PixelScreen.cyclist(rider: Rider, x: Double, y: Double, pose: Pose,
         block(foot, -1, 1, 4, 2, Paint.OUTLINE)
     }
 
+    val lift = (pose.speed / 90).coerceIn(0.0, 1.0)
+    val figure = Figure(this, hip, shoulder, head, pose, lift, ghost)
+    rider.tail(figure)
     leg(pose.pedalAngle + PI, outfit.trousersDark)
     for (hub in arrayOf(rear, front)) {
         ring(hub.x, hub.y, 6, tint(Paint.TYRE), material)
@@ -78,8 +81,6 @@ internal fun PixelScreen.cyclist(rider: Rider, x: Double, y: Double, pose: Pose,
         block(rear, -3, -16, 4, 2, Paint.LETTER)
     }
 
-    val lift = (pose.speed / 90).coerceIn(0.0, 1.0)
-    val figure = Figure(this, hip, shoulder, head, pose, lift, ghost)
     outfit.scarf?.let { figure.ribbon(shoulder, -1, 11, it, outfit.scarfDark) }
     rider.behind(figure)
     for (i in 0..10) {
