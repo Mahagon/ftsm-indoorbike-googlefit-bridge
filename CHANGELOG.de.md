@@ -3,6 +3,12 @@
 Was sich in den Versionen von Stubenrad geändert hat. Ältere Versionen stehen nur
 im englischen [Changelog](CHANGELOG.md).
 
+## 0.16.1
+
+- Der Ninja im Nachtkurier trägt sein Schwert jetzt in einer Scheide auf dem Rücken. Vorher sah es aus, als würde es in ihm stecken.
+- Die Schwänze von Krokodil und Fuchs verdecken die Briefkiste nicht mehr.
+- Der Papagei des Piraten sitzt jetzt auf seiner Schulter, statt hinter ihm zu schweben.
+
 ## 0.16.0
 
 - Wähle, wer im Nachtkurier fährt: Kurier, Kurierin, Astronaut, Bär, Ninja, Krokodil, Fuchs, Roboter, Zauberer oder Pirat.

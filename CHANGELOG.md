@@ -3,6 +3,12 @@
 What changed in each version of Stubenrad. The app was called FTMS Bike Bridge
 up to 0.11.0.
 
+## 0.16.1
+
+- The ninja in Night Courier now carries his sword in a sheath on his back. Before, it looked as if it went through him.
+- The tails of the crocodile and the fox no longer cover the letter box.
+- The pirate's parrot now sits on his shoulder instead of floating behind him.
+
 ## 0.16.0
 
 - Choose who rides in Night Courier: courier, female courier, astronaut, bear, ninja, crocodile, fox, robot, wizard or pirate.

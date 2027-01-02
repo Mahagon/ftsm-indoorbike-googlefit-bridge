@@ -35,9 +35,10 @@ internal class Head(
 
 /**
  * Who rides the bike. All riders share the bike, the movement and the speed.
- * To add one, append it here with its name in both languages; [behind] draws tails, packs and the like behind the body.
+ * To add one, append it here with its name in both languages; [behind] draws packs and the like behind the body,
+ * [tail] also goes behind the letter box, which has to stay visible.
  */
-internal enum class Rider(@param:StringRes val nameRes: Int, val outfit: Outfit, val head: Head, val behind: Figure.() -> Unit = {}) {
+internal enum class Rider(@param:StringRes val nameRes: Int, val outfit: Outfit, val head: Head, val behind: Figure.() -> Unit = {}, val tail: Figure.() -> Unit = {}) {
     COURIER(
         R.string.rider_courier,
         Outfit(
@@ -196,10 +197,12 @@ internal enum class Rider(@param:StringRes val nameRes: Int, val outfit: Outfit,
             ),
         ),
         behind = {
-            bar(shoulder, -12, -10, 1, 9, 0xb8c0d0, 2)
-            bar(shoulder, -12, -10, -9, -6, 0xa84050, 2)
-            bar(shoulder, -11, -5, -7, -8, 0xe8c058)
-            ribbon(head, -4, 12, 0xe04450, 0xa02c3c, dy = -3)
+            ribbon(head, -4, 9, 0xe04450, 0xa02c3c, dy = -3)
+            // Sheathed and along the back. A bare blade across it looked as if it went through him.
+            bar(shoulder, -12, 7, -7, -4, 0x6c4c94, 2)
+            bar(shoulder, -12, 7, -12, 6, 0xe8c058, 2)
+            bar(shoulder, -6, -6, -4, -12, 0xf0e8d8, 2)
+            bar(shoulder, -9, -6, -4, -4, 0xe8c058, 2)
         },
     ),
     CROCODILE(
@@ -231,9 +234,9 @@ internal enum class Rider(@param:StringRes val nameRes: Int, val outfit: Outfit,
             ),
         ),
         behind = {
-            tail(length = 19, rise = 9.0, thickness = { 7 - it / 3 }, color = { if (it % 4 < 2) 0x4c9048 else 0x3c783c })
             for (k in 0 until 4) block(shoulder, -5.0 - k * 1.3, 1.0 + k * 2.5, 2, 2, 0x346838)
         },
+        tail = { drawTail(length = 20, rise = 17.0, thickness = { 8 - it / 3 }, color = { if (it % 4 < 2) 0x4c9048 else 0x3c783c }) },
     ),
     FOX(
         R.string.rider_fox,
@@ -264,8 +267,8 @@ internal enum class Rider(@param:StringRes val nameRes: Int, val outfit: Outfit,
                 "..WWWWW.....",
             ),
         ),
-        behind = {
-            tail(length = 20, rise = 11.0, thickness = { snap(3 + sin(it * 0.17) * 6) }, color = {
+        tail = {
+            drawTail(length = 20, rise = 17.0, thickness = { snap(3 + sin(it * 0.165) * 7) }, color = {
                 if (it > 14) {
                     0xfff0e0
                 } else if (it % 5 == 4) {
@@ -382,7 +385,7 @@ internal enum class Rider(@param:StringRes val nameRes: Int, val outfit: Outfit,
             ),
         ),
         behind = {
-            sprite(PARROT, shoulder, -11, -9, mapOf('G' to 0x48b858, 'g' to 0x88e070, 'Y' to 0xf8c848, 'B' to 0x3c80c8, 'R' to 0xe85048, 'e' to Paint.OUTLINE))
+            sprite(PARROT, shoulder, -7, -7, mapOf('G' to 0x48b858, 'g' to 0x88e070, 'Y' to 0xf8c848, 'B' to 0x3c80c8, 'R' to 0xe85048, 'e' to Paint.OUTLINE))
         },
     ),
     ;
@@ -400,16 +403,17 @@ private const val SKIN = 0xf0b88c
 private val PARROT = arrayOf(
     "..RRR..",
     ".RReRY.",
-    ".GGGRY.",
-    "GGGGg..",
+    ".RRRRY.",
+    ".GGGg..",
     "BGGGg..",
     "BBGGg..",
-    "BBGg...",
+    "BBGGg..",
+    "BB.YY..",
     "B......",
 )
 
 /** A tail that starts at the hip, curves up by [rise] pixels and swings a little. */
-private fun Figure.tail(length: Int, rise: Double, thickness: (Int) -> Int, color: (Int) -> Int) {
+private fun Figure.drawTail(length: Int, rise: Double, thickness: (Int) -> Int, color: (Int) -> Int) {
     for (k in 0 until length) {
         val share = k / length.toDouble()
         val swing = sin(pose.time * 5 - k * 0.25) * share * 2
