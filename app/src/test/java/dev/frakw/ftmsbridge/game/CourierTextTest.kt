@@ -22,7 +22,7 @@ class CourierTextTest {
             val configuration = Configuration(context.resources.configuration).apply { setLocale(locale) }
             val resources = context.createConfigurationContext(configuration).resources
             val words = LANDSCAPES.map { resources.getString(it.nameRes) } +
-                resources.getString(R.string.courier_new_ground) +
+                resources.getString(R.string.courier_ghost_beaten) +
                 resources.getString(R.string.courier_delivered) +
                 UnitSystem.entries.flatMap { units ->
                     val text = CourierText(emptyList(), "", "", "", units)

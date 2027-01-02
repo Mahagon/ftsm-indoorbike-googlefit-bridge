@@ -55,7 +55,7 @@ kilometres or miles. It can also [speak your progress](usage.md#spoken-updates)
 at every kilometre or mile.
 
 In [Night Courier](night-courier.md) your speed moves the world. You deliver
-letters through twelve landscapes and race the ghost of your own usual ride.
+letters through 24 landscapes and race the ghost of your own usual ride.
 
 ## Your data stays with you
 

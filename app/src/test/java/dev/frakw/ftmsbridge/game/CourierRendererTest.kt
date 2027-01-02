@@ -8,7 +8,7 @@ import java.io.File
 
 /** Also writes every picture to build/reports/night-courier, which is the quickest way to look at a new landscape. */
 class CourierRendererTest {
-    private val text = CourierText(LANDSCAPES.indices.map { "LANDSCAPE $it" }, "NEW GROUND!", "DELIVERED", "GHOST STOPS AT 0.50 KM")
+    private val text = CourierText(LANDSCAPES.indices.map { "LANDSCAPE $it" }, "GHOST BEATEN!", "DELIVERED", "GHOST STOPS AT 0.50 KM")
 
     @Test
     fun `every landscape draws a full and distinct picture`() {
