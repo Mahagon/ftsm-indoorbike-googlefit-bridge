@@ -113,7 +113,7 @@ class UpdateViewModel(
                 val newer = release.versionCode > BuildConfig.VERSION_CODE
                 val dismissed = preferences.isDismissed(release.tag, clock.millis())
                 mutableState.value = when {
-                    newer && (manual || !dismissed) -> UpdateUiState(UpdateStatus.AVAILABLE, release)
+                    newer && (manual || !dismissed) -> UpdateUiState(UpdateStatus.AVAILABLE, client.withChangesSince(BuildConfig.VERSION_CODE.toLong(), release))
                     manual && !newer -> UpdateUiState(UpdateStatus.UP_TO_DATE, message = getApplication<Application>().getString(R.string.latest_version))
                     else -> UpdateUiState()
                 }

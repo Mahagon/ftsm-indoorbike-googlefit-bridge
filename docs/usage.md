@@ -133,7 +133,8 @@ app, so the app warns you above 20 MiB.
 
 The app checks GitHub for a new release each time it starts, and once a day while
 it stays open. **Check updates** in the menu checks right away. The update card
-lists what is new; the [changelog](changelog.md) has all versions.
+lists what is new in every version since yours, the newest first. The
+[changelog](changelog.md) has all versions.
 
 1. Tap **Update** to download the release.
 2. The app verifies the checksum, package, version and signing certificate.

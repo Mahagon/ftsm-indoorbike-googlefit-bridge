@@ -84,6 +84,40 @@ class ReleaseClientTest {
         assertFalse(shouldAutomaticCheck(debug = false, UpdateStatus.READY, lastCheck = 0, now = day, starting = false))
     }
 
+    @Test
+    fun `lists every version after the installed one, newest first`() {
+        val json = releasesJson("v0.9.0", "v0.10.1", "v0.11.0", "v0.10.0", "nightly", "v0.12.0")
+        assertEquals(listOf("v0.11.0", "v0.10.1"), parseChanges(json, versionCode("v0.10.0"), versionCode("v0.11.0")).map { it.tag })
+    }
+
+    @Test
+    fun `leaves out drafts and prereleases`() {
+        val json = """[{"tag_name": "v1.2.0", "draft": true}, {"tag_name": "v1.1.0", "prerelease": true}, {"tag_name": "v1.0.0", "body": "- A"}]"""
+        assertEquals(listOf(VersionNotes("v1.0.0", "- A")), parseChanges(json, 0, versionCode("v1.2.0")))
+    }
+
+    @Test
+    fun `an update keeps its own notes when the list is missing or outdated`() {
+        val release = parseRelease(releaseJson())
+        assertEquals(listOf(VersionNotes("v1.2.3", "Changes")), release.changes)
+        for (answer in listOf({ throw UpdateException("offline") }, { "no json" }, { releasesJson("v1.2.2") })) {
+            assertEquals(release, client(answer).withChangesSince(0, release))
+        }
+        val complete = client { releasesJson("v1.2.3", "v1.2.2", "v1.2.1") }.withChangesSince(versionCode("v1.2.1"), release)
+        assertEquals(listOf("v1.2.3", "v1.2.2"), complete.changes.map { it.tag })
+    }
+
+    private fun client(answer: () -> String) = object : ReleaseClient {
+        override fun latest() = error("not needed")
+
+        override fun text(url: String): String {
+            requireTrustedReleaseUrl(url)
+            return answer()
+        }
+    }
+
+    private fun releasesJson(vararg tags: String) = tags.joinToString(",", "[", "]") { """{"tag_name": "$it", "body": "- Changes of $it"}""" }
+
     private fun releaseJson() = """
         {
           "tag_name": "v1.2.3",

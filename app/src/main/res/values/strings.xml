@@ -152,7 +152,7 @@
     <string name="share_diagnostics_chooser">Share diagnostics</string>
     <string name="diagnostics_share_privacy">The shared report can include the bike name, Bluetooth address, signal strength, raw bike data, timestamps, and connection log. It is sent only to the app you select.</string>
     <string name="privacy_title">Privacy and data usage</string>
-    <string name="privacy_last_updated">Last updated: December 31, 2026</string>
+    <string name="privacy_last_updated">Last updated: January 2, 2027</string>
     <string name="privacy_summary">Stubenrad has no accounts, advertising, analytics, data sales, or developer-operated data server. Workout data and device information are not sent to the maintainer automatically.</string>
     <string name="privacy_bluetooth_title">Bluetooth and bike data</string>
     <string name="privacy_bluetooth_body">The app scans for FTMS bikes and temporarily handles their name, Bluetooth address, and signal strength. The selected bike address is kept in private app preferences for reconnection. While connected, the app handles timestamps, speed, cadence, power, distance, energy, and heart rate values supplied by the bike. If you set up a heart rate monitor, the app also keeps its name and address and receives your heart rate while the bike is connected or the setup is open. Scans are not used to determine location.</string>
@@ -163,7 +163,7 @@
     <string name="privacy_backup_title">Backup and device transfer</string>
     <string name="privacy_backup_body">The workout database is eligible for Android cloud backup only when the device provides the required encryption capabilities, and for Android device-to-device transfer. Android and the connected Google account control these operations; the app maintainer cannot inspect or initiate them. App preferences, including the remembered bike and heart rate monitor, are excluded from the backup rules.</string>
     <string name="privacy_updates_title">GitHub update requests</string>
-    <string name="privacy_updates_body">Signed releases ask GitHub for the latest release each time the app starts, once every 24 hours while it stays open, and when an update check is requested manually. APK and checksum downloads occur only after you choose to update. Workout, bike, and diagnostic data are not attached, but GitHub receives ordinary network information such as the IP address.</string>
+    <string name="privacy_updates_body">Signed releases ask GitHub for the latest release each time the app starts, once every 24 hours while it stays open, and when an update check is requested manually. If there is a newer version, they also load the release notes since the installed one. APK and checksum downloads occur only after you choose to update. Workout, bike, and diagnostic data are not attached, but GitHub receives ordinary network information such as the IP address.</string>
     <string name="privacy_diagnostics_title">Diagnostic sharing</string>
     <string name="privacy_diagnostics_body">Diagnostics remain in memory and are not uploaded automatically. Sharing opens the Android chooser and can include timestamps, connection details, bike name, Bluetooth address, signal strength, discovered characteristics, and raw FTMS data. The selected recipient then handles the report under its own privacy practices.</string>
     <string name="privacy_deletion_title">Retention and deletion</string>
@@ -178,6 +178,10 @@
     <string name="exit_fullscreen">Exit fullscreen</string>
     <string name="app_update">App update</string>
     <string name="update_available">%1$s is available</string>
+    <plurals name="show_older_versions">
+        <item quantity="one">Show %1$d older version</item>
+        <item quantity="other">Show %1$d older versions</item>
+    </plurals>
     <string name="checking_updates">Checking for updates…</string>
     <string name="downloading_progress">Downloading… %1$s</string>
     <string name="update">Update</string>
