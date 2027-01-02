@@ -1,16 +1,28 @@
 package dev.frakw.ftmsbridge.game
 
 import androidx.annotation.StringRes
+import dev.frakw.ftmsbridge.game.landscape.BambooGrove
+import dev.frakw.ftmsbridge.game.landscape.CandyLand
 import dev.frakw.ftmsbridge.game.landscape.CherryGarden
+import dev.frakw.ftmsbridge.game.landscape.ClockworkTown
 import dev.frakw.ftmsbridge.game.landscape.CloudIslands
+import dev.frakw.ftmsbridge.game.landscape.CoralReef
 import dev.frakw.ftmsbridge.game.landscape.CrystalCave
+import dev.frakw.ftmsbridge.game.landscape.DragonCastle
 import dev.frakw.ftmsbridge.game.landscape.EmberMountain
+import dev.frakw.ftmsbridge.game.landscape.Fairground
 import dev.frakw.ftmsbridge.game.landscape.FrostPass
+import dev.frakw.ftmsbridge.game.landscape.JungleTemple
 import dev.frakw.ftmsbridge.game.landscape.LanternCity
 import dev.frakw.ftmsbridge.game.landscape.MoonlitForest
+import dev.frakw.ftmsbridge.game.landscape.MushroomHollow
+import dev.frakw.ftmsbridge.game.landscape.PumpkinField
+import dev.frakw.ftmsbridge.game.landscape.PyramidDesert
 import dev.frakw.ftmsbridge.game.landscape.RedCanyon
 import dev.frakw.ftmsbridge.game.landscape.RuneMoor
+import dev.frakw.ftmsbridge.game.landscape.Savanna
 import dev.frakw.ftmsbridge.game.landscape.SilverLake
+import dev.frakw.ftmsbridge.game.landscape.StarPort
 import dev.frakw.ftmsbridge.game.landscape.WhaleCoast
 import dev.frakw.ftmsbridge.game.landscape.WindmillFields
 
@@ -71,6 +83,18 @@ internal val LANDSCAPES: List<Landscape> = listOf(
     RuneMoor,
     CrystalCave,
     CloudIslands,
+    MushroomHollow,
+    Savanna,
+    CoralReef,
+    PumpkinField,
+    BambooGrove,
+    Fairground,
+    PyramidDesert,
+    JungleTemple,
+    ClockworkTown,
+    CandyLand,
+    DragonCastle,
+    StarPort,
 )
 
 internal fun landscapeAt(kilometre: Int): Landscape = LANDSCAPES[Math.floorMod(kilometre, LANDSCAPES.size)]

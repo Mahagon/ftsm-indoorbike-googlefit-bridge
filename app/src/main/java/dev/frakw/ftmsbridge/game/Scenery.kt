@@ -6,6 +6,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** Drawing shared by the landscapes. Layers scroll by a whole number of pixels so nothing jitters. */
 internal fun PixelScreen.sky(stops: IntArray, bottom: Int) {
@@ -125,5 +126,30 @@ internal fun PixelScreen.water(camera: Double, time: Double, top: Int, deep: Int
             val away = abs(x - moon)
             if (away < half && sin(y * 2.4 + time * 2 + sin(x * 0.5 + time)) > 0.1 + away / half * 0.7) px(x, y, glint)
         }
+    }
+}
+
+/** Half an ellipse standing on its flat side, lit from the right like everything below the moon. */
+internal fun PixelScreen.dome(x: Double, top: Double, half: Double, rows: Int, color: Int, light: Int, material: Float = UNLIT) {
+    for (row in 0 until rows) {
+        val reach = half * sqrt(1 - (1 - (row + 1.0) / rows).pow(2))
+        rect(x - reach, top + row, snap(reach * 2) + 1, 1, color, material)
+        rect(x + reach * 0.3, top + row, snap(reach * 0.5), 1, light, material)
+    }
+}
+
+/** A shape that widens evenly from [from] to [to] pixels on each side, such as a tower, a tent or a pyramid. */
+internal fun PixelScreen.taper(x: Double, top: Double, rows: Int, from: Double, to: Double, color: Int, light: Int, material: Float = UNLIT) {
+    for (row in 0 until rows) {
+        val half = from + (to - from) * row / rows
+        rect(x - half, top + row, snap(half * 2) + 1, 1, color, material)
+        rect(x + half * 0.25, top + row, snap(half * 0.75) + 1, 1, light, material)
+    }
+}
+
+/** Draws every # of [rows]. */
+internal fun PixelScreen.sprite(rows: Array<String>, x: Double, y: Double, color: Int, material: Float = UNLIT, scale: Int = 1) {
+    rows.forEachIndexed { row, line ->
+        line.forEachIndexed { column, cell -> if (cell == '#') rect(x + column * scale, y + row * scale, scale, scale, color, material) }
     }
 }

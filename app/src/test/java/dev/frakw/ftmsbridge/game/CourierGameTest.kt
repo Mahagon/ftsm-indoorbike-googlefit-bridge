@@ -120,7 +120,7 @@ class CourierGameTest {
         assertTrue(hud.gap.endsWith(" FT"))
 
         val miles = CourierText(emptyList(), "", "", "", UnitSystem.IMPERIAL)
-        assertEquals(listOf("NO 2", "NO 12", "NO 1"), listOf(1, 11, 12).map(miles::gate))
+        assertEquals(listOf("NO 2", "NO 24", "NO 1"), listOf(1, 23, 24).map(miles::gate))
         assertEquals("3 KM", CourierText(emptyList(), "", "", "").gate(3))
     }
 
