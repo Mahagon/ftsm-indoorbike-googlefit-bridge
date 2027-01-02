@@ -4,6 +4,7 @@ import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseLap
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.PowerRecord
 import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SpeedRecord
@@ -101,6 +102,16 @@ class HealthConnectRecordMapper(
         if (powers.isNotEmpty()) {
             records += PowerRecord(start, startOffset, end, endOffset, powers, metadata("power"))
         }
+        // Google Health calculates the cardio load of a workout only from heart rate written by the same app.
+        val heartRates =
+            samples.mapNotNull { row ->
+                row.heartRateBpm?.takeIf { it in HEART_RATES }?.let {
+                    HeartRateRecord.Sample(Instant.ofEpochMilli(row.timestampMillis), it.toLong())
+                }
+            }
+        if (heartRates.isNotEmpty()) {
+            records += HeartRateRecord(start, startOffset, end, endOffset, heartRates, metadata("heart-rate"))
+        }
         return records
     }
 
@@ -115,6 +126,7 @@ class HealthConnectRecordMapper(
             SpeedRecord::class to listOf("${workout.id}:speed"),
             CyclingPedalingCadenceRecord::class to listOf("${workout.id}:cadence"),
             PowerRecord::class to listOf("${workout.id}:power"),
+            HeartRateRecord::class to listOf("${workout.id}:heart-rate"),
         )
     }
 
@@ -168,5 +180,8 @@ class HealthConnectRecordMapper(
 
     companion object {
         const val CLIENT_RECORD_VERSION = 4L
+
+        /** Health Connect rejects the whole record if one value is outside this range. */
+        private val HEART_RATES = 1..300
     }
 }

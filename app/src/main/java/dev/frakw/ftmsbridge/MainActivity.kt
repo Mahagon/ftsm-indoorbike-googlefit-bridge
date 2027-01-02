@@ -210,7 +210,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel = historyViewModel,
                                 export = app.rideExport,
                                 onBack = { destination = detailOrigin },
-                                onRetrySync = { healthLauncher.launch(app.healthWriter.permissions) },
+                                onRetrySync = { healthLauncher.launch(app.healthWriter.requestedPermissions) },
                             )
                         }
 
@@ -227,7 +227,7 @@ class MainActivity : ComponentActivity() {
                             onConnect = app.controller::connect,
                             onStart = {
                                 if (hasBluetoothPermissions()) {
-                                    healthLauncher.launch(app.healthWriter.permissions)
+                                    healthLauncher.launch(app.healthWriter.requestedPermissions)
                                     app.controller.startWorkout()
                                 } else {
                                     ensureBluetooth()
@@ -236,7 +236,7 @@ class MainActivity : ComponentActivity() {
                             onStop = app.controller::stopWorkout,
                             onMonitoringChanged = ::setMonitoringEnabled,
                             onTargetChanged = app.controller::setNextWorkoutTarget,
-                            onHealthPermissions = { healthLauncher.launch(app.healthWriter.permissions) },
+                            onHealthPermissions = { healthLauncher.launch(app.healthWriter.requestedPermissions) },
                             onPrivacy = { startActivity(Intent(this, PrivacyActivity::class.java)) },
                             onHistory = { destination = DESTINATION_HISTORY },
                             retentionStatus = retentionStatus,

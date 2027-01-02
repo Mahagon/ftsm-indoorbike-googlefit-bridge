@@ -3,6 +3,7 @@ package dev.frakw.ftmsbridge.health
 import androidx.health.connect.client.records.CyclingPedalingCadenceRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.HeartRateRecord
 import androidx.health.connect.client.records.PowerRecord
 import androidx.health.connect.client.records.SpeedRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
@@ -68,7 +69,7 @@ class HealthConnectRecordMapperTest {
         val ride = workout(distance = 900.0, samples = emptyList()).let {
             it.copy(
                 workout = it.workout.copy(endedAtMillis = start + 180_000, caloriesKcal = 20.0),
-                samples = (1..179).map { second -> sample(start + second * 1_000L).copy(sessionDistanceMeters = second * 5.0) },
+                samples = (1..179).map { second -> sample(start + second * 1_000L).copy(sessionDistanceMeters = second * 5.0, heartRateBpm = 120) },
             )
         }
         val written = mapper.map(ride).groupBy({ it::class }, { it.metadata.clientRecordId })
@@ -115,6 +116,16 @@ class HealthConnectRecordMapperTest {
         assertEquals(session.startTime, lap.startTime)
         assertEquals(session.endTime, lap.endTime)
         assertEquals(321.5, requireNotNull(lap.length).inMeters, 0.001)
+    }
+
+    @Test
+    fun exportsHeartRateWithinTheRangeHealthConnectAccepts() {
+        val rates = listOf(null, 0, 1, 128, 300, 301)
+        val samples = rates.mapIndexed { index, bpm -> sample(start + index * 1_000L).copy(heartRateBpm = bpm) }
+        val heartRate = mapper.map(workout(samples = samples)).filterIsInstance<HeartRateRecord>().single()
+        assertEquals(listOf(1L, 128L, 300L), heartRate.samples.map { it.beatsPerMinute })
+        assertEquals(start + 2_000, heartRate.samples.first().time.toEpochMilli())
+        assertEquals("ride-1:heart-rate", heartRate.metadata.clientRecordId)
     }
 
     @Test

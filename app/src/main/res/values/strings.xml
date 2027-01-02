@@ -77,7 +77,7 @@
     <string name="save_failed">Save failed</string>
     <string name="save_pending">Waiting to save</string>
     <string name="retry_save">Retry save</string>
-    <string name="health_google_hint">Rides are saved as stationary cycling and Google Health shows the distance on each workout. Its daily distance total can still leave rides out when a watch or tracker reports distance for the same day.</string>
+    <string name="health_google_hint">Rides are saved as stationary cycling and Google Health shows the distance on each workout. It also shows the cardio load if the ride has a heart rate and this app may write it. The daily distance total can still leave rides out when a watch or tracker reports distance for the same day.</string>
     <string name="verify_health_connect">Verify Health Connect</string>
     <string name="verifying_health_connect">Verifying…</string>
     <string name="health_connect_verified">Health Connect records verified</string>
@@ -159,7 +159,7 @@
     <string name="privacy_workouts_title">Workout history</string>
     <string name="privacy_workouts_body">Workout times, targets, distance, calories, Health Connect sync state, and timestamped bike and heart rate samples are stored in a Room database in private app storage. Android application sandboxing protects the database, but the app does not separately encrypt the local database. If you turn on spoken updates, the app passes the distance, time, and average speed to the text-to-speech engine of your phone.</string>
     <string name="privacy_health_title">Health Connect</string>
-    <string name="privacy_health_body">With permission, completed rides are written to the on-device Health Connect store as stationary cycling, including available distance, speed, cadence, power, and calorie data. Heart rate is not written to Health Connect. The app reads its own exercise and distance records when verifying a saved workout. Revoking access stops future access but does not delete records already in Health Connect.</string>
+    <string name="privacy_health_body">With permission, completed rides are written to the on-device Health Connect store as stationary cycling, including available distance, speed, cadence, power, calorie, and heart rate data. Heart rate has its own permission, and rides are also saved without it. The app reads its own exercise and distance records when verifying a saved workout. Revoking access stops future access but does not delete records already in Health Connect.</string>
     <string name="privacy_backup_title">Backup and device transfer</string>
     <string name="privacy_backup_body">The workout database is eligible for Android cloud backup only when the device provides the required encryption capabilities, and for Android device-to-device transfer. Android and the connected Google account control these operations; the app maintainer cannot inspect or initiate them. App preferences, including the remembered bike and heart rate monitor, are excluded from the backup rules.</string>
     <string name="privacy_updates_title">GitHub update requests</string>
