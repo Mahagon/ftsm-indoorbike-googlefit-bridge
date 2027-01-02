@@ -37,4 +37,6 @@ jobs:
         if: github.event.pull_request.user.login != 'dependabot[bot]' && steps.scope.outputs.production == 'true'
         env:
           RELEASE_BRANCH: ${{ github.head_ref }}
-        run: python .github/scripts/release_version.py "$RELEASE_BRANCH"
+        run: |
+          python .github/scripts/release_version.py "$RELEASE_BRANCH"
+          python .github/scripts/release_notes.py "$RELEASE_BRANCH" --check

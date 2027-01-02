@@ -5,13 +5,15 @@ Nothing has to be tagged by hand.
 
 1. Name the branch after the next version, such as `0.7.0`, without a `v`. CI
    rejects a version that is not higher than the latest release.
-2. Merge the pull request into `main`.
-3. The Auto Release workflow creates the tag, here `v0.7.0`, and starts the
+2. Describe the version in the [changelog](#write-the-changelog). CI fails
+   without an entry.
+3. Merge the pull request into `main`.
+4. The Auto Release workflow creates the tag, here `v0.7.0`, and starts the
    Release APK workflow.
-4. That workflow runs the checks and builds the APK without the signing key.
-5. GitHub asks the maintainer to approve the release. Open the run, choose
+5. That workflow runs the checks and builds the APK without the signing key.
+6. GitHub asks the maintainer to approve the release. Open the run, choose
    **Review deployments**, select `release` and approve it.
-6. A separate job signs the APK and publishes it with its SHA-256 checksum on
+7. A separate job signs the APK and publishes it with its SHA-256 checksum on
    GitHub Releases.
 
 Pull requests that change only documentation, tests or workflows can use any
@@ -20,6 +22,40 @@ branch name and do not publish anything. Dependabot pull requests don't either.
 If the release fails because of a download error, such as "429 Too Many
 Requests", open the run on GitHub and choose **Re-run failed jobs**. This should
 be rare, because the build tries Google's mirror before Maven Central.
+
+## Write the changelog
+
+The release notes come from `CHANGELOG.md` and `CHANGELOG.de.md`. People read them
+in the app before they install an update, in German if their app is in German.
+Add the new version at the top of both files:
+
+```markdown
+## 0.14.0
+
+- What people can do now, or what works again.
+- What they have to do after the update, if anything.
+```
+
+- Write for people who ride, not for developers. Say what changes for them and
+  leave out how it was built.
+- Put the most important point first. Versions up to 0.13.0 show only the first
+  four lines.
+- Use one to five points of at most 160 characters, each on one line, without
+  links or formatting. Both languages need the same number of points.
+- If nothing changes for users, say so in one point.
+
+To check an entry and see the finished notes:
+
+```shell
+python .github/scripts/release_notes.py 0.14.0
+```
+
+To correct the notes of a published version, change the changelog first. Then run:
+
+```shell
+python .github/scripts/release_notes.py 0.13.0 > notes.md
+gh release edit v0.13.0 --notes-file notes.md
+```
 
 ## Renaming the repository
 

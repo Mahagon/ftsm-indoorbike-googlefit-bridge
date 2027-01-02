@@ -15,6 +15,7 @@
 - [ ] One topic, with signed conventional commits
 - [ ] `./gradlew spotlessCheck testDebugUnitTest lintDebug` passes
 - [ ] Branch named after the next version if the app or its build changes
+- [ ] `CHANGELOG.md` and `CHANGELOG.de.md` describe the new version if there is one
 - [ ] New texts are in both English and German
 - [ ] Docs and PRIVACY.md updated if behavior or data handling changed
 - [ ] No Bluetooth addresses, personal data or signing keys included

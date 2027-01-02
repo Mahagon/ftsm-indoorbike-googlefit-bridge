@@ -19,6 +19,7 @@ nav = [
     { "Night Courier" = "night-courier.md" },
     { "Troubleshooting" = "troubleshooting.md" },
   ] },
+  { "Changelog" = "changelog.md" },
   { "Privacy" = "privacy.md" },
   { "Contribute" = [
     { "Development" = "development.md" },
