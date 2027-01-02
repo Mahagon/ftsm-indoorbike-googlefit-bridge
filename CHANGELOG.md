@@ -3,6 +3,11 @@
 What changed in each version of Stubenrad. The app was called FTMS Bike Bridge
 up to 0.11.0.
 
+## 0.16.0
+
+- Choose who rides in Night Courier: courier, female courier, astronaut, bear, ninja, crocodile, fox, robot, wizard or pirate.
+- Tap the face button in the game or "Game character" in the menu. You can switch during a ride.
+
 ## 0.15.0
 
 - If you skipped versions, the app now lists the changes of all of them before you update, not only those of the latest.

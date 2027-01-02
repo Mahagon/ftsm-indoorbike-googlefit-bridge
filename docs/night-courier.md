@@ -16,6 +16,15 @@ back. The app remembers your choice.
 With a [heart rate monitor](heart-rate.md) connected, a small
 heart beats at your pulse. Sideways, it takes the place of the cadence.
 
+## Your character
+
+![The ten characters on their bikes: courier, female courier, astronaut, bear, ninja, crocodile, fox, robot, wizard and pirate](images/riders.png)
+
+Tap the face button in the game, or **Game character** in the menu of the start
+screen, and pick one. You can switch during a ride. The choice only changes the
+looks: speed, letters and the ghost work the same for everyone. The ghost is a
+pale copy of your character.
+
 ## The ghost
 
 The pale rider keeps the pace of your usual ride and stops where you usually
