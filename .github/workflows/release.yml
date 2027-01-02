@@ -46,6 +46,9 @@ jobs:
           fi
           echo "VERSION_NAME=$major.$minor.$patch" >> "$GITHUB_ENV"
           echo "VERSION_CODE=$((major * 1000000 + minor * 1000 + patch))" >> "$GITHUB_ENV"
+      # Before Gradle runs, so that a missing entry fails early.
+      - name: Write release notes from the changelog
+        run: python3 .github/scripts/release_notes.py "$VERSION_NAME" > release-notes.md
       - name: Check formatting, tests, and Android lint
         run: ./gradlew spotlessCheck testDebugUnitTest lintDebug --no-daemon
       - name: Build unsigned release APK
@@ -55,6 +58,13 @@ jobs:
         with:
           name: unsigned-apk
           path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 7
+      - name: Hand over the release notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-notes
+          path: release-notes.md
           if-no-files-found: error
           retention-days: 7
 
@@ -72,6 +82,9 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: unsigned-apk
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: release-notes
       - name: Sign APK
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_BASE64 }}
@@ -117,5 +130,5 @@ jobs:
           "$RELEASE_APK"
           "$RELEASE_APK.sha256"
           --verify-tag
-          --generate-notes
+          --notes-file release-notes.md
           --title "$GITHUB_REF_NAME"

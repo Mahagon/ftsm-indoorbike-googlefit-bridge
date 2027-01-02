@@ -24,6 +24,8 @@ approach.
 2. Create a branch from `main`. If you change the app or its build, name it after
    the next version, such as `0.7.0`, because merging it publishes that version.
    Ask in the issue which version to use. Other changes can use any name.
+   A new version also needs an entry in the
+   [changelog](docs/releasing.md#write-the-changelog).
 3. Keep the pull request to one topic, with small commits that can be reverted
    on their own. Sign your commits; `main` only accepts
    [verified signatures](https://docs.github.com/en/authentication/managing-commit-signature-verification).
