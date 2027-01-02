@@ -5,6 +5,7 @@ import dev.frakw.ftmsbridge.data.BridgeDatabase
 import dev.frakw.ftmsbridge.export.RideExport
 import dev.frakw.ftmsbridge.ftms.AndroidFtmsClient
 import dev.frakw.ftmsbridge.health.HealthConnectWorkoutWriter
+import dev.frakw.ftmsbridge.health.HeartRateBackfill
 import dev.frakw.ftmsbridge.health.WorkoutDeletion
 import dev.frakw.ftmsbridge.heartrate.AndroidHeartRateClient
 import dev.frakw.ftmsbridge.heartrate.HeartRateMonitor
@@ -18,6 +19,7 @@ class BridgeApplication : Application() {
     val heartRate by lazy { HeartRateMonitor(this, AndroidHeartRateClient(this)) }
     val healthWriter by lazy { HealthConnectWorkoutWriter(this) }
     val healthExportLock = Mutex()
+    val heartRateBackfill by lazy { HeartRateBackfill(getSharedPreferences(HeartRateBackfill.PREFERENCES, MODE_PRIVATE), database.workouts()) }
     val workoutDeletion by lazy { WorkoutDeletion(database.workouts(), healthWriter, healthExportLock) }
     val rideExport by lazy { RideExport(this, database.workouts()) }
     val retention by lazy { TrainingRetentionManager(this, database) }
