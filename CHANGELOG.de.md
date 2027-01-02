@@ -3,6 +3,11 @@
 Was sich in den Versionen von Stubenrad geändert hat. Ältere Versionen stehen nur
 im englischen [Changelog](CHANGELOG.md).
 
+## 0.16.0
+
+- Wähle, wer im Nachtkurier fährt: Kurier, Kurierin, Astronaut, Bär, Ninja, Krokodil, Fuchs, Roboter, Zauberer oder Pirat.
+- Tippe im Spiel auf das Gesicht oder im Menü auf „Avatar“. Du kannst auch während der Fahrt wechseln.
+
 ## 0.15.0
 
 - Wenn du Versionen übersprungen hast, zeigt die App vor dem Update jetzt die Änderungen aller dieser Versionen, nicht nur die der neuesten.

@@ -37,6 +37,8 @@ import dev.frakw.ftmsbridge.ftms.hasBluetoothPermissions
 import dev.frakw.ftmsbridge.game.CourierSummaryScreen
 import dev.frakw.ftmsbridge.game.CourierViewModel
 import dev.frakw.ftmsbridge.game.NightCourierScreen
+import dev.frakw.ftmsbridge.game.Rider
+import dev.frakw.ftmsbridge.game.RiderSetting
 import dev.frakw.ftmsbridge.heartrate.HeartRateActions
 import dev.frakw.ftmsbridge.history.HistoryRoute
 import dev.frakw.ftmsbridge.history.HistoryViewModel
@@ -92,6 +94,11 @@ class MainActivity : ComponentActivity() {
         app.controller.retryHealthSync()
         setContent {
             var unitPreference by remember { mutableStateOf(UnitPreference.load(displayPreferences)) }
+            var rider by remember { mutableStateOf(Rider.load(displayPreferences)) }
+            val riderSetting = RiderSetting(rider) {
+                rider = it
+                Rider.save(displayPreferences, it)
+            }
             var spokenUpdates by remember { mutableStateOf(SpokenUpdates.isEnabled(this)) }
             ThemeWithUnits(unitPreference.resolve(phoneLocale())) {
                 val state by app.controller.state.collectAsStateWithLifecycle()
@@ -175,6 +182,7 @@ class MainActivity : ComponentActivity() {
                         onExit = { fullscreen = false },
                         onShowMetrics = { chooseGame(false) },
                         onStop = app.controller::stopWorkout,
+                        riderSetting = riderSetting,
                     )
                 } else if (fullscreen) {
                     ExpressiveFullscreenMetricsScreen(
@@ -255,6 +263,7 @@ class MainActivity : ComponentActivity() {
                                 unitPreference = it
                                 UnitPreference.save(displayPreferences, it)
                             },
+                            riderSetting = riderSetting,
                             spokenUpdates = SpokenUpdateSetting(spokenUpdates) {
                                 spokenUpdates = it
                                 SpokenUpdates.setEnabled(this, it)

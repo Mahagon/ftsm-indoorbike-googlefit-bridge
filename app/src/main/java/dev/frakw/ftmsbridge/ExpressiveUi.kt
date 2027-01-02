@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.rounded.DirectionsBike
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.History
@@ -100,6 +101,8 @@ import androidx.compose.ui.unit.dp
 import dev.frakw.ftmsbridge.accessibility.largeText
 import dev.frakw.ftmsbridge.accessibility.rememberSpokenUnits
 import dev.frakw.ftmsbridge.accessibility.topBarHeight
+import dev.frakw.ftmsbridge.game.RiderDialog
+import dev.frakw.ftmsbridge.game.RiderSetting
 import dev.frakw.ftmsbridge.heartrate.HeartRateActions
 import dev.frakw.ftmsbridge.heartrate.HeartRateSheet
 import dev.frakw.ftmsbridge.heartrate.rememberHeartRate
@@ -153,11 +156,13 @@ internal fun ExpressiveBridgeScreen(
     unitPreference: UnitPreference = UnitPreference.AUTOMATIC,
     onUnitPreferenceChanged: (UnitPreference) -> Unit = {},
     spokenUpdates: SpokenUpdateSetting = SpokenUpdateSetting(),
+    riderSetting: RiderSetting = RiderSetting(),
 ) {
     var targetSheet by remember { mutableStateOf(false) }
     var diagnosticsSheet by remember { mutableStateOf(false) }
     var heartRateSheet by remember { mutableStateOf(false) }
     var unitsDialog by remember { mutableStateOf(false) }
+    var riderDialog by remember { mutableStateOf(false) }
     var spokenUpdatesDialog by remember { mutableStateOf(false) }
     var utilitiesExpanded by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -208,6 +213,10 @@ internal fun ExpressiveBridgeScreen(
                             UtilityItem(Icons.Rounded.Straighten, R.string.units) {
                                 utilitiesExpanded = false
                                 unitsDialog = true
+                            }
+                            UtilityItem(Icons.Rounded.Face, R.string.rider_title) {
+                                utilitiesExpanded = false
+                                riderDialog = true
                             }
                             UtilityItem(Icons.Rounded.HealthAndSafety, R.string.health_permissions) {
                                 utilitiesExpanded = false
@@ -316,6 +325,9 @@ internal fun ExpressiveBridgeScreen(
     }
     if (spokenUpdatesDialog) {
         SpokenUpdatesDialog(spokenUpdates) { spokenUpdatesDialog = false }
+    }
+    if (riderDialog) {
+        RiderDialog(riderSetting) { riderDialog = false }
     }
     if (unitsDialog) {
         UnitsDialog(unitPreference, onSelect = onUnitPreferenceChanged) { unitsDialog = false }

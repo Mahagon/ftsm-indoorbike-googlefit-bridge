@@ -142,6 +142,17 @@
     <string name="courier_delivered">Zugestellt</string>
     <string name="courier_goal">Geist stoppt bei %1$s</string>
     <string name="courier_game_description">Nachtkurier, ein Spiel, das du mit deiner Fahrt steuerst</string>
+    <string name="rider_title">Avatar</string>
+    <string name="rider_courier">Kurier</string>
+    <string name="rider_courier_woman">Kurierin</string>
+    <string name="rider_astronaut">Astronaut</string>
+    <string name="rider_bear">Bär</string>
+    <string name="rider_ninja">Ninja</string>
+    <string name="rider_crocodile">Krokodil</string>
+    <string name="rider_fox">Fuchs</string>
+    <string name="rider_robot">Roboter</string>
+    <string name="rider_wizard">Zauberer</string>
+    <string name="rider_pirate">Pirat</string>
     <string name="courier_show_controls">Bedienelemente ein- oder ausblenden</string>
     <string name="courier_show_metrics">Live-Daten anzeigen</string>
     <string name="courier_show_game">Spiel anzeigen</string>

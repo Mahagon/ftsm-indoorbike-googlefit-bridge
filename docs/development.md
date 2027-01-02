@@ -76,6 +76,12 @@ Implement the `Landscape` interface in `game/landscape`, append the object to
 `CourierRendererTest` then draws it to `app/build/reports/night-courier`, so you
 can look at it without a phone.
 
+### Add a game character
+
+Append an entry to `Rider` in `Rider.kt` with its colours and a head drawn in
+letters, and add its name to both `strings.xml` files. `RiderTest` checks that it
+fits into the picture of the selection. Update `docs/images/riders.png` as well.
+
 ## Website
 
 The [website](https://mahagon.github.io/ftsm-indoorbike-googlefit-bridge/) is

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Face
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
@@ -40,6 +41,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -85,12 +87,13 @@ internal fun NightCourierScreen(
     onExit: () -> Unit,
     onShowMetrics: () -> Unit,
     onStop: () -> Unit,
+    riderSetting: RiderSetting = RiderSetting(),
 ) {
     BoxWithConstraints(Modifier.fillMaxSize().background(NIGHT)) {
         if (maxWidth > maxHeight) {
-            SidewaysGame(state, ride, onExit, onShowMetrics, onStop)
+            SidewaysGame(state, ride, onExit, onShowMetrics, onStop, riderSetting)
         } else {
-            UprightGame(state, ride, onExit, onShowMetrics, onStop)
+            UprightGame(state, ride, onExit, onShowMetrics, onStop, riderSetting)
         }
     }
 }
@@ -102,6 +105,7 @@ private fun SidewaysGame(
     onExit: () -> Unit,
     onShowMetrics: () -> Unit,
     onStop: () -> Unit,
+    riderSetting: RiderSetting,
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
     var taps by remember { mutableIntStateOf(0) }
@@ -127,10 +131,10 @@ private fun SidewaysGame(
                 controlsVisible = !controlsVisible
             },
     ) {
-        GameCanvas(state, ride, sideways = true, Modifier.fillMaxSize())
+        GameCanvas(state, ride, riderSetting.rider, sideways = true, Modifier.fillMaxSize())
         AnimatedVisibility(controlsVisible, Modifier.align(Alignment.Center), enter = fadeIn(), exit = fadeOut()) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                GameControls(onExit, onShowMetrics)
+                GameControls(onExit, onShowMetrics, riderSetting)
                 StopButton(state, onStop, Modifier.heightIn(min = 56.dp))
             }
         }
@@ -144,6 +148,7 @@ private fun UprightGame(
     onExit: () -> Unit,
     onShowMetrics: () -> Unit,
     onStop: () -> Unit,
+    riderSetting: RiderSetting,
 ) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
@@ -158,12 +163,12 @@ private fun UprightGame(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), Arrangement.spacedBy(12.dp, Alignment.End)) {
-            GameControls(onExit, onShowMetrics)
+            GameControls(onExit, onShowMetrics, riderSetting)
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val scale = max(1, constraints.maxWidth / UPRIGHT_WIDTH)
             val height = with(LocalDensity.current) { (CourierRenderer.HEIGHT * scale).toDp() }
-            GameCanvas(state, ride, sideways = false, Modifier.fillMaxWidth().height(height))
+            GameCanvas(state, ride, riderSetting.rider, sideways = false, Modifier.fillMaxWidth().height(height))
         }
         FullscreenMetricGrid(state, seconds, Modifier.fillMaxWidth().weight(1f).padding(horizontal = 12.dp))
         StopButton(state, onStop, Modifier.fillMaxWidth().padding(horizontal = 12.dp).heightIn(min = 64.dp))
@@ -171,7 +176,12 @@ private fun UprightGame(
 }
 
 @Composable
-private fun GameControls(onExit: () -> Unit, onShowMetrics: () -> Unit) {
+private fun GameControls(onExit: () -> Unit, onShowMetrics: () -> Unit, riderSetting: RiderSetting) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    if (choosing) RiderDialog(riderSetting) { choosing = false }
+    FilledTonalIconButton(onClick = { choosing = true }) {
+        Icon(Icons.Rounded.Face, contentDescription = stringResource(R.string.rider_title))
+    }
     FilledTonalIconButton(onClick = onShowMetrics) {
         Icon(Icons.Rounded.Speed, contentDescription = stringResource(R.string.courier_show_metrics))
     }
@@ -197,7 +207,7 @@ private fun StopButton(state: BridgeState, onStop: () -> Unit, modifier: Modifie
 }
 
 @Composable
-private fun GameCanvas(state: BridgeState, ride: CourierRide, sideways: Boolean, modifier: Modifier) {
+private fun GameCanvas(state: BridgeState, ride: CourierRide, rider: Rider, sideways: Boolean, modifier: Modifier) {
     val latest by rememberUpdatedState(state)
     val locale = Locale.forLanguageTag(LocalLocale.current.toLanguageTag())
     val units = LocalUnits.current
@@ -212,7 +222,7 @@ private fun GameCanvas(state: BridgeState, ride: CourierRide, sideways: Boolean,
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val inset = if (sideways) max(cutout.getLeft(density, direction), cutout.getRight(density, direction)) else 0
-        val surface = remember(width, height, inset, text) { GameSurface(width, height, inset, sideways, text) }
+        val surface = remember(width, height, inset, text, rider) { GameSurface(width, height, inset, sideways, text, rider) }
         val game = remember(ride) { CourierGame(ride, latest.bikeInput(System.currentTimeMillis())) }
         var frame by remember(surface) { mutableStateOf(surface.blank) }
         LaunchedEffect(surface, game, lifecycle, units, still) {
@@ -247,7 +257,7 @@ private fun GameCanvas(state: BridgeState, ride: CourierRide, sideways: Boolean,
 }
 
 /** Scales the game by a whole number so every pixel has the same size. Rows that do not fit are cut off at the top. */
-private class GameSurface(width: Int, height: Int, inset: Int, sideways: Boolean, text: CourierText) {
+private class GameSurface(width: Int, height: Int, inset: Int, sideways: Boolean, text: CourierText, rider: Rider) {
     private val scale = if (sideways) ceilDiv(height, CourierRenderer.HEIGHT) else max(1, width / UPRIGHT_WIDTH)
     private val screen = PixelScreen(max(1, ceilDiv(width, scale)), CourierRenderer.HEIGHT)
     private val renderer = CourierRenderer(
@@ -255,6 +265,7 @@ private class GameSurface(width: Int, height: Int, inset: Int, sideways: Boolean
         text = text,
         margin = if (sideways) max(ROUNDED_CORNER, ceilDiv(inset, scale) + 2) else 6,
         cropTop = (ceilDiv(CourierRenderer.HEIGHT * scale - height, scale)).coerceAtLeast(0),
+        rider = rider,
     )
 
     // The display may still read the last frames, so they are not drawn over straight away.
@@ -329,7 +340,7 @@ private fun courierText(ride: CourierRide, locale: Locale, units: UnitSystem): C
 }
 
 private val NIGHT = Color(0xff0a1424)
-private const val OPAQUE = 0xff000000.toInt()
+internal const val OPAQUE = 0xff000000.toInt()
 private const val UPRIGHT_WIDTH = 216
 private const val ROUNDED_CORNER = 12
 private const val FRAME_MILLIS = 33L
