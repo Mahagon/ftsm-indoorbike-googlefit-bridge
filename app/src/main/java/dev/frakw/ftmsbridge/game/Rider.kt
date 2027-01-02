@@ -196,10 +196,12 @@ internal enum class Rider(@param:StringRes val nameRes: Int, val outfit: Outfit,
             ),
         ),
         behind = {
-            bar(shoulder, -12, -10, 1, 9, 0xb8c0d0, 2)
-            bar(shoulder, -12, -10, -9, -6, 0xa84050, 2)
-            bar(shoulder, -11, -5, -7, -8, 0xe8c058)
-            ribbon(head, -4, 12, 0xe04450, 0xa02c3c, dy = -3)
+            ribbon(head, -4, 9, 0xe04450, 0xa02c3c, dy = -3)
+            // Sheathed and along the back. A bare blade across it looked as if it went through him.
+            bar(shoulder, -12, 7, -7, -4, 0x6c4c94, 2)
+            bar(shoulder, -12, 7, -12, 6, 0xe8c058, 2)
+            bar(shoulder, -6, -6, -4, -12, 0xf0e8d8, 2)
+            bar(shoulder, -9, -6, -4, -4, 0xe8c058, 2)
         },
     ),
     CROCODILE(
