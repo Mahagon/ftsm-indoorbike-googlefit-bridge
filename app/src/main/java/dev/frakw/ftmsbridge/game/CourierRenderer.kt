@@ -12,7 +12,7 @@ import kotlin.math.sqrt
 /** Words and numbers shown in the game, already translated and in capitals. */
 internal class CourierText(
     val landscapes: List<String>,
-    val newGround: String,
+    val ghostBeaten: String,
     val delivered: String,
     val goal: String,
     val units: UnitSystem = UnitSystem.METRIC,
@@ -390,7 +390,7 @@ internal class CourierRenderer(val screen: PixelScreen, private val text: Courie
         when {
             sinceEntry in 0.0..3.2 -> announce(text.landscapes[Math.floorMod(game.landscape, text.landscapes.size)], HUD_TEXT, sinceEntry)
             scene.time in 3.5..7.0 && game.passedGhostAt == null -> announce(text.goal, Paint.GHOST, scene.time - 3.5)
-            sincePassing in 0.0..3.0 -> announce(text.newGround, HUD_ACCENT, sincePassing)
+            sincePassing in 0.0..3.0 -> announce(text.ghostBeaten, HUD_ACCENT, sincePassing)
             else -> (scene.time - game.deliveredAt - FLIGHT).let { if (it in 0.0..2.2) announce(text.delivered, HUD_TEXT, it) }
         }
     }

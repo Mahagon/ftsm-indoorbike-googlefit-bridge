@@ -322,10 +322,10 @@ private fun gameDescription(state: BridgeState, ride: CourierRide): String {
 @Composable
 private fun courierText(ride: CourierRide, locale: Locale, units: UnitSystem): CourierText {
     val names = LANDSCAPES.map { stringResource(it.nameRes).uppercase(locale) }
-    val newGround = stringResource(R.string.courier_new_ground).uppercase(locale)
+    val ghostBeaten = stringResource(R.string.courier_ghost_beaten).uppercase(locale)
     val delivered = stringResource(R.string.courier_delivered).uppercase(locale)
     val goal = stringResource(R.string.courier_goal, units.formatDistance(ride.ghost.distanceMeters, locale)).uppercase(locale)
-    return remember(names, newGround, delivered, goal, units) { CourierText(names, newGround, delivered, goal, units) }
+    return remember(names, ghostBeaten, delivered, goal, units) { CourierText(names, ghostBeaten, delivered, goal, units) }
 }
 
 private val NIGHT = Color(0xff0a1424)

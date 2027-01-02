@@ -122,7 +122,7 @@
     <string name="courier_rune_moor">Runenmoor</string>
     <string name="courier_crystal_cave">Kristallhöhle</string>
     <string name="courier_cloud_islands">Wolkeninseln</string>
-    <string name="courier_new_ground">Neuland!</string>
+    <string name="courier_ghost_beaten">Geist besiegt!</string>
     <string name="courier_delivered">Zugestellt</string>
     <string name="courier_goal">Geist stoppt bei %1$s</string>
     <string name="courier_game_description">Nachtkurier, ein Spiel, das du mit deiner Fahrt steuerst</string>

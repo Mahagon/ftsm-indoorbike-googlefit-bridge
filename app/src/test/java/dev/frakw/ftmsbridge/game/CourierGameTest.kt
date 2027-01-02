@@ -51,7 +51,7 @@ class CourierGameTest {
     }
 
     @Test
-    fun `passing the ghost opens new ground once`() {
+    fun `the ghost is beaten once`() {
         val game = CourierGame(ride, at(0.0))
         ride(game, seconds = 30)
         assertNull(game.passedGhostAt)
